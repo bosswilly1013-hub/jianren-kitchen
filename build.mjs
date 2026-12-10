@@ -546,7 +546,7 @@ function homePage(articles) {
       <div class="story-copy reveal">
         <p class="script">formyfather</p>
         <h2>好好吃飯，是照顧自己的開始。</h2>
-        <p>2019 年創立。虎麗笑嗨嗨寫，創辦人是美食部落客貝滋。品牌 Instagram 是 @fitnessmeal.formyfather。</p>
+        <p>2019 年在高雄開出第一間店。名字裡的 formyfather，是為家人準備一餐的心意。</p>
         <p>餐盒用舒肥、炙烤。一份裡看得到蛋白質、蔬菜，和適量的飯。招牌方向是炙烤蜜香雞腿。</p>
         ${waves()}
       </div>
