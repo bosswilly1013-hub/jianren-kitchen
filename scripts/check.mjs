@@ -83,7 +83,7 @@ if (visibleHome.includes("健康")) fail("首頁內文出現「健康」");
 for (const slug of Object.values(slugs)) {
   if (!home.includes(`stores/${slug}/`)) fail(`選單或頁尾缺少 ${slug}`);
 }
-for (const file of ["images/hero.webp", "images/logo.png", "fonts/NotoSerifCJKtc-Regular-sub.otf"]) {
+for (const file of ["images/hero.webp", "images/logo-smile-white.png", "images/og.webp", "fonts/NotoSerifCJKtc-Regular-sub.otf"]) {
   if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
 }
 

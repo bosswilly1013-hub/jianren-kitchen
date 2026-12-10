@@ -324,8 +324,7 @@ function footer(path) {
   return `<footer class="site-footer">
     <div class="wrap foot">
       <div>
-        <p class="foot-brand">健·人餐廚</p>
-        <p class="script">healthy · fitness · forgetful</p>
+        <img class="foot-logo" src="${rel(path, "/images/logo-smile-white.png")}" alt="健·人餐廚">
         <p>${extLink(data.brand.instagram, `Instagram ${escapeHtml(data.brand.instagram_handle)}`)}</p>
         <p>${extLink(data.brand.linktree, "Linktree")}</p>
       </div>
@@ -366,9 +365,10 @@ function layout({ title, description, path, body, graph, bleed = false }) {
 <meta property="og:url" content="${canonical(path)}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#B75C38">
-<link rel="icon" href="${rel(path, "/images/logo.png")}" type="image/png">
-<meta property="og:image" content="${canonical("/images/hero.webp")}">
+<meta name="theme-color" content="#2A221C">
+<link rel="icon" href="${rel(path, "/images/favicon-32.png")}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="${rel(path, "/images/apple-touch-icon.png")}">
+<meta property="og:image" content="${canonical("/images/og.webp")}">
 <link rel="stylesheet" href="${rel(path, "/assets/site.css")}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
@@ -377,8 +377,7 @@ ${jsonScript(graph)}
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">
-    <img src="${rel(path, "/images/logo.png")}" alt="" width="52" height="52">
-    <span>健·人餐廚</span>
+    <img src="${rel(path, "/images/logo-smile-white.png")}" alt="健·人餐廚">
   </a>
   <nav class="nav" aria-label="主要">${nav(path)}</nav>
 </div></header>
@@ -450,6 +449,7 @@ function orgNode() {
     name: "健人餐廚",
     url: canonical("/"),
     slogan: data.brand.slogan,
+    logo: canonical("/images/logo-smile-terra.png"),
     foundingDate: "2019",
     sameAs: [data.brand.instagram, data.brand.linktree],
     description: "健人餐廚，2019 年創立，高雄有 8 間店，賣餐盒和單點。招牌是炙烤蜜香雞腿。",
@@ -491,7 +491,7 @@ function homePage(articles) {
   const description =
     "高雄健身餐盒、高蛋白餐盒、低脂便當。健·人餐廚用舒肥與炙烤，一份有蛋白質、蔬菜和適量的飯。高雄 8 間店可走 LINE、Foodpanda、Uber Eats。";
   const hero = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/hero.webp", 1600);
-  const storyImg = toWebp("brand/brand_image_foodpanda.png", "images/brand.webp", 1200);
+  const storyImg = "/images/logo-smile-white.png";
   const posters = [
     ["brand/ig/01_p_DZNUItCsKoq.jpg", "images/edit-01.webp", "品牌紙紋編輯圖，大字與陶土圓"],
     ["brand/ig/19_p_DcQeqP8srwh.jpg", "images/edit-19.webp", "茄子食材編輯圖，紙紋與陶土圓"],
@@ -507,20 +507,20 @@ function homePage(articles) {
       </li>`,
     )
     .join("\n");
-  const dish = (src, dest, title, alt, klass) => {
+  const dish = (src, dest, title, alt, klass, num) => {
     const href = toWebp(src, dest, 1200);
     return `<figure class="plate ${klass} reveal">
       <a class="shot torn" href="${rel(path, "/menu/")}"><img src="${rel(path, href)}" alt="${escapeHtml(alt)}"></a>
       <figcaption>
-        <p class="script">daily</p>
+        <p class="num">${num}</p>
         <p class="dish-name">${escapeHtml(title)}</p>
       </figcaption>
     </figure>`;
   };
   const plates = [
-    dish("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", "炙烤雞腿", "高蛋白烤雞腿餐盒，配白飯、青菜與溏心蛋", "plate-a"),
-    dish("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", "舒肥雞胸", "舒肥雞胸低脂便當，切片雞胸、蔬菜與飯", "plate-b"),
-    dish("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", "鮭魚餐盒", "鮭魚高蛋白餐盒，配時蔬、溏心蛋與飯", "plate-c"),
+    dish("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", "炙烤雞腿", "高蛋白烤雞腿餐盒，配白飯、青菜與溏心蛋", "plate-a", "01"),
+    dish("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", "舒肥雞胸", "舒肥雞胸低脂便當，切片雞胸、蔬菜與飯", "plate-b", "02"),
+    dish("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", "鮭魚餐盒", "鮭魚高蛋白餐盒，配時蔬、溏心蛋與飯", "plate-c", "03"),
   ].join("\n");
   const posterSrc = posters
     .map(([src, dest, alt], index) => {
@@ -546,10 +546,16 @@ function homePage(articles) {
       </p>
     </div>
   </section>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>01 炙烤雞腿</span><span>02 舒肥雞胸</span><span>03 鮭魚餐盒</span><span>高雄健身餐盒</span><span>高蛋白</span><span>低脂便當</span>
+      <span>01 炙烤雞腿</span><span>02 舒肥雞胸</span><span>03 鮭魚餐盒</span><span>高雄健身餐盒</span><span>高蛋白</span><span>低脂便當</span>
+    </div>
+  </div>
   <section class="band story">
     <div class="wrap story-stage">
       <p class="opener reveal">照顧自己</p>
-      <img class="story-photo torn reveal" src="${rel(path, storyImg)}" alt="健·人餐廚形象，陶土色與親子剪影">
+      <div class="lockup-block reveal"><img src="${rel(path, storyImg)}" alt="健·人餐廚，healthy - fitness - forgetful"></div>
       <div class="story-copy reveal">
         <p class="script">formyfather</p>
         <h2>好好吃飯，是照顧自己的開始。</h2>
@@ -1176,9 +1182,9 @@ ${storeLines}
 <title>找不到頁面｜健人餐廚</title>
 <meta name="robots" content="noindex">
 <style>
-  body { margin: 0; background: #f6f1e8; color: #241c18; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  body { margin: 0; background: #2A221C; color: #E6DBCB; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
   main { width: min(100% - 2rem, 40rem); margin: 4rem auto; }
-  a { color: #5c1f1f; }
+  a { color: #E6DBCB; }
 </style>
 </head>
 <body>
@@ -1198,7 +1204,10 @@ function main() {
 
   cpSync(join(root, "brand/fonts"), join(dist, "fonts"), { recursive: true });
   mkdirSync(join(dist, "images"), { recursive: true });
-  copyFileSync(join(root, "brand/logo.png"), join(dist, "images/logo.png"));
+  for (const file of ["logo-smile-white.png", "logo-mark-white.png", "logo-smile-terra.png", "favicon-32.png", "apple-touch-icon.png"]) {
+    copyFileSync(join(root, "brand", file), join(dist, "images", file));
+  }
+  copyFileSync(join(root, "webp-cache/images/og.webp"), join(dist, "images/og.webp"));
 
   const articles = loadArticles();
   homePage(articles);
