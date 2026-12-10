@@ -332,7 +332,7 @@ function footer(path) {
       <nav aria-label="頁尾">${pages}</nav>
       <nav aria-label="高雄分店"><p class="foot-label">高雄分店</p>${storeLinks(path).replaceAll("<li>", "").replaceAll("</li>", "")}</nav>
     </div>
-    <div class="wrap"><p class="fine">營業時間以門市公告為準。資料擷取日 2026-12-10。食材照片來自 Unsplash。</p></div>
+    <div class="wrap"><p class="fine">營業時間以門市公告為準。資料擷取日 2026-12-10。食材與肉類照片來自 Unsplash。</p></div>
   </footer>`;
 }
 
@@ -491,17 +491,20 @@ function homePage(articles) {
   const path = "/";
   const description =
     "高雄健身餐盒、高蛋白餐盒、低脂便當。健·人餐廚用舒肥與炙烤，一份有蛋白質、蔬菜和適量的飯。高雄 8 間店可走 LINE、Foodpanda、Uber Eats。";
-  const hero = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/hero.webp", 1600);
   const grill = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", 1200);
   const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
-  const salmon = toWebp("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", 1200);
+  const salmonBox = toWebp("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", 1200);
   const pic = (file, dest) => toWebp(`brand/produce/${file}`, dest, 1400);
-  const tomato = pic("tomato.jpg", "images/produce-tomato.webp");
+  const food = (file, dest) => toWebp(`brand/food/${file}`, dest, 1400);
   const lemon = pic("lemon.jpg", "images/produce-lemon.webp");
   const greens = pic("greens.jpg", "images/produce-greens.webp");
-  const avocado = pic("avocado.jpg", "images/produce-avocado.webp");
-  const carrot = pic("carrot.jpg", "images/produce-carrot.webp");
-  const berry = pic("berry.jpg", "images/produce-berry.webp");
+  const poke = food("poke.jpg", "images/hero.webp");
+  const beef = food("beef.jpg", "images/food-beef.webp");
+  const blueberries = food("blueberries.jpg", "images/food-blueberries.webp");
+  const chicken = food("chicken.jpg", "images/food-chicken.webp");
+  const salmon = food("salmon.jpg", "images/food-salmon.webp");
+  const eggs = food("eggs.jpg", "images/food-eggs.webp");
+  const shrimp = food("shrimp.jpg", "images/food-shrimp.webp");
   const btn = (label, href = "#order", block = false) =>
     `<a class="button${block ? " button-block" : ""}" href="${href}">${label}<span class="btn-arrow" aria-hidden="true"></span></a>`;
   const latest = articles
@@ -529,7 +532,7 @@ function homePage(articles) {
       </div>
     </div>
     <section class="banner banner-photo">
-      <img src="${rel(path, hero)}" alt="高雄健身餐盒，烤雞腿、白飯、時蔬與溏心蛋">
+      <img src="${rel(path, poke)}" alt="彩色碗：紫高麗菜、蛋、玉米、番茄與綠葉菜">
       ${btn("線上訂餐").replace('class="button"', 'class="button banner-btn"')}
     </section>
     <section class="color-band band-brick">
@@ -538,12 +541,12 @@ function homePage(articles) {
       ${btn("ORDER NOW")}
     </section>
     <section class="banner banner-split">
-      <img src="${rel(path, tomato)}" alt="鮮紅番茄">
+      <img src="${rel(path, blueberries)}" alt="藍紫色藍莓">
       <img src="${rel(path, lemon)}" alt="鮮黃檸檬">
       <p class="overlay-word"><span>FRESH</span></p>
     </section>
     <section class="banner banner-photo">
-      <img src="${rel(path, greens)}" alt="綠色葉菜、番茄與酪梨">
+      <img src="${rel(path, beef)}" alt="生牛肉，深紅色">
     </section>
     <section class="banner banner-plain">
       <p class="banner-kicker">Daily</p>
@@ -551,12 +554,20 @@ function homePage(articles) {
       <p class="banner-display banner-display-sm">Every day, a better box</p>
       ${btn("線上訂餐")}
     </section>
-    <section class="banner banner-split">
-      <img src="${rel(path, carrot)}" alt="橙色紅蘿蔔">
-      <img src="${rel(path, avocado)}" alt="切開的酪梨">
+    <section class="banner banner-photo">
+      <img src="${rel(path, chicken)}" alt="烤雞胸">
     </section>
     <section class="banner banner-photo">
-      <img src="${rel(path, berry)}" alt="鮮紅草莓">
+      <img src="${rel(path, greens)}" alt="綠色葉菜">
+    </section>
+    <section class="banner banner-photo">
+      <img src="${rel(path, salmon)}" alt="生鮭魚，珊瑚粉色">
+    </section>
+    <section class="banner banner-photo">
+      <img src="${rel(path, eggs)}" alt="棕色雞蛋">
+    </section>
+    <section class="banner banner-photo">
+      <img src="${rel(path, shrimp)}" alt="橙色鮮蝦">
       ${btn("線上訂餐").replace('class="button"', 'class="button banner-btn"')}
     </section>
     <ul class="label-row" aria-label="訂餐與關鍵字">
@@ -582,7 +593,7 @@ function homePage(articles) {
       <ul class="product-grid">
         ${product(grill, "01 · Grill", "炙烤雞腿", "烤雞腿、白飯、時蔬與溏心蛋。", "高蛋白烤雞腿餐盒，配白飯、青菜與溏心蛋")}
         ${product(breast, "02 · Breast", "舒肥雞胸", "切片雞胸、蔬菜與飯。", "舒肥雞胸低脂便當，切片雞胸、蔬菜與飯")}
-        ${product(salmon, "03 · Salmon", "鮭魚餐盒", "鮭魚、時蔬、溏心蛋與飯。", "鮭魚高蛋白餐盒，配時蔬、溏心蛋與飯")}
+        ${product(salmonBox, "03 · Salmon", "鮭魚餐盒", "鮭魚、時蔬、溏心蛋與飯。", "鮭魚高蛋白餐盒，配時蔬、溏心蛋與飯")}
       </ul>
       <p class="center"><a class="more" href="${rel(path, "/menu/")}">看全部菜單</a></p>
     </section>
