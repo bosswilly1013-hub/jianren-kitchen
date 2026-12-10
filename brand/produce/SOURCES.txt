@@ -1,8 +1,10 @@
 Downloaded 2026-12-10.
 Unsplash License (https://unsplash.com/license): free to use, including commercially. Attribution is not required.
 
-greens.jpg  leafy vegetables and tomato https://unsplash.com/photos/1540420773420-3366772f4999
-lemon.jpg   lemons https://unsplash.com/photos/1590502593747-42a996133562
-avocado.jpg halved avocado https://unsplash.com/photos/1523049673857-eb18f1d7b578
-herbs.jpg   herbs and greens https://unsplash.com/photos/1466637574441-749b8f19452f
-grains.jpg  rice https://unsplash.com/photos/1586201375761-83865001e31c
+greens.jpg   leafy vegetables and tomato https://unsplash.com/photos/1540420773420-3366772f4999
+lemon.jpg    lemons https://unsplash.com/photos/1590502593747-42a996133562
+avocado.jpg  avocados https://unsplash.com/photos/1601039641847-7857b994d704
+tomato.jpg   red tomatoes on the vine https://unsplash.com/photos/1582284540020-8acbe03f4924
+carrot.jpg   orange carrots https://unsplash.com/photos/1598170845058-32b9d6a5da37
+berry.jpg    strawberries https://unsplash.com/photos/1464965911861-746a04b4bca6
+herbs.jpg    herbs and greens, not used on the homepage https://unsplash.com/photos/1466637574441-749b8f19452f

@@ -299,15 +299,16 @@ function nav(path) {
   };
   const onStore = path.startsWith("/stores") ? ' aria-current="true"' : "";
   return [
-    item("/", "首頁"),
-    item("/menu/", "菜單"),
+    item("/", `首頁 <span class="en">Home</span>`),
+    item("/menu/", `菜單 <span class="en">Menu</span>`),
     `<details class="drop">
-      <summary${onStore}>分店</summary>
+      <summary${onStore}>分店 <span class="en">Stores</span></summary>
       <ul>${storeLinks(path)}</ul>
     </details>`,
-    item("/faq/", "常見問題"),
-    item("/articles/", "文章"),
-    item("/#order", "線上訂餐"),
+    `<span class="nav-break"></span>`,
+    item("/faq/", `常見問題 <span class="en">FAQ</span>`),
+    item("/articles/", `文章 <span class="en">Journal</span>`),
+    item("/#order", `線上訂餐 <span class="en">Order</span>`),
   ].join("");
 }
 
@@ -365,7 +366,7 @@ function layout({ title, description, path, body, graph, bleed = false }) {
 <meta property="og:url" content="${canonical(path)}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#2A221C">
+<meta name="theme-color" content="#EBE8E4">
 <link rel="icon" href="${rel(path, "/images/favicon-32.png")}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="${rel(path, "/images/apple-touch-icon.png")}">
 <meta property="og:image" content="${canonical("/images/og.webp")}">
@@ -491,13 +492,18 @@ function homePage(articles) {
   const description =
     "高雄健身餐盒、高蛋白餐盒、低脂便當。健·人餐廚用舒肥與炙烤，一份有蛋白質、蔬菜和適量的飯。高雄 8 間店可走 LINE、Foodpanda、Uber Eats。";
   const hero = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/hero.webp", 1600);
-  const storyImg = "/images/logo-smile-white.png";
-  const posters = [
-    ["brand/ig/01_p_DZNUItCsKoq.jpg", "images/edit-01.webp", "品牌紙紋編輯圖，大字與陶土圓"],
-    ["brand/ig/19_p_DcQeqP8srwh.jpg", "images/edit-19.webp", "茄子食材編輯圖，紙紋與陶土圓"],
-    ["brand/ig/26_p_DbIUQ7rGsUU.jpg", "images/edit-26.webp", "玉米食材編輯圖，紙紋與陶土圓"],
-    ["brand/ig/31_p_DaDXo_KsRxp.jpg", "images/edit-31.webp", "竹筍食材編輯圖，紙紋與陶土圓"],
-  ];
+  const grill = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", 1200);
+  const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
+  const salmon = toWebp("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", 1200);
+  const pic = (file, dest) => toWebp(`brand/produce/${file}`, dest, 1400);
+  const tomato = pic("tomato.jpg", "images/produce-tomato.webp");
+  const lemon = pic("lemon.jpg", "images/produce-lemon.webp");
+  const greens = pic("greens.jpg", "images/produce-greens.webp");
+  const avocado = pic("avocado.jpg", "images/produce-avocado.webp");
+  const carrot = pic("carrot.jpg", "images/produce-carrot.webp");
+  const berry = pic("berry.jpg", "images/produce-berry.webp");
+  const btn = (label, href = "#order", block = false) =>
+    `<a class="button${block ? " button-block" : ""}" href="${href}">${label}<span class="btn-arrow" aria-hidden="true"></span></a>`;
   const latest = articles
     .slice(0, 3)
     .map(
@@ -507,147 +513,104 @@ function homePage(articles) {
       </li>`,
     )
     .join("\n");
-  const dish = (src, dest, title, alt, klass, num) => {
-    const href = toWebp(src, dest, 1200);
-    return `<figure class="plate ${klass} reveal">
-      <a class="shot torn" href="${rel(path, "/menu/")}"><img src="${rel(path, href)}" alt="${escapeHtml(alt)}"></a>
-      <figcaption>
-        <p class="num">${num}</p>
-        <p class="dish-name">${escapeHtml(title)}</p>
-      </figcaption>
-    </figure>`;
-  };
-  const plates = [
-    dish("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", "炙烤雞腿", "高蛋白烤雞腿餐盒，配白飯、青菜與溏心蛋", "plate-a", "01"),
-    dish("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", "舒肥雞胸", "舒肥雞胸低脂便當，切片雞胸、蔬菜與飯", "plate-b", "02"),
-    dish("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", "鮭魚餐盒", "鮭魚高蛋白餐盒，配時蔬、溏心蛋與飯", "plate-c", "03"),
-  ].join("\n");
-  const posterSrc = posters
-    .map(([src, dest, alt], index) => {
-      const href = toWebp(src, dest, 1000);
-      return `<img class="poster poster-${index + 1} torn" src="${rel(path, href)}" alt="${escapeHtml(alt)}">`;
-    })
-    .join("\n");
-  const produce = (file, dest, alt) => {
-    const href = toWebp(`brand/produce/${file}`, dest, 1400);
-    return { href, alt };
-  };
-  const greens = produce("greens.jpg", "images/produce-greens.webp", "新鮮葉菜、番茄與酪梨");
-  const lemon = produce("lemon.jpg", "images/produce-lemon.webp", "新鮮檸檬");
-  const grains = produce("grains.jpg", "images/produce-grains.webp", "米粒特寫");
-  const avocado = produce("avocado.jpg", "images/produce-avocado.webp", "切開的酪梨");
-  const herbs = produce("herbs.jpg", "images/produce-herbs.webp", "香草與綠色蔬菜");
+  const product = (src, kicker, name, line, alt) => `<li>
+      <a class="product-photo" href="${rel(path, "/menu/")}"><img src="${rel(path, src)}" alt="${escapeHtml(alt)}"></a>
+      <p class="product-kicker">${kicker}</p>
+      <h3 class="product-name">${escapeHtml(name)}</h3>
+      <p class="product-line">${escapeHtml(line)}</p>
+      ${btn("線上訂餐", "#order", true)}
+    </li>`;
   const body = `
-  <section class="hero">
-    <img class="hero-photo" src="${rel(path, hero)}" alt="高雄健身餐盒，烤雞腿、白飯、時蔬與溏心蛋">
-  </section>
-  <ul class="produce-row">
-    <li><img src="${rel(path, greens.href)}" alt="${escapeHtml(greens.alt)}"></li>
-    <li><img src="${rel(path, lemon.href)}" alt="${escapeHtml(lemon.alt)}"></li>
-    <li><img src="${rel(path, grains.href)}" alt="${escapeHtml(grains.alt)}"></li>
-  </ul>
-  <section class="intro">
-    <p class="script">healthy · fitness · forgetful</p>
-    <p class="tagline">Eat Well<span class="dot"></span> Live Light<span class="dot"></span></p>
-    <h1>高雄健身餐盒・高蛋白低脂餐盒｜健·人餐廚</h1>
-    <p class="poetic">好好吃飯。</p>
-    <p class="actions">
-      <a class="button" href="#order">線上訂餐</a>
-      <a class="button button-ghost" href="${rel(path, "/menu/")}">看菜單</a>
-    </p>
-  </section>
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee-track">
-      <span>01 炙烤雞腿</span><span>02 舒肥雞胸</span><span>03 鮭魚餐盒</span><span>高雄健身餐盒</span><span>高蛋白</span><span>低脂便當</span>
-      <span>01 炙烤雞腿</span><span>02 舒肥雞胸</span><span>03 鮭魚餐盒</span><span>高雄健身餐盒</span><span>高蛋白</span><span>低脂便當</span>
-    </div>
-  </div>
-  <section class="band story">
-    <div class="wrap story-grid">
-      <div class="lockup-block"><img src="${rel(path, storyImg)}" alt="健·人餐廚，healthy - fitness - forgetful"></div>
-      <div>
-        <p class="eyebrow">formyfather</p>
-        <h2>好好吃飯，是照顧自己的開始。</h2>
-        <p>2019 年創立。虎麗笑嗨嗨寫，創辦人是美食部落客貝滋。</p>
-        <p>餐盒用舒肥、炙烤。一份裡有蛋白質、蔬菜，和適量的飯。</p>
-        ${waves()}
+  <div class="stage">
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Eat Well</span><span>Live Light</span><span>Fresh</span><span>Every day</span><span>A better box</span>
+        <span>Eat Well</span><span>Live Light</span><span>Fresh</span><span>Every day</span><span>A better box</span>
       </div>
     </div>
-  </section>
-  <section class="band gallery">
-    <div class="wrap">
-      <div class="gallery-intro">
-        <p class="eyebrow">Menu</p>
-        <h2>蛋白質、蔬菜、適量的飯。</h2>
+    <section class="banner banner-photo">
+      <img src="${rel(path, hero)}" alt="高雄健身餐盒，烤雞腿、白飯、時蔬與溏心蛋">
+      ${btn("線上訂餐").replace('class="button"', 'class="button banner-btn"')}
+    </section>
+    <section class="color-band band-brick">
+      <p class="banner-kicker">Signature</p>
+      <p class="banner-display">Eat Well.</p>
+      ${btn("ORDER NOW")}
+    </section>
+    <section class="banner banner-split">
+      <img src="${rel(path, tomato)}" alt="鮮紅番茄">
+      <img src="${rel(path, lemon)}" alt="鮮黃檸檬">
+      <p class="overlay-word"><span>FRESH</span></p>
+    </section>
+    <section class="banner banner-photo">
+      <img src="${rel(path, greens)}" alt="綠色葉菜、番茄與酪梨">
+    </section>
+    <section class="banner banner-plain">
+      <p class="banner-kicker">Daily</p>
+      <p class="banner-display">Live Light.</p>
+      <p class="banner-display banner-display-sm">Every day, a better box</p>
+      ${btn("線上訂餐")}
+    </section>
+    <section class="banner banner-split">
+      <img src="${rel(path, carrot)}" alt="橙色紅蘿蔔">
+      <img src="${rel(path, avocado)}" alt="切開的酪梨">
+    </section>
+    <section class="banner banner-photo">
+      <img src="${rel(path, berry)}" alt="鮮紅草莓">
+      ${btn("線上訂餐").replace('class="button"', 'class="button banner-btn"')}
+    </section>
+    <ul class="label-row" aria-label="訂餐與關鍵字">
+      <li>LINE</li>
+      <li>Foodpanda</li>
+      <li>Uber Eats</li>
+      <li>高雄健身餐盒</li>
+      <li>高蛋白餐盒</li>
+      <li>低脂便當</li>
+    </ul>
+    <section class="essay">
+      <p class="eyebrow">Kaohsiung</p>
+      <h1>高雄健身餐盒・高蛋白低脂餐盒</h1>
+      <div class="essay-copy">
+        <p>高雄健身餐盒、高蛋白餐盒、低脂便當。一份裡有蛋白質、蔬菜，和適量的飯。</p>
+        <p>舒肥雞胸、炙烤雞腿。想少一點澱粉，也有無飯的舒肥雞胸。減脂餐走少油、少鹽，配菜每天更換。</p>
+        <p>外食時間短，上班日想吃得清爽，健身後想補蛋白質，都可以。高雄 8 間店，從頁首「分店」選最近的一間，走 LINE、Foodpanda 或 Uber Eats。</p>
       </div>
-      <div class="dish-grid">${plates}</div>
-      <figure class="produce-break">
-        <img class="torn" src="${rel(path, avocado.href)}" alt="${escapeHtml(avocado.alt)}">
-      </figure>
+    </section>
+    <section class="products">
+      <p class="eyebrow center">Signature</p>
+      <h2>招牌餐盒</h2>
+      <ul class="product-grid">
+        ${product(grill, "01 · Grill", "炙烤雞腿", "烤雞腿、白飯、時蔬與溏心蛋。", "高蛋白烤雞腿餐盒，配白飯、青菜與溏心蛋")}
+        ${product(breast, "02 · Breast", "舒肥雞胸", "切片雞胸、蔬菜與飯。", "舒肥雞胸低脂便當，切片雞胸、蔬菜與飯")}
+        ${product(salmon, "03 · Salmon", "鮭魚餐盒", "鮭魚、時蔬、溏心蛋與飯。", "鮭魚高蛋白餐盒，配時蔬、溏心蛋與飯")}
+      </ul>
       <p class="center"><a class="more" href="${rel(path, "/menu/")}">看全部菜單</a></p>
-    </div>
-  </section>
-  <section class="letters" aria-label="品牌編輯">
-    <div class="letter-grid">${posterSrc}</div>
-  </section>
-  <section class="why-band" style="background-image:url('${rel(path, herbs.href)}')">
-    <div class="why-veil">
-      <div class="wrap">
-        <p class="eyebrow">Fresh</p>
-        <h2>把日子過得輕一點。</h2>
-        <div class="why">
-          <article>
-            <h3>外食族</h3>
-            <p>中午時間短。高雄健身餐盒把蛋白質、蔬菜和飯放在同一個盒子裡。</p>
-          </article>
-          <article>
-            <h3>上班族</h3>
-            <p>四維店在苓雅商辦區。低脂便當少油、少鹽，配菜每天更換。</p>
-          </article>
-          <article>
-            <h3>健身族</h3>
-            <p>舒肥雞胸、炙烤雞腿是高蛋白餐盒。想少一點飯，有無飯的舒肥雞胸。</p>
-          </article>
-          <article>
-            <h3>一起吃</h3>
-            <p>也有單點。高雄 8 間店，從頁首「分店」選最近的一間。</p>
-          </article>
+    </section>
+    <section class="notes">
+      <div class="notes-grid">
+        <div>
+          <h2>常見問題</h2>
+          <ul class="faq-tease">
+            <li><a href="${rel(path, "/faq/")}">高雄哪裡買得到健·人餐廚？</a><p>高雄 8 間店，地址和地圖在各店頁。</p></li>
+            <li><a href="${rel(path, "/faq/")}">有沒有外送？</a><p>每一間都有 Foodpanda 和 Uber Eats，也可以加各店 LINE。</p></li>
+            <li><a href="${rel(path, "/faq/")}">怎麼訂企業餐盒？</a><p>四維、澄清、文自的公開簡介有寫到企業或團體訂餐。</p></li>
+          </ul>
+          <a class="more" href="${rel(path, "/faq/")}">看全部問答</a>
+        </div>
+        <div>
+          <h2>文章</h2>
+          <ul class="latest">${latest}</ul>
+          <a class="more" href="${rel(path, "/articles/")}">全部文章</a>
         </div>
       </div>
-    </div>
-  </section>
-  <section class="band band-paper notes">
-    <div class="wrap notes-grid">
-      <div class="reveal">
-        <p class="opener">慢慢問</p>
-        <h2>常見問題</h2>
-        <ul class="faq-tease">
-          <li><a href="${rel(path, "/faq/")}">高雄哪裡買得到健·人餐廚？</a><p>高雄 8 間店，地址和地圖在各店頁。</p></li>
-          <li><a href="${rel(path, "/faq/")}">有沒有外送？</a><p>每一間都有 Foodpanda 和 Uber Eats，也可以加各店 LINE。</p></li>
-          <li><a href="${rel(path, "/faq/")}">怎麼訂企業餐盒？</a><p>四維、澄清、文自的公開簡介有寫到企業或團體訂餐。</p></li>
-        </ul>
-        <a class="more" href="${rel(path, "/faq/")}">看全部問答</a>
-      </div>
-      <div class="note-card torn reveal">
-        <p class="script">lately</p>
-        <h2>文章</h2>
-        <ul class="latest">${latest}</ul>
-        <a class="more" href="${rel(path, "/articles/")}">全部文章</a>
-      </div>
-    </div>
-  </section>
-  <section class="band order-cta" id="order">
-    <div class="wrap center">
-      <p class="opener">來一餐</p>
-      ${waves()}
-      <p class="script">healthy · fitness · forgetful</p>
+    </section>
+    <section class="order-cta" id="order">
+      <p class="eyebrow">Order</p>
       <h2>線上訂餐</h2>
       <p>每一間店有自己的 LINE、Foodpanda 和 Uber Eats。從頁首「分店」選一家，店頁上就有三個連結。外送部 LINE：@947hibta。</p>
-      <p class="actions">
-        <a class="button" href="${rel(path, "/menu/")}">先看菜單</a>
-      </p>
-    </div>
-  </section>`;
+      <p class="actions">${btn("先看菜單", rel(path, "/menu/"))}</p>
+    </section>
+  </div>`;
   writePage(
     path,
     layout({
