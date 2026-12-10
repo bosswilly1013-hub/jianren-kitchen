@@ -71,27 +71,40 @@ a { color: var(--ink); }
 
 .site-header {
   position: sticky; top: 0; z-index: 30;
-  background: var(--white);
+  background: #f4efe6;
 }
 .bar {
-  display: flex; flex-direction: column; align-items: center;
-  gap: 0.1rem; padding: 1.05rem 0 0.35rem;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+  gap: 0.6rem 1rem; padding: 0.75rem 0;
 }
-.brand img { height: 68px; width: auto; margin-inline: auto; }
-@media (max-width: 720px) { .brand img { height: 54px; } }
+.brand img { height: 46px; width: auto; margin: 0; }
+.order-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0.4rem 1.05rem;
+  background: #b24a28; color: #fff; text-decoration: none;
+  border-radius: 999px; letter-spacing: 0.06em; font-size: 0.95rem;
+}
+.order-pill:hover { background: #8d391c; color: #fff; }
 .nav {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-  gap: 0; max-width: 40rem;
+  gap: 0.15rem;
 }
-.nav-break { flex-basis: 100%; height: 0; }
 .nav > a, .drop summary {
-  color: #4e4944; text-decoration: none; letter-spacing: 0.04em;
-  font-size: 0.8rem; min-height: 44px; padding: 0 0.72rem;
+  color: #2a221c; text-decoration: none; letter-spacing: 0.08em;
+  font-size: 0.98rem; min-height: 44px; padding: 0 0.7rem;
   display: inline-flex; align-items: center; cursor: pointer; background: transparent; border: 0;
 }
-.nav .en { margin-left: 0.28em; letter-spacing: 0.02em; }
 .nav > a[aria-current="page"], .drop summary[aria-current="true"] { box-shadow: inset 0 -1px 0 var(--ink); }
-.nav > a:last-child { letter-spacing: 0.16em; }
+@media (max-width: 720px) {
+  .bar {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "logo pill" "nav nav";
+  }
+  .brand { grid-area: logo; }
+  .nav { grid-area: nav; justify-content: flex-start; }
+  .order-pill { grid-area: pill; }
+  .brand img { height: 40px; }
+}
 .drop { position: relative; }
 .drop summary { list-style: none; }
 .drop summary::-webkit-details-marker { display: none; }
@@ -239,7 +252,7 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
 .article-list li { padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
 .article-list a { font-family: var(--serif); font-size: 1.4rem; text-decoration: none; }
 
-.site-footer { background: var(--ink); color: var(--white); padding: 2.8rem 0 1.6rem; }
+.site-footer { background: #2c261f; color: var(--white); padding: 2.8rem 0 1.6rem; }
 .site-footer a { color: var(--white); text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; }
 .foot { display: grid; gap: 1.4rem; }
@@ -361,4 +374,160 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
   .manifesto { padding: 3.6rem 1.2rem 3.2rem; }
   .product-line { min-height: 0; }
   .banner-btn { right: 0.7rem; bottom: 0.7rem; }
+}
+
+body.home { background: #f4efe6; }
+.home-shell { width: min(100% - 1.25rem, 1120px); margin: 0 auto; padding-bottom: 0.2rem; }
+body.home .wrap.bar, body.home .site-footer .wrap { width: min(100% - 1.25rem, 1120px); }
+.hero-block {
+  display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1.6rem 2rem;
+  align-items: center; padding: 1.1rem 0.15rem 1.5rem;
+}
+.hero-kicker {
+  font-family: var(--serif); font-weight: 700; margin: 0;
+  font-size: clamp(1.45rem, 2.6vw, 2rem); letter-spacing: 0.04em; color: #2a221c;
+}
+.hero-block h1 {
+  font-family: var(--serif); font-weight: 700; color: #b24a28;
+  font-size: clamp(3.4rem, 7.4vw, 5.8rem); line-height: 1.02;
+  letter-spacing: 0.01em; margin: 0.1rem 0 0.7rem;
+}
+.hero-lead { margin: 0; font-size: 1.05rem; }
+.seo { margin-top: 0.7rem; color: #5c5348; font-size: 0.92rem; max-width: 36rem; }
+.seo p { margin: 0.3rem 0; }
+.hero-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.05rem 0 0; }
+.pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0.4rem 1.15rem; border-radius: 999px;
+  text-decoration: none; letter-spacing: 0.04em;
+}
+.pill-line { border: 1.5px solid #2a221c; color: #2a221c; background: transparent; }
+.pill-line:hover { background: #2a221c; color: #fff; }
+.pill-fill { background: #b24a28; color: #fff; border: 1.5px solid #b24a28; }
+.pill-fill:hover { background: #8d391c; color: #fff; }
+.hero-photo-wrap { position: relative; }
+.hero-photo-wrap img {
+  width: 100%; aspect-ratio: 5 / 4; object-fit: cover; object-position: center 92%;
+  border-radius: 28px;
+}
+.eat-badge {
+  position: absolute; left: -8px; bottom: 16px;
+  width: 112px; height: 112px; margin: 0; border-radius: 50%;
+  background: #f4efe6; color: #b24a28; border: 1.5px solid #b24a28;
+  display: grid; place-items: center; text-align: center;
+  font-size: 0.68rem; letter-spacing: 0.14em; font-weight: 700; line-height: 1.3;
+  transform: rotate(-8deg);
+}
+.slab { position: relative; overflow: hidden; min-height: 340px; padding: 1.5rem 1.4rem 1.2rem; }
+.slab-terra { background: #b24a28; color: #f6f1e8; }
+.slab-terra h2 { color: #f6f1e8; }
+.slab-sage { background: #8ea184; color: #241c14; }
+.slab-fish { background: #e7a394; color: #241c14; }
+.slab-kicker { margin: 0; letter-spacing: 0.14em; font-size: 0.78rem; }
+.giant {
+  font-family: var(--serif); font-weight: 700; margin: 0.15rem 0 0;
+  font-size: clamp(4.4rem, 12vw, 8.6rem); line-height: 0.9; letter-spacing: -0.04em;
+}
+.cutout {
+  position: absolute; right: 2%; top: 46%; transform: translateY(-50%);
+  width: min(42%, 380px); height: auto;
+  filter: drop-shadow(0 16px 22px rgba(70, 18, 0, 0.28));
+}
+.slab-note { position: absolute; left: 1.4rem; bottom: 1.15rem; margin: 0; max-width: 16rem; font-size: 0.95rem; }
+.slab-no { position: absolute; right: 1.4rem; bottom: 1.15rem; margin: 0; letter-spacing: 0.16em; font-size: 0.78rem; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-top: 0.55rem; }
+.split .giant { font-size: clamp(3.6rem, 7vw, 6.4rem); }
+.round-photo {
+  position: absolute; right: 7%; top: 46%; transform: translateY(-50%);
+  width: min(42%, 210px); aspect-ratio: 1; object-fit: cover; border-radius: 50%;
+  box-shadow: 0 12px 22px rgba(36, 28, 20, 0.16);
+}
+.slab-sage .round-photo { object-position: center; }
+.slab-fish .round-photo { object-position: center 62%; }
+.home-products { padding: 2.6rem 0.2rem 2.2rem; }
+.home-products h2 {
+  text-align: center; font-weight: 700; letter-spacing: 0.08em;
+  font-size: clamp(2rem, 4vw, 2.7rem); margin: 0 0 0.4rem;
+}
+.home-products .product-photo img { border-radius: 18px; }
+.home-products .product-name { font-weight: 700; }
+.home-products .button {
+  background: #24362c; border-color: #24362c; border-radius: 999px;
+  text-transform: none; letter-spacing: 0.06em; font-size: 0.95rem;
+}
+.home-products .button:hover { background: #1a2820; border-color: #1a2820; }
+.home-products .btn-arrow { display: none; }
+.slab-mustard {
+  background: #e0b23a; color: #241c14; margin-top: 0.2rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "num word" "num pills";
+  gap: 0.2rem 1.4rem; align-items: center;
+  min-height: 0; padding: 1.6rem 1.3rem;
+}
+.shops-title { display: contents; }
+.giant-num { grid-area: num; font-size: clamp(5.5rem, 12vw, 8.4rem); line-height: 0.8; margin: 0; }
+.giant-shops { grid-area: word; font-size: clamp(2.4rem, 5vw, 3.6rem); margin: 0; align-self: end; }
+.slab-mustard .store-pills { grid-area: pills; }
+.store-pills {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.55rem;
+}
+.store-pills a {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 48px; padding: 0.45rem 0.4rem; border-radius: 999px;
+  background: #f7f3ec; color: #241c14; text-decoration: none; font-size: 0.92rem;
+}
+.store-pills a:hover { background: #fff; }
+.faq-block {
+  display: grid; grid-template-columns: 0.7fr 1.3fr; gap: 1.5rem 2rem;
+  padding: 2.4rem 0.3rem 2rem; align-items: start;
+}
+.faq-block h2 { font-weight: 700; font-size: clamp(2rem, 4vw, 2.8rem); margin: 0; }
+.faq-block details { border-bottom: 1px solid rgba(42, 34, 28, 0.18); }
+.faq-block summary {
+  cursor: pointer; font-family: var(--serif); font-weight: 700;
+  font-size: 1.15rem; padding: 0.9rem 0; list-style: none;
+}
+.faq-block summary::-webkit-details-marker { display: none; }
+.faq-block summary::after { content: "+"; float: right; font-weight: 400; }
+.faq-block details[open] summary::after { content: "–"; }
+.faq-block details p { margin: 0 0 0.9rem; color: #3a322b; }
+.faq-more { margin: 1rem 0 0; }
+.day-strip { padding: 0.4rem 0.1rem 1.8rem; }
+.day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.day-head h2 { font-weight: 700; font-size: clamp(1.8rem, 3.5vw, 2.4rem); margin: 0 0 0.8rem; }
+.strip {
+  display: flex; gap: 0.7rem; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding-bottom: 0.4rem;
+}
+.strip a { flex: 0 0 210px; scroll-snap-align: start; }
+.strip img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; }
+.order-slab { margin-top: 0.2rem; min-height: 280px; }
+.order-slab .giant { font-size: clamp(5rem, 16vw, 10rem); }
+.order-note { position: static; max-width: 34rem; margin: 0.8rem 0 0; }
+.channel-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.1rem 0 0; }
+.channel-pills a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0.4rem 1.15rem;
+  border-radius: 999px; background: #f6f1e8; color: #b24a28; text-decoration: none;
+  letter-spacing: 0.04em;
+}
+.channel-pills a:hover { background: #fff; }
+@media (max-width: 800px) {
+  .hero-block, .faq-block { grid-template-columns: 1fr; }
+  .slab-mustard { grid-template-columns: 1fr; grid-template-areas: "num" "word" "pills"; }
+  .split { grid-template-columns: 1fr; }
+  .store-pills { grid-template-columns: 1fr 1fr; }
+  .cutout, .round-photo {
+    position: relative; right: auto; top: auto; transform: none;
+    display: block; margin: 0.8rem auto 2.4rem;
+  }
+  .cutout { width: min(70%, 280px); }
+  .round-photo { width: min(52%, 200px); }
+  .slab { min-height: 0; padding-bottom: 3.2rem; }
+  .slab-note { max-width: 70%; }
+  .eat-badge { width: 88px; height: 88px; font-size: 0.58rem; left: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip { scroll-behavior: auto; }
 }

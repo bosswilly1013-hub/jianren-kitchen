@@ -248,7 +248,11 @@ function toWebp(srcRel, destRel, maxWidth) {
   const py = `
 from PIL import Image
 from pathlib import Path
-im = Image.open(${JSON.stringify(src)}).convert("RGB")
+im = Image.open(${JSON.stringify(src)})
+if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+    im = im.convert("RGBA")
+else:
+    im = im.convert("RGB")
 w, h = im.size
 maxw = ${maxWidth}
 if w > maxw:
@@ -299,16 +303,13 @@ function nav(path) {
   };
   const onStore = path.startsWith("/stores") ? ' aria-current="true"' : "";
   return [
-    item("/", `首頁 <span class="en">Home</span>`),
-    item("/menu/", `菜單 <span class="en">Menu</span>`),
+    item("/menu/", "菜單"),
     `<details class="drop">
-      <summary${onStore}>分店 <span class="en">Stores</span></summary>
+      <summary${onStore}>分店</summary>
       <ul>${storeLinks(path)}</ul>
     </details>`,
-    `<span class="nav-break"></span>`,
-    item("/faq/", `常見問題 <span class="en">FAQ</span>`),
-    item("/articles/", `文章 <span class="en">Journal</span>`),
-    item("/#order", `線上訂餐 <span class="en">Order</span>`),
+    item("/faq/", "常見問題"),
+    item("/articles/", "文章"),
   ].join("");
 }
 
@@ -332,7 +333,7 @@ function footer(path) {
       <nav aria-label="頁尾">${pages}</nav>
       <nav aria-label="高雄分店"><p class="foot-label">高雄分店</p>${storeLinks(path).replaceAll("<li>", "").replaceAll("</li>", "")}</nav>
     </div>
-    <div class="wrap"><p class="fine">營業時間以門市公告為準。資料擷取日 2026-12-10。食材與肉類照片來自 Unsplash。</p></div>
+    <div class="wrap"><p class="fine">營業時間以門市公告為準。資料擷取日 2026-12-10。食材照片來自 Unsplash。色塊海報為健人餐廚自製。</p></div>
   </footer>`;
 }
 
@@ -381,6 +382,7 @@ ${jsonScript(graph)}
     <img src="${rel(path, "/images/logo-smile-terra.png")}" alt="健·人餐廚">
   </a>
   <nav class="nav" aria-label="主要">${nav(path)}</nav>
+  <a class="order-pill" href="${siteHref(path, "/#order")}">線上訂餐</a>
 </div></header>
 <main id="main">
 ${bleed ? body : `<div class="wrap page">${body}</div>`}
@@ -495,19 +497,33 @@ function homePage(articles) {
   const grill = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", 1200);
   const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
   const salmonCard = toWebp("brand/ig/28_p_DaUvb5XRQaP.jpg", "images/ig-28.webp", 1200);
-  const salmonBox = toWebp("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", 1400);
-  const pic = (file, dest) => toWebp(`brand/produce/${file}`, dest, 1400);
-  const lemon = pic("lemon.jpg", "images/produce-lemon.webp");
-  const greens = pic("greens.jpg", "images/produce-greens.webp");
-  const blueberries = toWebp("brand/food/blueberries.jpg", "images/food-blueberries.webp", 1400);
-  const ig = (file, dest) => toWebp(`brand/ig/${file}`, dest, 1000);
-  const igPurple = ig("19_p_DcQeqP8srwh.jpg", "images/ig-19.webp");
-  const igPomelo = ig("14_p_DdYpXtYGhJH.jpg", "images/ig-14.webp");
-  const igAmber = ig("04_p_DfWvqD_GqMm.jpg", "images/ig-04.webp");
-  const igCorn = ig("26_p_DbIUQ7rGsUU.jpg", "images/ig-26.webp");
-  const igMixed = ig("10_p_Dd8o1InMOb0.jpg", "images/ig-10.webp");
-  const igMenu = ig("01_p_DZNUItCsKoq.jpg", "images/ig-01.webp");
+  const salmonBowl = toWebp("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", 1200);
+  const vegBowl = toWebp("brand/food/poke.jpg", "images/bowl-veg.webp", 1000);
+  const chickenCut = toWebp("brand/cutouts/chicken.png", "images/cut-chicken.webp", 800);
   const igUrl = data.brand.instagram;
+  const posterFiles = [
+    ["dieta.jpg", "images/poster-dieta.webp", "叉子上的生菜與深綠色大字"],
+    ["broccoli.jpg", "images/poster-broccoli.webp", "花椰菜與白色大字"],
+    ["juicy.jpg", "images/poster-juicy.webp", "柳橙切面與米色大字"],
+    ["eat-clean.jpg", "images/poster-eat-clean.webp", "橘子瓣與粉紅大字"],
+    ["chicken.jpg", "images/poster-chicken.webp", "烤雞胸與紫色大字"],
+    ["egg.jpg", "images/poster-egg.webp", "雞蛋、溏心蛋與黃色大字"],
+    ["fresh-colorful.jpg", "images/poster-fresh.webp", "番茄、小黃瓜與橄欖的特寫"],
+    ["salmon.jpg", "images/poster-salmon.webp", "鮭魚排與白色大字"],
+    ["cabbage.jpg", "images/poster-cabbage.webp", "雙手捧著的高麗菜"],
+  ];
+  const posters = posterFiles
+    .map(([file, dest, alt]) => {
+      const src = toWebp(`brand/posters/${file}`, dest, 900);
+      return `<a href="${igUrl}" target="_blank" rel="noopener noreferrer"><img src="${rel(path, src)}" alt="${escapeHtml(alt)}"></a>`;
+    })
+    .join("");
+  const shops = data.stores
+    .map(
+      (store) =>
+        `<li><a href="${rel(path, storePath(store))}">${escapeHtml(district(store))} ${escapeHtml(store.short)}</a></li>`,
+    )
+    .join("");
   const btn = (label, href = "#order", block = false) =>
     `<a class="button${block ? " button-block" : ""}" href="${href}">${label}<span class="btn-arrow" aria-hidden="true"></span></a>`;
   const latest = articles
@@ -528,64 +544,50 @@ function homePage(articles) {
       ${btn("線上訂餐", "#order", true)}
     </li>`;
   const body = `
-  <div class="stage">
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>Eat Well</span><span>Live Light</span><span>Fresh</span><span>Every day</span><span>A better box</span>
-        <span>Eat Well</span><span>Live Light</span><span>Fresh</span><span>Every day</span><span>A better box</span>
+  <div class="home-shell">
+    <section class="hero-block">
+      <div class="hero-copy">
+        <p class="hero-kicker">高雄 8 家門市的</p>
+        <h1>高蛋白餐盒</h1>
+        <p class="hero-lead">舒肥雞胸、炙烤雞腿。一份蛋白質、蔬菜，和適量的飯。</p>
+        <div class="seo">
+          <p>高雄健身餐盒、高蛋白餐盒、低脂便當。想少一點澱粉，也有無飯的舒肥雞胸。減脂餐走少油、少鹽，配菜每天更換。</p>
+          <p>外食時間短，上班日想吃得清爽，健身後想補蛋白質，都可以。高雄 8 間店，從「分店」選最近的一間，走 LINE、Foodpanda 或 Uber Eats。</p>
+        </div>
+        <p class="hero-pills">
+          <a class="pill pill-line" href="${rel(path, "/menu/")}">查看菜單</a>
+          <a class="pill pill-fill" href="#order">線上訂餐</a>
+        </p>
       </div>
-    </div>
-    <section class="banner banner-photo banner-meal">
-      <img src="${rel(path, hero)}" alt="牛皮紙餐盒裡的炙烤雞腿、時蔬與溏心蛋">
-      ${btn("線上訂餐").replace('class="button"', 'class="button banner-btn"')}
-    </section>
-    <section class="color-band band-brick">
-      <p class="banner-kicker">Signature</p>
-      <p class="banner-display">Eat Well.</p>
-      ${btn("ORDER NOW")}
-    </section>
-    <section class="banner banner-plain">
-      <p class="banner-kicker">Daily</p>
-      <p class="banner-display">Live Light.</p>
-      <p class="banner-display banner-display-sm">Every day, a better box</p>
-      ${btn("線上訂餐")}
-    </section>
-    <section class="banner banner-photo">
-      <img src="${rel(path, greens)}" alt="綜合沙拉：紅蘿蔔、紫高麗菜、小黃瓜與葉菜">
-    </section>
-    <section class="manifesto">
-      <p class="eyebrow">The box</p>
-      <p class="manifesto-lead">一份蛋白質。<br>一份蔬菜。<br>剛剛好的飯。</p>
-      <p class="manifesto-note">高雄八間店。熱的、清爽的、吃得完的。</p>
-    </section>
-    <section class="banner banner-split">
-      <img src="${rel(path, lemon)}" alt="鮮黃檸檬">
-      <img src="${rel(path, blueberries)}" alt="藍紫色藍莓">
-      <p class="overlay-word"><span>FRESH</span></p>
-    </section>
-    <ul class="label-row" aria-label="訂餐與關鍵字">
-      <li>LINE</li>
-      <li>Foodpanda</li>
-      <li>Uber Eats</li>
-      <li>高雄健身餐盒</li>
-      <li>高蛋白餐盒</li>
-      <li>低脂便當</li>
-    </ul>
-    <section class="banner banner-photo banner-meal">
-      <img src="${rel(path, salmonBox)}" alt="鮭魚餐盒，白色醬汁、時蔬、溏心蛋與冰茶">
-      ${btn("線上訂餐").replace('class="button"', 'class="button banner-btn"')}
-    </section>
-    <section class="essay">
-      <p class="eyebrow">Kaohsiung</p>
-      <h1>高雄健身餐盒・高蛋白低脂餐盒</h1>
-      <div class="essay-copy">
-        <p>高雄健身餐盒、高蛋白餐盒、低脂便當。一份裡有蛋白質、蔬菜，和適量的飯。</p>
-        <p>舒肥雞胸、炙烤雞腿。想少一點澱粉，也有無飯的舒肥雞胸。減脂餐走少油、少鹽，配菜每天更換。</p>
-        <p>外食時間短，上班日想吃得清爽，健身後想補蛋白質，都可以。高雄 8 間店，從頁首「分店」選最近的一間，走 LINE、Foodpanda 或 Uber Eats。</p>
+      <div class="hero-photo-wrap">
+        <img src="${rel(path, hero)}" alt="牛皮紙餐盒裡的炙烤雞腿、時蔬與溏心蛋">
+        <p class="eat-badge">EAT WELL<br>LIVE LIGHT</p>
       </div>
     </section>
-    <section class="products">
-      <p class="eyebrow center">Signature</p>
+    <section class="slab slab-terra">
+      <p class="slab-kicker">01 / 蛋白質</p>
+      <p class="giant">蛋白質</p>
+      <img class="cutout" src="${rel(path, chickenCut)}" alt="切片烤雞胸">
+      <p class="slab-note">炙烤雞腿、舒肥雞胸，配當天蔬菜。</p>
+      <p class="slab-no">NO.01</p>
+    </section>
+    <section class="split">
+      <div class="slab slab-sage">
+        <p class="slab-kicker">02 / 時蔬</p>
+        <p class="giant">時蔬</p>
+        <img class="round-photo" src="${rel(path, vegBowl)}" alt="彩色蔬菜碗：番茄、玉米、紫高麗菜與葉菜">
+        <p class="slab-note">配菜每天更換。</p>
+        <p class="slab-no">NO.02</p>
+      </div>
+      <div class="slab slab-fish">
+        <p class="slab-kicker">03 / 鮭魚</p>
+        <p class="giant">鮭魚</p>
+        <img class="round-photo" src="${rel(path, salmonBowl)}" alt="鮭魚餐盒，配時蔬與溏心蛋">
+        <p class="slab-note">鮭魚、時蔬、溏心蛋與飯。</p>
+        <p class="slab-no">NO.03</p>
+      </div>
+    </section>
+    <section class="home-products">
       <h2>招牌餐盒</h2>
       <ul class="product-grid">
         ${product(grill, "01 · Grill", "炙烤雞腿", "烤雞腿、白飯、時蔬與溏心蛋。", "高蛋白烤雞腿餐盒，配白飯、青菜與溏心蛋")}
@@ -594,42 +596,44 @@ function homePage(articles) {
       </ul>
       <p class="center"><a class="more" href="${rel(path, "/menu/")}">看全部菜單</a></p>
     </section>
-    <section class="ig" aria-labelledby="ig-title">
-      <p class="eyebrow center">Instagram</p>
-      <h2 id="ig-title">From our Instagram</h2>
-      <ul class="ig-grid">
-        ${igTile(igCorn, "玉米食材海報，黃玉米填進字母")}
-        ${igTile(igPurple, "茄子食材海報，紫色茄子填進字母")}
-        ${igTile(igPomelo, "文旦柚食材海報，墨綠大字")}
-        ${igTile(igAmber, "紅甘食材海報，魚的版畫與酒紅標題")}
-        ${igTile(igMixed, "雞腿餐盒，配彩椒、青菜與溏心蛋")}
-        ${igTile(igMenu, "當季蔬果拼貼的菜單主視覺")}
-      </ul>
-      <p class="ig-follow"><a class="more" href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
+    <section class="slab slab-mustard" id="shops" aria-labelledby="shops-title">
+      <h2 id="shops-title" class="shops-title"><span class="giant giant-num">8</span><span class="giant giant-shops">家門市</span></h2>
+      <ul class="store-pills">${shops}</ul>
     </section>
-    <section class="notes">
-      <div class="notes-grid">
-        <div>
-          <h2>常見問題</h2>
-          <ul class="faq-tease">
-            <li><a href="${rel(path, "/faq/")}">高雄哪裡買得到健·人餐廚？</a><p>高雄 8 間店，地址和地圖在各店頁。</p></li>
-            <li><a href="${rel(path, "/faq/")}">有沒有外送？</a><p>每一間都有 Foodpanda 和 Uber Eats，也可以加各店 LINE。</p></li>
-            <li><a href="${rel(path, "/faq/")}">怎麼訂企業餐盒？</a><p>四維、澄清、文自的公開簡介有寫到企業或團體訂餐。</p></li>
-          </ul>
-          <a class="more" href="${rel(path, "/faq/")}">看全部問答</a>
-        </div>
-        <div>
-          <h2>文章</h2>
-          <ul class="latest">${latest}</ul>
-          <a class="more" href="${rel(path, "/articles/")}">全部文章</a>
-        </div>
+    <section class="faq-block" aria-labelledby="faq-title">
+      <h2 id="faq-title">常見問題</h2>
+      <div>
+        <details>
+          <summary>高雄哪裡買得到健人餐廚？</summary>
+          <p>高雄 8 間店，地址和地圖在各店頁。</p>
+        </details>
+        <details>
+          <summary>有沒有外送？</summary>
+          <p>每一間都有 Foodpanda 和 Uber Eats，也可以加各店 LINE。</p>
+        </details>
+        <details>
+          <summary>怎麼訂企業餐盒？</summary>
+          <p>四維、澄清、文自的公開簡介有寫到企業或團體訂餐。</p>
+        </details>
+        <p class="faq-more"><a class="more" href="${rel(path, "/faq/")}">看全部問答</a></p>
       </div>
     </section>
-    <section class="order-cta" id="order">
-      <p class="eyebrow">Order</p>
-      <h2>線上訂餐</h2>
-      <p>每一間店有自己的 LINE、Foodpanda 和 Uber Eats。從頁首「分店」選一家，店頁上就有三個連結。外送部 LINE：@947hibta。</p>
-      <p class="actions">${btn("先看菜單", rel(path, "/menu/"))}</p>
+    <section class="day-strip" aria-labelledby="day-title">
+      <div class="day-head">
+        <h2 id="day-title">每天的餐盒</h2>
+        <a class="more" href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a>
+      </div>
+      <div class="strip">${posters}</div>
+    </section>
+    <section class="slab slab-terra order-slab" id="order">
+      <p class="slab-kicker">Order</p>
+      <h2 class="giant">訂餐</h2>
+      <p class="slab-note order-note">每一間店有自己的 LINE、Foodpanda 和 Uber Eats。先選門市，店頁上就有三個連結。外送部 LINE：@947hibta。</p>
+      <p class="channel-pills">
+        <a href="#shops">LINE</a>
+        <a href="#shops">foodpanda</a>
+        <a href="#shops">Uber Eats</a>
+      </p>
     </section>
   </div>`;
   writePage(
