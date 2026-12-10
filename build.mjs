@@ -505,6 +505,7 @@ function homePage(articles) {
   const salmon = food("salmon.jpg", "images/food-salmon.webp");
   const eggs = food("eggs.jpg", "images/food-eggs.webp");
   const shrimp = food("shrimp.jpg", "images/food-shrimp.webp");
+  const cabbage = food("cabbage.jpg", "images/food-cabbage.webp");
   const btn = (label, href = "#order", block = false) =>
     `<a class="button${block ? " button-block" : ""}" href="${href}">${label}<span class="btn-arrow" aria-hidden="true"></span></a>`;
   const latest = articles
@@ -548,6 +549,9 @@ function homePage(articles) {
     <section class="banner banner-photo">
       <img src="${rel(path, beef)}" alt="生牛肉，深紅色">
     </section>
+    <section class="banner banner-photo">
+      <img src="${rel(path, chicken)}" alt="烤雞胸">
+    </section>
     <section class="banner banner-plain">
       <p class="banner-kicker">Daily</p>
       <p class="banner-display">Live Light.</p>
@@ -555,16 +559,16 @@ function homePage(articles) {
       ${btn("線上訂餐")}
     </section>
     <section class="banner banner-photo">
-      <img src="${rel(path, chicken)}" alt="烤雞胸">
+      <img src="${rel(path, salmon)}" alt="生鮭魚，珊瑚粉色">
     </section>
     <section class="banner banner-photo">
       <img src="${rel(path, greens)}" alt="綠色葉菜">
     </section>
     <section class="banner banner-photo">
-      <img src="${rel(path, salmon)}" alt="生鮭魚，珊瑚粉色">
+      <img src="${rel(path, eggs)}" alt="棕色雞蛋">
     </section>
     <section class="banner banner-photo">
-      <img src="${rel(path, eggs)}" alt="棕色雞蛋">
+      <img src="${rel(path, cabbage)}" alt="綠色高麗菜">
     </section>
     <section class="banner banner-photo">
       <img src="${rel(path, shrimp)}" alt="橙色鮮蝦">

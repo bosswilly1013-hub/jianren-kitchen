@@ -8,3 +8,4 @@ chicken.jpg      grilled chicken breast https://unsplash.com/photos/153255090740
 salmon.jpg       raw salmon fillets https://unsplash.com/photos/1499125562588-29fb8a56b5d5
 eggs.jpg         brown eggs https://unsplash.com/photos/1506976785307-8732e854ad03
 shrimp.jpg       cooked shrimp https://unsplash.com/photos/1565680018434-b513d5e5fd47
+cabbage.jpg      green cabbages https://unsplash.com/photos/1594282486552-05b4d80fbb9f
