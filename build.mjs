@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -237,9 +237,16 @@ function crumbs(items) {
 }
 
 function toWebp(srcRel, destRel, maxWidth) {
-  const src = join(root, srcRel);
   const dest = join(dist, destRel);
   mkdirSync(dirname(dest), { recursive: true });
+  const built = join(root, "images/built", destRel.split("/").pop());
+  if (existsSync(built)) {
+    const size = statSync(built).size;
+    if (size > 300 * 1024) throw new Error(`${built} is ${size} bytes`);
+    copyFileSync(built, dest);
+    return `/${destRel}`;
+  }
+  const src = join(root, srcRel);
   const py = `
 from PIL import Image
 from pathlib import Path

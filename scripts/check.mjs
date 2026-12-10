@@ -85,6 +85,7 @@ for (const slug of Object.values(slugs)) {
 }
 for (const file of ["images/hero.webp", "images/logo.png", "fonts/NotoSerifCJKtc-Regular-sub.otf"]) {
   if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
+  if (file.endsWith(".webp") && statSync(join(dist, file)).size > 300 * 1024) fail(`${file} 超過 300KB`);
 }
 
 for (const store of data.stores) {
