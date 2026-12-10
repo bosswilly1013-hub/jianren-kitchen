@@ -267,6 +267,7 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
 .banner-photo > img, .banner > img, .banner-split > img {
   width: 100%; aspect-ratio: 20 / 9; object-fit: cover; display: block;
 }
+.banner-meal > img { aspect-ratio: 3 / 2; object-position: center 72%; }
 .banner-btn { position: absolute; right: 1.15rem; bottom: 1.15rem; z-index: 2; }
 .color-band {
   text-align: center; padding: 4.6rem 1.4rem 3.2rem;
@@ -291,6 +292,25 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
 .banner-display-sm { font-size: clamp(2.2rem, 5.6vw, 3.8rem); line-height: 1.05; }
 .banner-split { display: grid; grid-template-columns: 1fr 1fr; }
 .banner-split > img { aspect-ratio: 1 / 1; height: 100%; }
+.manifesto {
+  background: transparent; color: var(--ink); text-align: center;
+  padding: 5.6rem 1.5rem 5.2rem;
+}
+.manifesto-lead {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(1.7rem, 4vw, 2.45rem); line-height: 1.65;
+  letter-spacing: 0.08em; margin: 0.2rem 0 0;
+}
+.manifesto-note { color: var(--muted); margin: 1.15rem 0 0; letter-spacing: 0.04em; }
+.ig { background: var(--white); padding: 3.4rem 1.15rem 3.6rem; }
+.ig h2 { text-align: center; }
+.ig-grid {
+  list-style: none; margin: 1.15rem 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;
+}
+.ig-grid a { display: block; }
+.ig-grid img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center; display: block; }
+.ig-follow { text-align: center; margin: 1.25rem 0 0; }
 .overlay-word {
   position: absolute; inset: 0; margin: 0;
   display: grid; place-items: center; pointer-events: none; z-index: 1;
@@ -322,7 +342,7 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem 1rem;
 }
 .product-photo { display: block; background: var(--page); }
-.product-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.product-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 62%; }
 .product-kicker {
   margin: 0.85rem 0 0.15rem; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
 }
@@ -333,9 +353,12 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
 .order-cta p { width: min(100%, 36rem); margin-left: auto; margin-right: auto; }
 @media (max-width: 720px) {
   .banner-photo > img, .banner > img { aspect-ratio: 4 / 3; }
+  .banner-meal > img { aspect-ratio: 4 / 5; object-position: center; }
   .banner-split { grid-template-columns: 1fr; }
   .banner-split > img { aspect-ratio: 4 / 3; }
   .product-grid { grid-template-columns: 1fr 1fr; gap: 1.3rem 0.7rem; }
+  .ig-grid { grid-template-columns: 1fr 1fr; }
+  .manifesto { padding: 3.6rem 1.2rem 3.2rem; }
   .product-line { min-height: 0; }
   .banner-btn { right: 0.7rem; bottom: 0.7rem; }
 }

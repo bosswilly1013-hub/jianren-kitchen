@@ -491,21 +491,23 @@ function homePage(articles) {
   const path = "/";
   const description =
     "高雄健身餐盒、高蛋白餐盒、低脂便當。健·人餐廚用舒肥與炙烤，一份有蛋白質、蔬菜和適量的飯。高雄 8 間店可走 LINE、Foodpanda、Uber Eats。";
+  const hero = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/hero.webp", 1400);
   const grill = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", 1200);
   const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
-  const salmonBox = toWebp("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", 1200);
+  const salmonCard = toWebp("brand/ig/28_p_DaUvb5XRQaP.jpg", "images/ig-28.webp", 1200);
+  const salmonBox = toWebp("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", 1400);
   const pic = (file, dest) => toWebp(`brand/produce/${file}`, dest, 1400);
-  const food = (file, dest) => toWebp(`brand/food/${file}`, dest, 1400);
   const lemon = pic("lemon.jpg", "images/produce-lemon.webp");
   const greens = pic("greens.jpg", "images/produce-greens.webp");
-  const poke = food("poke.jpg", "images/hero.webp");
-  const beef = food("beef.jpg", "images/food-beef.webp");
-  const blueberries = food("blueberries.jpg", "images/food-blueberries.webp");
-  const chicken = food("chicken.jpg", "images/food-chicken.webp");
-  const salmon = food("salmon.jpg", "images/food-salmon.webp");
-  const eggs = food("eggs.jpg", "images/food-eggs.webp");
-  const shrimp = food("shrimp.jpg", "images/food-shrimp.webp");
-  const cabbage = food("cabbage.jpg", "images/food-cabbage.webp");
+  const blueberries = toWebp("brand/food/blueberries.jpg", "images/food-blueberries.webp", 1400);
+  const ig = (file, dest) => toWebp(`brand/ig/${file}`, dest, 1000);
+  const igPurple = ig("19_p_DcQeqP8srwh.jpg", "images/ig-19.webp");
+  const igPomelo = ig("14_p_DdYpXtYGhJH.jpg", "images/ig-14.webp");
+  const igAmber = ig("04_p_DfWvqD_GqMm.jpg", "images/ig-04.webp");
+  const igCorn = ig("26_p_DbIUQ7rGsUU.jpg", "images/ig-26.webp");
+  const igMixed = ig("10_p_Dd8o1InMOb0.jpg", "images/ig-10.webp");
+  const igMenu = ig("01_p_DZNUItCsKoq.jpg", "images/ig-01.webp");
+  const igUrl = data.brand.instagram;
   const btn = (label, href = "#order", block = false) =>
     `<a class="button${block ? " button-block" : ""}" href="${href}">${label}<span class="btn-arrow" aria-hidden="true"></span></a>`;
   const latest = articles
@@ -517,6 +519,7 @@ function homePage(articles) {
       </li>`,
     )
     .join("\n");
+  const igTile = (src, alt) => `<li><a href="${igUrl}" target="_blank" rel="noopener noreferrer"><img src="${rel(path, src)}" alt="${escapeHtml(alt)}"></a></li>`;
   const product = (src, kicker, name, line, alt) => `<li>
       <a class="product-photo" href="${rel(path, "/menu/")}"><img src="${rel(path, src)}" alt="${escapeHtml(alt)}"></a>
       <p class="product-kicker">${kicker}</p>
@@ -532,25 +535,14 @@ function homePage(articles) {
         <span>Eat Well</span><span>Live Light</span><span>Fresh</span><span>Every day</span><span>A better box</span>
       </div>
     </div>
-    <section class="banner banner-photo">
-      <img src="${rel(path, poke)}" alt="彩色碗：紫高麗菜、蛋、玉米、番茄與綠葉菜">
+    <section class="banner banner-photo banner-meal">
+      <img src="${rel(path, hero)}" alt="牛皮紙餐盒裡的炙烤雞腿、時蔬與溏心蛋">
       ${btn("線上訂餐").replace('class="button"', 'class="button banner-btn"')}
     </section>
     <section class="color-band band-brick">
       <p class="banner-kicker">Signature</p>
       <p class="banner-display">Eat Well.</p>
       ${btn("ORDER NOW")}
-    </section>
-    <section class="banner banner-split">
-      <img src="${rel(path, blueberries)}" alt="藍紫色藍莓">
-      <img src="${rel(path, lemon)}" alt="鮮黃檸檬">
-      <p class="overlay-word"><span>FRESH</span></p>
-    </section>
-    <section class="banner banner-photo">
-      <img src="${rel(path, beef)}" alt="生牛肉，深紅色">
-    </section>
-    <section class="banner banner-photo">
-      <img src="${rel(path, chicken)}" alt="烤雞胸">
     </section>
     <section class="banner banner-plain">
       <p class="banner-kicker">Daily</p>
@@ -559,20 +551,17 @@ function homePage(articles) {
       ${btn("線上訂餐")}
     </section>
     <section class="banner banner-photo">
-      <img src="${rel(path, salmon)}" alt="生鮭魚，珊瑚粉色">
+      <img src="${rel(path, greens)}" alt="綜合沙拉：紅蘿蔔、紫高麗菜、小黃瓜與葉菜">
     </section>
-    <section class="banner banner-photo">
-      <img src="${rel(path, greens)}" alt="綠色葉菜">
+    <section class="manifesto">
+      <p class="eyebrow">The box</p>
+      <p class="manifesto-lead">一份蛋白質。<br>一份蔬菜。<br>剛剛好的飯。</p>
+      <p class="manifesto-note">高雄八間店。熱的、清爽的、吃得完的。</p>
     </section>
-    <section class="banner banner-photo">
-      <img src="${rel(path, eggs)}" alt="棕色雞蛋">
-    </section>
-    <section class="banner banner-photo">
-      <img src="${rel(path, cabbage)}" alt="綠色高麗菜">
-    </section>
-    <section class="banner banner-photo">
-      <img src="${rel(path, shrimp)}" alt="橙色鮮蝦">
-      ${btn("線上訂餐").replace('class="button"', 'class="button banner-btn"')}
+    <section class="banner banner-split">
+      <img src="${rel(path, lemon)}" alt="鮮黃檸檬">
+      <img src="${rel(path, blueberries)}" alt="藍紫色藍莓">
+      <p class="overlay-word"><span>FRESH</span></p>
     </section>
     <ul class="label-row" aria-label="訂餐與關鍵字">
       <li>LINE</li>
@@ -582,6 +571,10 @@ function homePage(articles) {
       <li>高蛋白餐盒</li>
       <li>低脂便當</li>
     </ul>
+    <section class="banner banner-photo banner-meal">
+      <img src="${rel(path, salmonBox)}" alt="鮭魚餐盒，白色醬汁、時蔬、溏心蛋與冰茶">
+      ${btn("線上訂餐").replace('class="button"', 'class="button banner-btn"')}
+    </section>
     <section class="essay">
       <p class="eyebrow">Kaohsiung</p>
       <h1>高雄健身餐盒・高蛋白低脂餐盒</h1>
@@ -597,9 +590,22 @@ function homePage(articles) {
       <ul class="product-grid">
         ${product(grill, "01 · Grill", "炙烤雞腿", "烤雞腿、白飯、時蔬與溏心蛋。", "高蛋白烤雞腿餐盒，配白飯、青菜與溏心蛋")}
         ${product(breast, "02 · Breast", "舒肥雞胸", "切片雞胸、蔬菜與飯。", "舒肥雞胸低脂便當，切片雞胸、蔬菜與飯")}
-        ${product(salmonBox, "03 · Salmon", "鮭魚餐盒", "鮭魚、時蔬、溏心蛋與飯。", "鮭魚高蛋白餐盒，配時蔬、溏心蛋與飯")}
+        ${product(salmonCard, "03 · Salmon", "鮭魚餐盒", "鮭魚、時蔬、溏心蛋與飯。", "鮭魚高蛋白餐盒，配時蔬、溏心蛋與飯")}
       </ul>
       <p class="center"><a class="more" href="${rel(path, "/menu/")}">看全部菜單</a></p>
+    </section>
+    <section class="ig" aria-labelledby="ig-title">
+      <p class="eyebrow center">Instagram</p>
+      <h2 id="ig-title">From our Instagram</h2>
+      <ul class="ig-grid">
+        ${igTile(igCorn, "玉米食材海報，黃玉米填進字母")}
+        ${igTile(igPurple, "茄子食材海報，紫色茄子填進字母")}
+        ${igTile(igPomelo, "文旦柚食材海報，墨綠大字")}
+        ${igTile(igAmber, "紅甘食材海報，魚的版畫與酒紅標題")}
+        ${igTile(igMixed, "雞腿餐盒，配彩椒、青菜與溏心蛋")}
+        ${igTile(igMenu, "當季蔬果拼貼的菜單主視覺")}
+      </ul>
+      <p class="ig-follow"><a class="more" href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
     </section>
     <section class="notes">
       <div class="notes-grid">
