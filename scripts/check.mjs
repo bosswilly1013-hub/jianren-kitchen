@@ -75,9 +75,17 @@ const keyFile = readFileSync(join(dist, `${config.indexNowKey}.txt`), "utf8").tr
 if (keyFile !== config.indexNowKey) fail("IndexNow 金鑰檔內容不符");
 
 const home = readFileSync(join(dist, "index.html"), "utf8");
-if (!home.includes('id="stores"')) fail("首頁沒有分店區");
-const visuals = home.match(/ class="[^"]*\bph\b[^"]*"|<img /g) || [];
-if (visuals.length < 9) fail(`首頁形象圖或分店圖不足：${visuals.length}`);
+if (home.includes('id="stores"') || home.includes("tease-grid")) fail("首頁不該有分店卡片區");
+if (!home.includes("高雄健身餐盒")) fail("首頁缺少主關鍵字");
+if (!home.includes('class="drop"')) fail("沒有分店選單");
+const visibleHome = home.replace(/<script[\s\S]*?<\/script>/g, "");
+if (visibleHome.includes("健康")) fail("首頁內文出現「健康」");
+for (const slug of Object.values(slugs)) {
+  if (!home.includes(`stores/${slug}/`)) fail(`選單或頁尾缺少 ${slug}`);
+}
+for (const file of ["images/hero.webp", "images/logo.png", "fonts/NotoSerifCJKtc-Regular-sub.otf"]) {
+  if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
+}
 
 for (const store of data.stores) {
   const html = readFileSync(join(dist, `stores/${slugs[store.short]}/index.html`), "utf8");
