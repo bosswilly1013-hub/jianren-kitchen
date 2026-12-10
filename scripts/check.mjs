@@ -1,0 +1,148 @@
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const dist = join(root, "dist");
+const config = JSON.parse(readFileSync(join(root, "site.config.json"), "utf8"));
+const data = JSON.parse(readFileSync(join(root, "data/stores.json"), "utf8"));
+const errors = [];
+
+function fail(message) {
+  errors.push(message);
+}
+
+function walk(dir, acc = []) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walk(path, acc);
+    else acc.push(path);
+  }
+  return acc;
+}
+
+const files = walk(dist);
+const htmlFiles = files.filter((file) => file.endsWith(".html") && !file.endsWith("404.html"));
+const siteText = files
+  .filter((file) => /\.(html|txt|xml)$/.test(file))
+  .map((file) => readFileSync(file, "utf8"))
+  .join("\n");
+
+const leftover = siteText.split(data.brand.slogan).join("");
+if (leftover.includes("健康")) fail("輸出裡有標語以外的「健康」");
+if (!config.showPrices) {
+  for (const needle of ["390", "299", "365", 'class="price"', "Foodpanda 原價"]) {
+    if (siteText.includes(needle)) fail(`價格不該出現：${needle}`);
+  }
+}
+for (const needle of ["停權", "須驗證", "立信路", "5500627", "q0rbg6", "商家後台"]) {
+  if (siteText.includes(needle)) fail(`不該公開：${needle}`);
+}
+
+const required = [
+  "index.html",
+  "menu/index.html",
+  "faq/index.html",
+  "articles/index.html",
+  "articles/kaohsiung-8-stores/index.html",
+  "sitemap.xml",
+  "robots.txt",
+  "llms.txt",
+  `${config.indexNowKey}.txt`,
+  "404.html",
+  "assets/site.css",
+];
+const slugs = {
+  巨蛋店: "judan",
+  中正店: "zhongzheng",
+  四維店: "siwei",
+  澄清店: "chengqing",
+  文自店: "wenzi",
+  榮總店: "rongzong",
+  三多店: "sanduo",
+  鳳山店: "fengshan",
+};
+for (const slug of Object.values(slugs)) required.push(`stores/${slug}/index.html`);
+for (const rel of required) {
+  if (!existsSync(join(dist, rel))) fail(`缺少 ${rel}`);
+}
+
+const robots = readFileSync(join(dist, "robots.txt"), "utf8");
+if (!robots.includes("Allow: /") || !robots.includes("GPTBot") || !robots.includes("Sitemap:")) {
+  fail("robots.txt 不完整");
+}
+const keyFile = readFileSync(join(dist, `${config.indexNowKey}.txt`), "utf8").trim();
+if (keyFile !== config.indexNowKey) fail("IndexNow 金鑰檔內容不符");
+
+const home = readFileSync(join(dist, "index.html"), "utf8");
+if (!home.includes('id="stores"')) fail("首頁沒有分店區");
+const visuals = home.match(/ class="[^"]*\bph\b[^"]*"|<img /g) || [];
+if (visuals.length < 9) fail(`首頁形象圖或分店圖不足：${visuals.length}`);
+
+for (const store of data.stores) {
+  const html = readFileSync(join(dist, `stores/${slugs[store.short]}/index.html`), "utf8");
+  for (const bit of [store.address, store.phone, store.line_url, store.foodpanda, store.ubereats, store.google_review_url, "留下評論", "營業時間以門市公告為準"]) {
+    if (!html.includes(bit)) fail(`${store.short} 缺少 ${bit}`);
+  }
+  if (!html.includes("application/ld+json") || !html.includes('"Restaurant"')) fail(`${store.short} 缺少 Restaurant 標記`);
+  if (!html.includes("hasMenu")) fail(`${store.short} 缺少 hasMenu`);
+}
+
+const siwei = readFileSync(join(dist, "stores/siwei/index.html"), "utf8");
+if (!siwei.includes("商辦區") || !siwei.includes("16:30")) fail("四維店缺少地標或 16:30");
+const chengqing = readFileSync(join(dist, "stores/chengqing/index.html"), "utf8");
+if (!chengqing.includes("澄清醫院")) fail("澄清店缺少地標");
+const wenzi = readFileSync(join(dist, "stores/wenzi/index.html"), "utf8");
+if (!wenzi.includes("12/13") && !wenzi.includes("12 月 13")) {
+  if (!wenzi.includes("週日")) fail("文自店沒有寫到週日");
+}
+if (!wenzi.includes("特殊")) fail("文自店沒有標出特殊營業時間");
+
+const faq = readFileSync(join(dist, "faq/index.html"), "utf8");
+for (const q of ["高雄哪裡買得到健人餐廚", "有沒有外送", "各店營業時間", "怎麼訂購企業餐盒"]) {
+  if (!faq.includes(q)) fail(`問答缺少：${q}`);
+}
+if (!faq.includes("FAQPage")) fail("問答缺少 FAQPage");
+
+const menu = readFileSync(join(dist, "menu/index.html"), "utf8");
+if (!menu.includes('"Menu"')) fail("菜單缺少 Menu 標記");
+for (const item of data.menu_foodpanda) {
+  if (!menu.includes(item.name)) fail(`菜單缺少 ${item.name}`);
+}
+
+const base = config.siteUrl.replace(/\/$/, "");
+for (const file of htmlFiles) {
+  const html = readFileSync(file, "utf8");
+  if (!html.includes(`<link rel="canonical" href="${base}`)) fail(`canonical 不對：${file}`);
+  const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (!ldBlocks.length) fail(`沒有 JSON-LD：${file}`);
+  for (const block of ldBlocks) JSON.parse(block[1]);
+  const withoutScripts = html.replace(/<script[\s\S]*?<\/script>/g, "");
+  if (withoutScripts.includes('href="/') || withoutScripts.includes("src=\"/")) {
+    fail(`有從網域根目錄開始的連結，換網址會壞：${file}`);
+  }
+  const dirUrl = pathToFileURL(file.endsWith("index.html") ? file : dirname(file) + "/");
+  for (const href of withoutScripts.matchAll(/href="([^"]+)"/g)) {
+    const url = href[1];
+    if (url.startsWith("http") || url.startsWith("tel:") || url.startsWith("mailto:") || url.startsWith("#")) continue;
+    const resolved = new URL(url, dirUrl);
+    let target = fileURLToPath(resolved);
+    if (url.includes("#")) target = target.split("#")[0];
+    if (target.endsWith("/")) target += "index.html";
+    else if (!target.split("/").pop().includes(".")) target = join(target, "index.html");
+    if (!existsSync(target)) fail(`斷掉的連結 ${url} 從 ${file}`);
+  }
+}
+
+const sitemap = readFileSync(join(dist, "sitemap.xml"), "utf8");
+const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+if (locs.length !== htmlFiles.length) fail(`sitemap ${locs.length} 筆，頁面 ${htmlFiles.length} 個`);
+for (const loc of locs) {
+  if (!loc.startsWith(`${base}/`)) fail(`sitemap 網址不在設定的網域：${loc}`);
+}
+
+if (errors.length) {
+  console.error(errors.join("\n"));
+  process.exit(1);
+}
+console.log(`ok ${htmlFiles.length} pages, sitemap ${locs.length}`);
