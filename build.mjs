@@ -501,6 +501,8 @@ function homePage(articles) {
   const salmonMeal = toWebp("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", 1000);
   const igPomelo = toWebp("brand/ig/14_p_DdYpXtYGhJH.jpg", "images/ig-14.webp", 900);
   const igAmber = toWebp("brand/ig/04_p_DfWvqD_GqMm.jpg", "images/ig-04.webp", 900);
+  const igCorn = toWebp("brand/ig/26_p_DbIUQ7rGsUU.jpg", "images/ig-26.webp", 900);
+  const igEggplant = toWebp("brand/ig/19_p_DcQeqP8srwh.jpg", "images/ig-19.webp", 900);
   const posterSalmon = toWebp("brand/posters/salmon.jpg", "images/poster-salmon.webp", 900);
   const posterBroc = toWebp("brand/posters/broccoli.jpg", "images/poster-broccoli.webp", 900);
   const posterEgg = toWebp("brand/posters/egg.jpg", "images/poster-egg.webp", 900);
@@ -582,10 +584,10 @@ function homePage(articles) {
       <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
       <ul class="ig-mosaic">
         ${igTile(breast, "舒肥雞胸餐盒，配蔬菜與冰茶")}
-        ${igTile(posterBroc, "花椰菜海報")}
+        ${igTile(igCorn, "玉米食材海報，黃玉米填進字母")}
         ${igTile(igPomelo, "文旦柚食材海報，墨綠大字")}
         ${igTile(igAmber, "紅甘食材海報，魚的版畫與酒紅標題")}
-        ${igTile(posterEgg, "雞蛋與溏心蛋海報")}
+        ${igTile(igEggplant, "茄子食材海報，紫色茄子填進字母")}
         ${igTile(salmonMeal, "鮭魚餐盒，配時蔬與溏心蛋")}
       </ul>
     </section>

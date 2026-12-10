@@ -508,9 +508,6 @@ body.home .site-footer .wrap { width: min(100% - 1.6rem, 1040px); }
   width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px;
   box-shadow: 0 8px 18px rgba(60, 36, 18, 0.1);
 }
-.ig-mosaic li:nth-child(2) img,
-.ig-mosaic li:nth-child(5) img { object-position: center 20%; }
-
 .split-info {
   display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
   padding: 2rem 0.15rem 1.4rem; text-align: left;
