@@ -331,7 +331,7 @@ function footer(path) {
       <nav aria-label="頁尾">${pages}</nav>
       <nav aria-label="高雄分店"><p class="foot-label">高雄分店</p>${storeLinks(path).replaceAll("<li>", "").replaceAll("</li>", "")}</nav>
     </div>
-    <div class="wrap"><p class="fine">營業時間以門市公告為準。資料擷取日 2026-12-10。</p></div>
+    <div class="wrap"><p class="fine">營業時間以門市公告為準。資料擷取日 2026-12-10。食材照片來自 Unsplash。</p></div>
   </footer>`;
 }
 
@@ -377,7 +377,7 @@ ${jsonScript(graph)}
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">
-    <img src="${rel(path, "/images/logo-smile-white.png")}" alt="健·人餐廚">
+    <img src="${rel(path, "/images/logo-smile-terra.png")}" alt="健·人餐廚">
   </a>
   <nav class="nav" aria-label="主要">${nav(path)}</nav>
 </div></header>
@@ -528,23 +528,33 @@ function homePage(articles) {
       return `<img class="poster poster-${index + 1} torn" src="${rel(path, href)}" alt="${escapeHtml(alt)}">`;
     })
     .join("\n");
+  const produce = (file, dest, alt) => {
+    const href = toWebp(`brand/produce/${file}`, dest, 1400);
+    return { href, alt };
+  };
+  const greens = produce("greens.jpg", "images/produce-greens.webp", "新鮮葉菜、番茄與酪梨");
+  const lemon = produce("lemon.jpg", "images/produce-lemon.webp", "新鮮檸檬");
+  const grains = produce("grains.jpg", "images/produce-grains.webp", "米粒特寫");
+  const avocado = produce("avocado.jpg", "images/produce-avocado.webp", "切開的酪梨");
+  const herbs = produce("herbs.jpg", "images/produce-herbs.webp", "香草與綠色蔬菜");
   const body = `
   <section class="hero">
-    <div class="hero-frame torn">
-      <img class="hero-photo parallax" src="${rel(path, hero)}" alt="高雄健身餐盒，烤雞腿、白飯、時蔬與溏心蛋">
-    </div>
-    <div class="blob blob-hero" aria-hidden="true"></div>
-    ${botanical()}
-    <div class="hero-card reveal">
-      <p class="script">healthy · fitness · forgetful</p>
-      <p class="tagline">Eat Well<span class="dot"></span><br>Live Light<span class="dot"></span></p>
-      <h1>高雄健身餐盒・高蛋白低脂餐盒｜健·人餐廚</h1>
-      <p class="poetic">好好吃飯。</p>
-      <p class="actions">
-        <a class="button" href="#order">線上訂餐</a>
-        <a class="button button-ghost" href="${rel(path, "/menu/")}">看菜單</a>
-      </p>
-    </div>
+    <img class="hero-photo" src="${rel(path, hero)}" alt="高雄健身餐盒，烤雞腿、白飯、時蔬與溏心蛋">
+  </section>
+  <ul class="produce-row">
+    <li><img src="${rel(path, greens.href)}" alt="${escapeHtml(greens.alt)}"></li>
+    <li><img src="${rel(path, lemon.href)}" alt="${escapeHtml(lemon.alt)}"></li>
+    <li><img src="${rel(path, grains.href)}" alt="${escapeHtml(grains.alt)}"></li>
+  </ul>
+  <section class="intro">
+    <p class="script">healthy · fitness · forgetful</p>
+    <p class="tagline">Eat Well<span class="dot"></span> Live Light<span class="dot"></span></p>
+    <h1>高雄健身餐盒・高蛋白低脂餐盒｜健·人餐廚</h1>
+    <p class="poetic">好好吃飯。</p>
+    <p class="actions">
+      <a class="button" href="#order">線上訂餐</a>
+      <a class="button button-ghost" href="${rel(path, "/menu/")}">看菜單</a>
+    </p>
   </section>
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track">
@@ -553,58 +563,54 @@ function homePage(articles) {
     </div>
   </div>
   <section class="band story">
-    <div class="wrap story-stage">
-      <p class="opener reveal">照顧自己</p>
-      <div class="lockup-block reveal"><img src="${rel(path, storyImg)}" alt="健·人餐廚，healthy - fitness - forgetful"></div>
-      <div class="story-copy reveal">
-        <p class="script">formyfather</p>
+    <div class="wrap story-grid">
+      <div class="lockup-block"><img src="${rel(path, storyImg)}" alt="健·人餐廚，healthy - fitness - forgetful"></div>
+      <div>
+        <p class="eyebrow">formyfather</p>
         <h2>好好吃飯，是照顧自己的開始。</h2>
-        <p>2019 年在高雄開出第一間店。名字裡的 formyfather，是為家人準備一餐的心意。</p>
-        <p>餐盒用舒肥、炙烤。一份裡看得到蛋白質、蔬菜，和適量的飯。招牌方向是炙烤蜜香雞腿。</p>
+        <p>2019 年創立。虎麗笑嗨嗨寫，創辦人是美食部落客貝滋。</p>
+        <p>餐盒用舒肥、炙烤。一份裡有蛋白質、蔬菜，和適量的飯。</p>
         ${waves()}
       </div>
     </div>
   </section>
   <section class="band gallery">
-    <div class="wrap scatter">
-      <div class="gallery-intro reveal">
-        <p class="opener">日常</p>
+    <div class="wrap">
+      <div class="gallery-intro">
+        <p class="eyebrow">Menu</p>
         <h2>蛋白質、蔬菜、適量的飯。</h2>
-        <p class="script">soft light, long shadow</p>
       </div>
-      ${plates}
-      <a class="more" href="${rel(path, "/menu/")}">看全部菜單</a>
+      <div class="dish-grid">${plates}</div>
+      <figure class="produce-break">
+        <img class="torn" src="${rel(path, avocado.href)}" alt="${escapeHtml(avocado.alt)}">
+      </figure>
+      <p class="center"><a class="more" href="${rel(path, "/menu/")}">看全部菜單</a></p>
     </div>
   </section>
   <section class="letters" aria-label="品牌編輯">
-    <p class="fill-word" style="background-image:url('${rel(path, hero)}')">EAT</p>
-    <div class="letter-stack">
-      ${posterSrc}
-    </div>
-    <p class="script letter-script">a paper afternoon</p>
+    <div class="letter-grid">${posterSrc}</div>
   </section>
-  <section class="band why-band">
-    <div class="wrap why-layout">
-      <p class="opener side-word" aria-hidden="true">日常</p>
-      <div>
-        <p class="eyebrow">為什麼選這裡</p>
+  <section class="why-band" style="background-image:url('${rel(path, herbs.href)}')">
+    <div class="why-veil">
+      <div class="wrap">
+        <p class="eyebrow">Fresh</p>
         <h2>把日子過得輕一點。</h2>
         <div class="why">
-          <article class="reveal">
+          <article>
             <h3>外食族</h3>
-            <p>中午時間短。高雄健身餐盒把蛋白質、蔬菜和飯放在同一個盒子裡，外帶、外送都看得到內容。</p>
+            <p>中午時間短。高雄健身餐盒把蛋白質、蔬菜和飯放在同一個盒子裡。</p>
           </article>
-          <article class="reveal">
+          <article>
             <h3>上班族</h3>
-            <p>四維店的公開簡介寫在苓雅商辦區，適合會議便當和企業午餐。低脂便當走少油、少鹽，配菜每天更換。</p>
+            <p>四維店在苓雅商辦區。低脂便當少油、少鹽，配菜每天更換。</p>
           </article>
-          <article class="reveal">
+          <article>
             <h3>健身族</h3>
-            <p>舒肥雞胸、炙烤雞腿是高蛋白餐盒的常見選擇。想少一點飯，菜單有舒肥嫩雞胸餐盒（無飯）。</p>
+            <p>舒肥雞胸、炙烤雞腿是高蛋白餐盒。想少一點飯，有無飯的舒肥雞胸。</p>
           </article>
-          <article class="reveal">
+          <article>
             <h3>一起吃</h3>
-            <p>減脂餐可以從舒肥、無飯看起。也有單點。高雄 8 間店，從頁首「分店」選最近的一間。</p>
+            <p>也有單點。高雄 8 間店，從頁首「分店」選最近的一間。</p>
           </article>
         </div>
       </div>
