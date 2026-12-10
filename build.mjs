@@ -194,7 +194,12 @@ const pages = [];
 
 function useImage(slot, label, fromPath, variant = "") {
   const found = findImage(slot);
-  const classes = ["frame", variant === "hero" ? "frame-hero" : "", variant === "menu" ? "frame-menu" : ""]
+  const classes = [
+    "frame",
+    variant === "hero" ? "frame-hero" : "",
+    variant === "menu" ? "frame-menu" : "",
+    variant === "square" ? "frame-square" : "",
+  ]
     .filter(Boolean)
     .join(" ");
   if (!found) {
@@ -230,6 +235,14 @@ function crumbs(items) {
   };
 }
 
+function siteHref(path, href) {
+  if (href.startsWith("/#")) {
+    const hash = href.slice(1);
+    return path === "/" ? hash : `${rel(path, "/")}${hash}`;
+  }
+  return rel(path, href);
+}
+
 function nav(path) {
   const items = [
     ["/", "首頁"],
@@ -246,20 +259,37 @@ function nav(path) {
         (href === "/faq/" && path.startsWith("/faq")) ||
         (href === "/articles/" && path.startsWith("/articles")) ||
         (href === "/#stores" && path.startsWith("/stores"));
-      const url = href.startsWith("/#") ? `${rel(path, "/")}#stores` : rel(path, href);
+      const url = siteHref(path, href);
       return `<a href="${url}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
     })
     .join("");
 }
 
 function footer(path) {
-  return `<footer class="site-footer"><div class="wrap">
-    <p>健人餐廚。標語：「${escapeHtml(data.brand.slogan)}」</p>
-    <p>地址、電話、營業時間整理自 Google 地圖，擷取日 2026-12-10。營業時間以門市公告為準。</p>
-    <p>${extLink(data.brand.instagram, `Instagram ${escapeHtml(data.brand.instagram_handle)}`)}
-      · ${extLink(data.brand.linktree, "Linktree")}</p>
-    <p><a href="${rel(path, "/")}">回首頁</a></p>
-  </div></footer>`;
+  const links = [
+    ["/", "首頁"],
+    ["/#stores", "分店"],
+    ["/menu/", "菜單"],
+    ["/faq/", "問答"],
+    ["/articles/", "文章"],
+  ]
+    .map(([href, label]) => {
+      return `<a href="${siteHref(path, href)}">${label}</a>`;
+    })
+    .join("");
+  return `<footer class="site-footer"><div class="wrap foot">
+    <div>
+      <p class="foot-brand">健人餐廚</p>
+      <p>「${escapeHtml(data.brand.slogan)}」</p>
+    </div>
+    <nav aria-label="頁尾">${links}</nav>
+    <div>
+      <p>${extLink(data.brand.instagram, `Instagram ${escapeHtml(data.brand.instagram_handle)}`)}</p>
+      <p>${extLink(data.brand.linktree, "Linktree")}</p>
+    </div>
+  </div>
+  <div class="wrap"><p class="fine">營業時間以門市公告為準。資料擷取日 2026-12-10。</p></div>
+  </footer>`;
 }
 
 function extLink(href, label) {
@@ -274,7 +304,7 @@ function orderLinks(store) {
   </ul>`;
 }
 
-function layout({ title, description, path, body, graph }) {
+function layout({ title, description, path, body, graph, bleed = false }) {
   const html = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -292,21 +322,21 @@ function layout({ title, description, path, body, graph }) {
 <meta property="og:url" content="${canonical(path)}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#7f2c2c">
+<meta name="theme-color" content="#141414">
 <link rel="icon" href="${rel(path, "/favicon.svg")}" type="image/svg+xml">
 <link rel="stylesheet" href="${rel(path, "/assets/site.css")}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
 </head>
-<body>
+<body class="${path === "/" ? "home" : ""}">
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">健人餐廚</a>
   <nav class="nav" aria-label="主要">${nav(path)}</nav>
 </div></header>
-<main id="main"><div class="wrap">
-${body}
-</div></main>
+<main id="main">
+${bleed ? body : `<div class="wrap page">${body}</div>`}
+</main>
 ${footer(path)}
 </body>
 </html>
@@ -389,48 +419,92 @@ function websiteNode() {
   };
 }
 
-function storeCard(store, fromPath) {
-  const path = storePath(store);
-  return `<li><article class="card">
-    <a href="${rel(fromPath, path)}">${useImage(`stores/${SLUG[store.short]}`, displayName(store), fromPath)}</a>
-    <p class="kicker">${escapeHtml(district(store))}</p>
-    <h2><a href="${rel(fromPath, path)}">${escapeHtml(displayName(store))}</a></h2>
-    <p>${escapeHtml(street(store))}</p>
-    <p>${escapeHtml(store.hours_summary)}</p>
-    <p><a href="${telHref(store.phone)}">${escapeHtml(store.phone)}</a></p>
-    ${orderLinks(store)}
-  </article></li>`;
-}
-
 function homePage() {
   const path = "/";
   const description =
-    "健人餐廚 2019 年創立，高雄有 8 間店，賣餐盒和單點，招牌是炙烤蜜香雞腿。這裡有各店地址、電話、營業時間，以及 LINE、Foodpanda、Uber Eats。";
+    "健人餐廚，高雄 8 間店，賣餐盒和單點。招牌是炙烤蜜香雞腿。各店可用 LINE、Foodpanda 或 Uber Eats 訂。";
+  const dishes = ["炙烤蜜香雞腿餐盒", "舒肥嫩雞胸餐盒", "慢燒蒲燒鯛餐盒"];
+  const dishCards = dishes
+    .map((name) => {
+      return `<li>
+        <a class="shot" href="${rel(path, "/menu/")}">${useImage(`menu/${name}`, name, path, "square")}</a>
+        <p class="dish-name">${escapeHtml(name)}</p>
+      </li>`;
+    })
+    .join("\n");
+  const teasers = data.stores
+    .map((store) => {
+      const href = rel(path, storePath(store));
+      return `<li><a class="tease" href="${href}">
+        <span class="shot">${useImage(`stores/${SLUG[store.short]}`, displayName(store), path, "square")}</span>
+        <p class="eyebrow">${escapeHtml(district(store))}</p>
+        <p class="tease-name">${escapeHtml(store.short)}</p>
+      </a></li>`;
+    })
+    .join("\n");
+  const orders = data.stores
+    .map(
+      (store) => `<li>
+        <a class="name" href="${rel(path, storePath(store))}">${escapeHtml(store.short)}</a>
+        <span class="channels">
+          ${extLink(store.line_url, "LINE")}
+          ${extLink(store.foodpanda, "Foodpanda")}
+          ${extLink(store.ubereats, "Uber Eats")}
+        </span>
+      </li>`,
+    )
+    .join("\n");
   const body = `
   <section class="hero">
-    ${useImage("hero", "健人餐廚", path, "hero")}
-    <div>
-      <p class="eyebrow">高雄・8 間店</p>
+    <div class="hero-media" aria-hidden="true">
+      ${useImage("hero", "健人餐廚", path, "hero")}
+      <div class="hero-shade"></div>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow">高雄 · 8 間店</p>
       <h1>健人餐廚</h1>
-      <blockquote>${escapeHtml(data.brand.slogan)}</blockquote>
-      <p class="source">品牌標語。出自巨蛋店 Google 商家簡介、龍騰建設特約商家頁。</p>
-      <p>2019 年創立。虎麗笑嗨嗨寫，創辦人是美食部落客貝滋。高雄有 8 間店，賣餐盒，也賣單點。招牌是炙烤蜜香雞腿。公開介紹寫到少油、少鹽、低卡、低 GI。</p>
+      <p class="lede">${escapeHtml(data.brand.slogan)}</p>
       <p class="actions">
-        <a class="button" href="#stores">看 8 間店</a>
-        <a class="button button-ghost" href="${rel(path, "/menu/")}">看菜單</a>
+        <a class="button" href="#order">怎麼訂</a>
+        <a class="button" href="${rel(path, "/menu/")}">菜單</a>
       </p>
     </div>
   </section>
-  <section>
-    <h2>招牌</h2>
-    <p>招牌是炙烤蜜香雞腿。8 間店的 Foodpanda 菜單都有列出這項餐盒。其他餐盒和單點在<a href="${rel(path, "/menu/")}">菜單</a>。</p>
+  <section class="band">
+    <div class="wrap narrow center story">
+      <p class="eyebrow">品牌</p>
+      <h2>2019 年創立。</h2>
+      <p>虎麗笑嗨嗨寫，創辦人是美食部落客貝滋。高雄有 8 間店，賣餐盒，也賣單點。</p>
+      <p>招牌是炙烤蜜香雞腿。</p>
+    </div>
   </section>
-  <section id="stores">
-    <h2>高雄 8 間店</h2>
-    <p>到店買，或用各店的 LINE、Foodpanda、Uber Eats。沒有查到全品牌共用的點餐網址。外送部官方 LINE：@947hibta。</p>
-    <ul class="store-grid">
-      ${data.stores.map((store) => storeCard(store, path)).join("\n")}
-    </ul>
+  <section class="band band-dark">
+    <div class="wrap center">
+      <p class="eyebrow">招牌</p>
+      <h2>炙烤蜜香雞腿</h2>
+      <ul class="dish-row">${dishCards}</ul>
+      <a class="more" href="${rel(path, "/menu/")}">看全部菜單</a>
+    </div>
+  </section>
+  <section class="band" id="stores">
+    <div class="wrap">
+      <div class="narrow">
+        <p class="eyebrow">分店</p>
+        <h2>高雄 8 間店</h2>
+        <p>地址、電話和營業時間在各店頁。</p>
+      </div>
+      <ul class="tease-grid">${teasers}</ul>
+    </div>
+  </section>
+  <section class="band band-paper" id="order">
+    <div class="wrap">
+      <div class="narrow">
+        <p class="eyebrow">怎麼訂</p>
+        <h2>選一間店。</h2>
+        <p>每一間都有 LINE、Foodpanda 和 Uber Eats。外送部 LINE：@947hibta。</p>
+      </div>
+      <ul class="order-list">${orders}</ul>
+    </div>
   </section>`;
   writePage(
     path,
@@ -439,6 +513,7 @@ function homePage() {
       description,
       path,
       body,
+      bleed: true,
       graph: [
         websiteNode(),
         orgNode(),
