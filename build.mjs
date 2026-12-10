@@ -240,6 +240,11 @@ function toWebp(srcRel, destRel, maxWidth) {
   const src = join(root, srcRel);
   const dest = join(dist, destRel);
   mkdirSync(dirname(dest), { recursive: true });
+  const cached = join(root, "webp-cache", destRel);
+  if (existsSync(cached)) {
+    copyFileSync(cached, dest);
+    return `/${destRel}`;
+  }
   const py = `
 from PIL import Image
 from pathlib import Path
@@ -260,6 +265,8 @@ print(dest.stat().st_size)
   const result = spawnSync("python3", ["-c", py], { encoding: "utf8" });
   if (result.status !== 0) throw new Error(result.stderr || `webp failed: ${srcRel}`);
   const size = Number(String(result.stdout).trim().split("\n").pop());
+  mkdirSync(dirname(cached), { recursive: true });
+  copyFileSync(dest, cached);
   if (!Number.isFinite(size) || size > 300 * 1024) throw new Error(`${destRel} is ${size} bytes`);
   return `/${destRel}`;
 }
