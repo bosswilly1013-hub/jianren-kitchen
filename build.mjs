@@ -1060,11 +1060,15 @@ function menuPage() {
   const carry = sameStores
     ? `<p>2026-12-10 的 Foodpanda 上，這兩項都有列出的高雄門市：${storeAnchors(riceStores)}。新竹和竹北的菜單這次沒有另抓，這裡不寫成有賣或沒賣。</p>`
     : `<p>2026-12-10 的 Foodpanda 上，舒肥嫩雞胸餐盒有列出的店：${storeAnchors(riceStores)}。舒肥嫩雞胸餐盒（無飯）有列出的店：${storeAnchors(plainStores)}。新竹和竹北的菜單這次沒有另抓，這裡不寫成有賣或沒賣。</p>`;
+  const menuBoard = toWebp("brand/menu/menu-board.jpg", "images/menu-board.webp", 1791);
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 菜單</p>
   <h1>菜單</h1>
+  <figure class="menu-board">
+    <a href="${rel(path, menuBoard)}" target="_blank" rel="noopener">${sizedImg(path, menuBoard, "健·人餐廚菜單：首選餐盒、餐盒、蔬食餐盒、單點品項與飲品")}</a>
+    <figcaption>點圖片可以看大圖。</figcaption>
+  </figure>
   <p>這一頁是高雄健身餐盒的菜單。品項整理自高雄各店 Foodpanda，擷取日 2026-12-10。各店品名不完全一樣，這裡併成一個名稱。新竹和竹北的菜單這次沒有另抓。</p>
-  <p class="note">${priceNote}</p>
   <h2>舒肥嫩雞胸和無飯</h2>
   <p>高雄舒肥雞胸餐盒是有飯的舒肥嫩雞胸餐盒。高雄無飯便當是舒肥嫩雞胸餐盒（無飯）：主菜一樣是舒肥雞胸，但是沒有飯。有的店把無飯那項寫成無飯雞胸餐盒或海鹽雞胸餐盒（無飯）。</p>
   ${carry}
@@ -1073,7 +1077,6 @@ function menuPage() {
   <ul>
     <li>巨蛋店 Foodpanda 寫：11/26（四）起，五穀飯更換為紅藜麥飯，餐點隨機搭配紫米飯或紅藜麥飯，不提供指定飯種。</li>
     <li>配菜每日會更換、隨機出，無法指定。有飯餐盒是固定飯量。</li>
-    <li>餐點不提供客製化。</li>
   </ul>
   ${sections.join("\n")}`;
   const menuLd = {
@@ -1082,7 +1085,6 @@ function menuPage() {
     name: "健人餐廚菜單",
     url: canonical(path),
     inLanguage: "zh-Hant",
-    description: priceNote,
     hasMenuSection: ["精選餐盒", "單點料理"].map((category) => ({
       "@type": "MenuSection",
       name: category,
@@ -1106,7 +1108,7 @@ function menuPage() {
     path,
     layout({
       title: "高雄健身餐盒｜健人餐廚菜單・舒肥雞胸與無飯",
-      description: "健人餐廚的高雄健身餐盒菜單。舒肥嫩雞胸餐盒是有飯的高雄舒肥雞胸餐盒；舒肥嫩雞胸餐盒（無飯）沒有飯，對應高雄無飯便當。名稱整理自高雄各店 Foodpanda（2026-12-10）。新竹、竹北菜單這次沒有另抓。價格先不標。",
+      description: "健人餐廚的高雄健身餐盒菜單。舒肥嫩雞胸餐盒是有飯的高雄舒肥雞胸餐盒；舒肥嫩雞胸餐盒（無飯）沒有飯，對應高雄無飯便當。名稱整理自高雄各店 Foodpanda（2026-12-10）。新竹、竹北菜單這次沒有另抓。",
       path,
       body,
       graph: [orgNode(), menuLd, crumbs([{ name: "首頁", path: "/" }, { name: "菜單", path }])],
@@ -1149,10 +1151,6 @@ function faqEntries() {
     {
       q: "招牌是什麼？",
       a: "招牌是炙烤蜜香雞腿。菜單頁還有其他餐盒和單點的名稱與說明。不是每一項都出現在每一間店這次的 Foodpanda 菜單上。",
-    },
-    {
-      q: "為什麼網站上沒有標價格？",
-      a: "Foodpanda 列的是原價，頁面另有折扣。Uber Eats 抓到的部分品項，價格跟 Foodpanda 不同。兩套價格還沒決定採用哪一套，所以網站先不標。請看各店的 Foodpanda、Uber Eats，或問 LINE。",
     },
     {
       q: "怎麼用 LINE 訂餐？",
@@ -1541,7 +1539,7 @@ Sitemap: ${canonical("/sitemap.xml")}
     .map((item) => `### ${item.q}\n\n${item.a}`)
     .join("\n\n");
   const intro = `健人餐廚賣健身餐盒、高蛋白便當和低脂便當，也有舒肥雞胸。招牌是炙烤蜜香雞腿。2019 年創立。高雄 8 間：左營（巨蛋、文自）、新興（中正）、苓雅（四維）、三民（澄清、榮總）、前鎮（三多）、鳳山。新竹市有竹科、馬偕、巨城。竹北成功店就是原來的嘉豐店。標語：「${data.brand.slogan}」`;
-  const ordering = `高雄每間有自己的 LINE、Foodpanda 和 Uber Eats。新竹的竹科、巨城和竹北成功店查到 Uber Eats；馬偕這次沒查到外送平台，也沒查到新竹各店獨立的 LINE 網址。沒有查到品牌共用的線上點餐網址，也沒有品牌 LINE 總帳號。外送部官方 LINE：@947hibta。企業、團體、會議便當：四維店、澄清店、文自店的公開簡介有寫，入口是該店 LINE 或電話。本站不標價格。營業時間以門市公告為準。高雄資料擷取日 2026-12-10，新竹與竹北 2026-12-11。`;
+  const ordering = `高雄每間有自己的 LINE、Foodpanda 和 Uber Eats。新竹的竹科、巨城和竹北成功店查到 Uber Eats；馬偕這次沒查到外送平台，也沒查到新竹各店獨立的 LINE 網址。沒有查到品牌共用的線上點餐網址，也沒有品牌 LINE 總帳號。外送部官方 LINE：@947hibta。企業、團體、會議便當：四維店、澄清店、文自店的公開簡介有寫，入口是該店 LINE 或電話。營業時間以門市公告為準。高雄資料擷取日 2026-12-10，新竹與竹北 2026-12-11。`;
   const llms = `# 健人餐廚
 
 > ${intro}
@@ -1552,7 +1550,7 @@ ${ordering}
 ## 頁面
 
 - [首頁](${canonical("/")})：高雄健康餐、健康餐盒菜單、高雄 8 間門市
-- [菜單](${canonical("/menu/")})：高雄健身餐盒、舒肥雞胸與無飯，不標價
+- [菜單](${canonical("/menu/")})：高雄健身餐盒、舒肥雞胸與無飯
 - [品牌故事](${canonical("/story/")})：2019 年在高雄創立，以及目前的店
 - [最新消息](${canonical("/news/")})：2019–2026 歡慶 7 週年
 - [問答](${canonical("/faq/")})：健身餐盒在哪裡買、減脂便當、外送、分店數
