@@ -498,12 +498,6 @@ function homePage(articles) {
   const grill = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", 1200);
   const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
   const salmonCard = toWebp("brand/ig/28_p_DaUvb5XRQaP.jpg", "images/ig-28.webp", 1200);
-  const posterSalmon = toWebp("brand/posters/salmon.jpg", "images/poster-salmon.webp", 900);
-  const posterBroc = toWebp("brand/posters/broccoli.jpg", "images/poster-broccoli.webp", 900);
-  const posterEgg = toWebp("brand/posters/egg.jpg", "images/poster-egg.webp", 900);
-  const posterChick = toWebp("brand/posters/chicken.jpg", "images/poster-chicken.webp", 900);
-  const tomato = toWebp("brand/produce/tomato.jpg", "images/produce-tomato.webp", 1000);
-  const greens = toWebp("brand/produce/greens.jpg", "images/produce-greens.webp", 1000);
   const igUrl = data.brand.instagram;
   const latest = articles
     .slice(0, 3)
@@ -545,27 +539,6 @@ function homePage(articles) {
       </div>
       <div class="hero-shot">
         <img src="${rel(path, hero)}" alt="牛皮紙餐盒裡的炙烤雞腿、時蔬與溏心蛋">
-      </div>
-    </section>
-    <section class="fresh" aria-labelledby="fresh-title">
-      <div class="fresh-grid">
-        <div class="fresh-copy">
-          <h2 id="fresh-title">FRESH,<br>COLORFUL<br>&amp; TASTY</h2>
-          <p>EAT MORE GREEN, FUEL YOUR BODY RIGHT</p>
-        </div>
-        <img class="tile tile-broc" src="${rel(path, posterBroc)}" alt="花椰菜海報">
-        <img class="tile tile-chick" src="${rel(path, posterChick)}" alt="烤雞胸海報">
-        <img class="tile tile-tom" src="${rel(path, tomato)}" alt="紅番茄">
-        <img class="tile tile-sal" src="${rel(path, posterSalmon)}" alt="鮭魚排海報">
-        <img class="tile tile-green" src="${rel(path, greens)}" alt="綜合沙拉：紅蘿蔔、葉菜與小黃瓜">
-        <div class="fresh-script">
-          <p>Eat More Green.<br>Fuel Your Body Right.</p>
-        </div>
-        <img class="tile tile-egg" src="${rel(path, posterEgg)}" alt="雞蛋與溏心蛋海報">
-        <div class="fresh-claim">
-          <h3>產地直送・新鮮現做</h3>
-          <p>當日蔬菜、舒肥與炙烤。配菜每天更換。</p>
-        </div>
       </div>
     </section>
     <section class="ig-board" aria-labelledby="ig-title">

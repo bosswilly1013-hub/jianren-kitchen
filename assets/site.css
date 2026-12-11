@@ -392,7 +392,7 @@ body.home .site-footer { background: #3a2a22; }
 body.home .wrap.bar,
 body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 .home-shell { width: 100%; margin: 0; padding: 0; }
-.fresh, .sig, .ig-board, .split-info { padding-left: 1.15rem; padding-right: 1.15rem; }
+.sig, .ig-board, .split-info { padding-left: 1.15rem; padding-right: 1.15rem; }
 
 .split-hero { display: grid; grid-template-columns: 0.82fr 1.18fr; min-height: 430px; }
 .hero-terra {
@@ -422,49 +422,6 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   position: absolute; inset: 0; width: 100%; height: 100%; max-width: none;
   object-fit: cover; object-position: center bottom;
 }
-
-.fresh { padding: 1.15rem 1.15rem 0.2rem; }
-.fresh-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.78fr 0.82fr 1fr;
-  grid-template-areas:
-    "copy copy broc chick"
-    "tom sal green green"
-    "script egg claim claim";
-  gap: 0.45rem;
-}
-.fresh-copy { grid-area: copy; align-self: end; padding: 0.2rem 0.3rem 0.4rem; }
-.fresh-copy h2 {
-  font-family: var(--serif); font-weight: 700; color: #2a221c;
-  font-size: clamp(2.2rem, 4.4vw, 3.3rem); line-height: 0.95;
-  letter-spacing: 0.01em; margin: 0 0 0.7rem;
-}
-.fresh-copy p { margin: 0; letter-spacing: 0.12em; font-size: 0.78rem; color: #5c5348; }
-.tile { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; box-shadow: 0 10px 24px rgba(60, 36, 18, 0.12); min-height: 150px; }
-.tile-broc { grid-area: broc; aspect-ratio: 3 / 4; }
-.tile-chick { grid-area: chick; aspect-ratio: 3 / 4; }
-.tile-tom { grid-area: tom; aspect-ratio: 1; object-position: center; }
-.tile-sal { grid-area: sal; aspect-ratio: 3 / 4; }
-.tile-egg { grid-area: egg; aspect-ratio: 3 / 4; }
-.tile-green { grid-area: green; aspect-ratio: 16 / 10; min-height: 180px; object-position: center; }
-.fresh-script {
-  grid-area: script; background: #b24a28; color: #f6f1e8; border-radius: 18px;
-  display: grid; place-items: center; text-align: center; padding: 1rem;
-  min-height: 150px; box-shadow: 0 10px 24px rgba(60, 36, 18, 0.1);
-}
-.fresh-script p {
-  font-family: var(--script); font-size: clamp(1.6rem, 2.4vw, 2.1rem);
-  line-height: 1.15; margin: 0;
-}
-.fresh-claim {
-  grid-area: claim; align-self: stretch; background: #f3d2b8; border-radius: 16px;
-  padding: 0.85rem 0.8rem; display: flex; flex-direction: column; justify-content: flex-end;
-}
-.fresh-claim h3 {
-  font-family: var(--serif); font-weight: 700; font-size: 1.35rem;
-  letter-spacing: 0.06em; margin: 0 0 0.35rem;
-}
-.fresh-claim p { margin: 0; color: #5c5348; font-size: 0.95rem; }
 
 .sig { padding: 1.6rem 1.15rem 0.8rem; text-align: center; }
 .sig > h2 { font-weight: 700; letter-spacing: 0.04em; margin: 0; font-size: clamp(1.7rem, 3vw, 2.2rem); }
@@ -503,7 +460,7 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 }
 .seo p { margin: 0.3rem 0; }
 
-.ig-board { padding: 1.15rem 1.15rem 0.4rem; text-align: center; }
+.ig-board { padding: 1.45rem 1.15rem 0.4rem; text-align: center; }
 .ig-board h2 { font-weight: 700; margin: 0; letter-spacing: 0.02em; }
 .ig-handle { margin: 0.2rem 0 0.9rem; }
 .ig-handle a { color: #6a5e52; text-decoration: none; letter-spacing: 0.04em; }
@@ -548,16 +505,6 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 
 @media (max-width: 800px) {
   .split-hero, .split-info, .sig-grid { grid-template-columns: 1fr; }
-  .fresh-grid {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "copy copy"
-      "broc chick"
-      "tom sal"
-      "green green"
-      "script egg"
-      "claim claim";
-  }
   .ig-mosaic { grid-template-columns: 1fr 1fr; }
   .sig-line { min-height: 0; }
   .hero-shot, .hero-shot img { min-height: 280px; }
