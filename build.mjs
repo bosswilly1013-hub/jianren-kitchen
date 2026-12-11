@@ -1681,6 +1681,8 @@ function main() {
   mkdirSync(join(dist, "assets"), { recursive: true });
   copyFileSync(join(root, "assets/site.css"), join(dist, "assets/site.css"));
   copyFileSync(join(root, "assets/favicon.svg"), join(dist, "favicon.svg"));
+  // Custom domain for GitHub Pages: keep CNAME in the published output on every build.
+  if (existsSync(join(root, "CNAME"))) copyFileSync(join(root, "CNAME"), join(dist, "CNAME"));
 
   cpSync(join(root, "brand/fonts"), join(dist, "fonts"), { recursive: true });
   mkdirSync(join(dist, "images"), { recursive: true });
