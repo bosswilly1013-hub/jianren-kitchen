@@ -594,7 +594,5 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   .cv-store { aspect-ratio: 1175 / 1150; max-height: none; }
 }
 
-/* IG 區塊：logo 橫幅＋便當俯拍第一格 */
+/* IG 區塊：logo 照第一格、便當俯拍第二格 */
 .ig-mosaic li.ig-new img { object-fit: cover; }
-.ig-banner { display: block; margin: 0 -1.15rem 1.2rem; overflow: hidden; }
-.ig-banner picture, .ig-banner img { display: block; width: 100%; height: auto; }

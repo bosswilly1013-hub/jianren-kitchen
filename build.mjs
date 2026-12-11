@@ -726,9 +726,9 @@ function homePage(articles) {
   ];
   const igAltLogo = "健·人餐廚品牌照：橘紅色牆面上的白色笑臉 logo 與「健·人餐廚」字樣，牆上有樹葉影子";
   const igAltBento = "健·人餐廚四款便當俯拍：橘紅色桌面上擺著四盒便當，旁邊有叉子和湯匙";
+  const igLogoTile = () => `<li class="ig-new">${igTile(toWebp("brand/ig-logo-wall-tile.jpg", "images/ig-logo-wall-tile.webp", 800), igAltLogo).replace(/^<li>|<\/li>$/g, "")}</li>`;
   const igBentoTile = () => `<li class="ig-new">${igTile(toWebp("brand/ig-bento-flatlay-tile.jpg", "images/ig-bento-flatlay-tile.webp", 800), igAltBento).replace(/^<li>|<\/li>$/g, "")}</li>`;
-  const igPosters = [igBentoTile(), ...igExisting.slice(0, 5)].join("");
-  const igBanner = `<a class="ig-banner" href="${igUrl}" target="_blank" rel="noopener noreferrer"><picture><source media="(max-width: 800px)" srcset="${rel(path, toWebp("brand/ig-banner-mobile.jpg", "images/ig-banner-mobile.webp", 780))}">${sizedImg(path, toWebp("brand/ig-banner-desktop.jpg", "images/ig-banner-desktop.webp", 1960), igAltLogo)}</picture></a>`;
+  const igPosters = [igLogoTile(), igBentoTile(), ...igExisting].join("");
   const card = (src, tag, name, en, line, alt) => `<li>
       <a class="sig-photo" href="${rel(path, "/menu/")}">${sizedImg(path, src, alt)}</a>
       <p class="sig-tag">${escapeHtml(tag)}</p>
@@ -759,7 +759,6 @@ function homePage(articles) {
       <p>今天想找高雄健康餐？健人餐廚的健康餐盒有<a href="${rel(path, "/menu/")}">炙烤蜜香雞腿餐盒</a>、<a href="${rel(path, "/menu/")}">舒肥嫩雞胸餐盒</a>等選擇。<a href="${rel(path, "/menu/")}">查看高雄健康餐盒的菜單</a>，或從<a href="${rel(path, "/articles/kaohsiung-8-stores/")}">高雄 8 間門市</a>找到離你近的一間。</p>
     </section>
     <section class="ig-board" aria-labelledby="ig-title">
-      ${igBanner}
       <h2 id="ig-title">From our Instagram</h2>
       <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
       <ul class="ig-mosaic">${igPosters}</ul>
