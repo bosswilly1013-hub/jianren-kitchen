@@ -232,7 +232,10 @@ function openingSpecs(store) {
 
 function publicDesc(store) {
   const text = (store.google_desc || "").trim();
-  if (!text || text === "查不到" || text.includes("健康")) return "";
+  if (!text || text === "查不到") return "";
+  const pieces = text.split(/[／/、，,]/).map((part) => part.trim()).filter(Boolean);
+  const shortLabels = pieces.filter((part) => part.length <= 12);
+  if (shortLabels.length >= 6) return "";
   return text;
 }
 
@@ -468,7 +471,7 @@ function mapSrc(store) {
   return `https://maps.google.com/maps?q=${q}&amp;hl=zh-TW&amp;z=16&amp;output=embed`;
 }
 
-function layout({ title, description, path, body, graph, bleed = false }) {
+function layout({ title, description, path, body, graph, bleed = false, robots = "index, follow" }) {
   const html = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -479,7 +482,7 @@ function layout({ title, description, path, body, graph, bleed = false }) {
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${canonical(path)}">
 <link rel="alternate" hreflang="zh-Hant" href="${canonical(path)}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="${escapeHtml(robots)}">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="健人餐廚">
 <meta property="og:title" content="${escapeHtml(title)}">
@@ -515,17 +518,15 @@ ${footer(path)}
 </body>
 </html>
 `;
-  const leftover = html.split(data.brand.slogan).join("");
-  if (leftover.includes("健康")) throw new Error(`頁面出現標語以外的「健康」：${path}`);
   return html;
 }
 
-function writePage(path, html, lastmod) {
+function writePage(path, html, lastmod, options = {}) {
   const relFile = path === "/" ? "index.html" : `${path.replace(/^\//, "").replace(/\/$/, "")}/index.html`;
   const out = join(dist, relFile);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
-  pages.push({ path, lastmod });
+  pages.push({ path, lastmod, sitemap: options.sitemap !== false });
 }
 
 function restaurantNode(store) {
@@ -691,7 +692,7 @@ function faqLd(path, items) {
 function homePage(articles) {
   const path = "/";
   const description =
-    "高雄健身餐、健身餐盒、高蛋白便當、減脂餐與低脂便當，也有舒肥雞胸。高雄 8 間，另有新竹竹科、馬偕、巨城，以及竹北成功店。";
+    "今天想找高雄健康餐？健人餐廚的健康餐盒有炙烤蜜香雞腿餐盒、舒肥嫩雞胸餐盒。查看高雄健康餐盒的菜單，或從高雄 8 間門市找一間。";
   const hero = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/hero.webp", 1400);
   const grill = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", 1200);
   const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
@@ -714,8 +715,8 @@ function homePage(articles) {
   const igPosters = [
     igPoster("nourish.jpg", "images/ig2-nourish.webp", "陶土色字卡海報，手寫 Nourish Your Body、Eat Green、Live Light，角落是橄欖枝線稿"),
     igPoster("salad.jpg", "images/ig2-salad.webp", "蔬菜沙拉海報：菠菜、鷹嘴豆、毛豆、酪梨、番茄、西瓜蘿蔔與石榴籽"),
-    igPoster("lettuce.jpg", "images/ig2-lettuce.webp", "健身餐盒時蔬海報：綠色背景的結球生菜，寫著爽脆生菜與 CRISP GREEN"),
-    igPoster("corn.jpg", "images/ig2-corn.webp", "高雄健身餐海報：黃色背景的玉米，寫著豐收甜玉米與 SWEET HARVEST"),
+    igPoster("lettuce.jpg", "images/ig2-lettuce.webp", "綠色背景的結球生菜海報，寫著爽脆生菜與 CRISP GREEN"),
+    igPoster("corn.jpg", "images/ig2-corn.webp", "黃色背景的玉米海報，寫著豐收甜玉米與 SWEET HARVEST"),
     igPoster("berry.jpg", "images/ig2-berry.webp", "鮮嫩莓果海報：整面草莓與覆盆子，中間字卡寫 FRESH BERRY"),
     igPoster("natural-bites.jpg", "images/ig2-natural.webp", "生菜沙拉海報：叉子上的綠葉與紫葉生菜，標題是天然好食、NATURAL BITES"),
   ].join("");
@@ -737,12 +738,15 @@ function homePage(articles) {
         <p class="hero-pills"><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
       </div>
       <div class="hero-shot">
-        ${sizedImg(path, hero, "高雄健身餐盒：牛皮紙餐盒裡的炙烤雞腿、白飯、小黃瓜、青菜與溏心蛋，一份高蛋白便當")}
+        ${sizedImg(path, hero, "牛皮紙餐盒裡的炙烤雞腿、白飯、小黃瓜、青菜與溏心蛋")}
       </div>
+    </section>
+    <section class="home-intro">
+      <h2>高雄健康餐</h2>
+      <p>今天想找高雄健康餐？健人餐廚的健康餐盒有<a href="${rel(path, "/menu/")}">炙烤蜜香雞腿餐盒</a>、<a href="${rel(path, "/menu/")}">舒肥嫩雞胸餐盒</a>等選擇。<a href="${rel(path, "/menu/")}">查看高雄健康餐盒的菜單</a>，或從<a href="${rel(path, "/articles/kaohsiung-8-stores/")}">高雄 8 間門市</a>找到離你近的一間。</p>
     </section>
     <section class="ig-board" aria-labelledby="ig-title">
       <h2 id="ig-title">From our Instagram</h2>
-      <p class="vh">高雄健身餐、健身餐盒、高蛋白便當與減脂餐的照片，來自官方 Instagram。</p>
       <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
       <ul class="ig-mosaic">${igPosters}</ul>
     </section>
@@ -759,12 +763,11 @@ function homePage(articles) {
     </section>
     <section class="sig">
       <h2>招牌餐盒 <span>/ Signature Boxes</span></h2>
-      <p class="vh">舒肥雞胸、低脂便當、炙烤雞腿高蛋白便當與鮭魚餐盒。</p>
       <p class="sig-lead">舒肥與炙烤。一份蛋白質、蔬菜，和適量的飯。</p>
       <ul class="sig-grid">
-        ${card(grill, "High Protein", "炙烤雞腿", "Grilled Chicken", "烤雞腿、白飯、時蔬與溏心蛋。", "炙烤雞腿高蛋白便當：牛皮紙餐盒裡的烤雞腿、白飯、小黃瓜、青菜與溏心蛋")}
-        ${card(breast, "舒肥", "舒肥雞胸", "Sous Vide Breast", "切片雞胸、蔬菜與飯。", "舒肥雞胸低脂便當：牛皮紙餐盒裡的切片雞胸、白飯、南瓜、青菜與溏心蛋")}
-        ${card(salmonCard, "鮮魚", "鮭魚餐盒", "Salmon Box", "鮭魚、時蔬、溏心蛋與飯。", "鮭魚高蛋白餐盒：牛皮紙餐盒裡的烤鮭魚、白飯、檸檬、時蔬與溏心蛋")}
+        ${card(grill, "High Protein", "炙烤雞腿", "Grilled Chicken", "烤雞腿、白飯、時蔬與溏心蛋。", "牛皮紙餐盒裡的烤雞腿、白飯、小黃瓜、青菜與溏心蛋")}
+        ${card(breast, "舒肥", "舒肥雞胸", "Sous Vide Breast", "切片雞胸、蔬菜與飯。", "牛皮紙餐盒裡的切片雞胸、白飯、南瓜、青菜與溏心蛋")}
+        ${card(salmonCard, "鮮魚", "鮭魚餐盒", "Salmon Box", "鮭魚、時蔬、溏心蛋與飯。", "牛皮紙餐盒裡的烤鮭魚、白飯、檸檬、時蔬與溏心蛋")}
       </ul>
       <div class="seo">
         <p class="seo-title">高雄健身餐・健身餐盒・高蛋白便當</p>
@@ -801,7 +804,7 @@ function homePage(articles) {
   writePage(
     path,
     layout({
-      title: "高雄健身餐盒・高蛋白便當・減脂餐｜健·人餐廚",
+      title: "高雄健康餐｜健人餐廚・健康餐盒菜單與高雄 8 間門市",
       description,
       path,
       body,
@@ -828,15 +831,64 @@ function homePage(articles) {
   );
 }
 
+const KH_SEARCH = {
+  巨蛋店: {
+    title: "高雄巨蛋健康餐盒｜健人餐廚巨蛋店・菜單與訂餐",
+    primary: "高雄巨蛋健康餐盒",
+    intro: "高雄巨蛋健康餐盒可以到健人餐廚巨蛋店，地址在左營區富民路 420 號。左營巨蛋健康便當也是向這間店訂。",
+  },
+  文自店: {
+    title: "左營健康餐盒｜健人餐廚文自店・菜單與訂餐",
+    primary: "左營健康餐盒",
+    intro: "左營健康餐盒可以到健人餐廚文自店。地址在左營區重化街 21 號（菜公里）。左營區健康便當也是向這間店訂。",
+  },
+  中正店: {
+    title: "新興區健康餐盒｜健人餐廚中正店・菜單與訂餐",
+    primary: "新興區健康餐盒",
+    intro: "新興區健康餐盒可以到健人餐廚中正店，地址在新興區復興一路 73 號（成功里）。高雄新興區健康便當也是向這間店訂。",
+  },
+  四維店: {
+    title: "苓雅區健康餐盒｜健人餐廚四維店・菜單與訂餐",
+    primary: "苓雅區健康餐盒",
+    intro: "苓雅區健康餐盒可以到健人餐廚四維店，就在四維二路 94 號（林泉里）。四維二路健康便當指的就是這間店。",
+  },
+  澄清店: {
+    title: "三民區健康餐盒｜健人餐廚澄清店・菜單與訂餐",
+    primary: "三民區健康餐盒",
+    intro: "三民區健康餐盒可以到健人餐廚澄清店，店在澄清路 329 號。澄清路健康便當指的就是這間店。",
+  },
+  榮總店: {
+    title: "三民區健康便當｜健人餐廚榮總店・菜單與訂餐",
+    primary: "三民區健康便當",
+    intro: "三民區健康便當可以到健人餐廚榮總店。店在鼎中路 773 號（鼎盛里）。鼎中路健康餐盒指的就是這間店。",
+  },
+  三多店: {
+    title: "前鎮區健康餐盒｜健人餐廚三多店・菜單與訂餐",
+    primary: "前鎮區健康餐盒",
+    intro: "前鎮區健康餐盒可以到健人餐廚三多店，地址在三多二路 355-1 號（復國里）。三多二路健康便當指的就是這間店。",
+  },
+  鳳山店: {
+    title: "鳳山健康餐盒｜健人餐廚鳳山店・菜單與訂餐",
+    primary: "鳳山健康餐盒",
+    intro: "鳳山健康餐盒可以到健人餐廚鳳山店，店在鳳山區自由路 6 號（鎮西里）。鳳山健康便當也是向這間店訂。",
+  },
+};
+
 function storePage(store) {
   const path = storePath(store);
   const note = hoursNote(store);
   const desc = publicDesc(store);
   const near = landmarks(store);
   const channels = orderChannels(store);
-  const description = `${displayName(store)}在${localityPhrase(store)}，地址 ${store.address}，電話 ${store.phone}。健身餐盒、舒肥雞胸可外帶。${
-    channels.length ? `外送查到 ${channels.join("、")}。` : "這次沒查到外送平台連結。"
-  }${store.hours_summary ? `${store.hours_summary}。` : ""}`;
+  const seo = cityKey(store) === "高雄" ? KH_SEARCH[store.short] : null;
+  if (cityKey(store) === "高雄" && !seo) throw new Error(`缺少高雄搜尋文案：${store.short}`);
+  const description = seo
+    ? `${seo.primary}：${displayName(store)}，${store.address}，電話 ${store.phone}。${store.hours_summary}。${
+        channels.length ? `可看菜單，或用 ${channels.join("、")} 訂。` : ""
+      }營業時間以門市公告為準。`
+    : `${displayName(store)}在${localityPhrase(store)}，地址 ${store.address}，電話 ${store.phone}。健身餐盒、舒肥雞胸可外帶。${
+        channels.length ? `外送查到 ${channels.join("、")}。` : "這次沒查到外送平台連結。"
+      }${store.hours_summary ? `${store.hours_summary}。` : ""}`;
   const rows = store.hours
     ? DAYS.map(
         (day) => `<tr><th scope="row">${day}</th><td>${escapeHtml(hourLabel(store.hours[day]))}</td></tr>`,
@@ -852,7 +904,12 @@ function storePage(store) {
   ${useImage(`stores/${SLUG[store.short]}`, displayName(store), path, "hero")}
   <p class="kicker">${escapeHtml(cityKey(store) === "新竹" ? (store.address.includes("竹北") ? "竹北" : "新竹") : district(store))}</p>
   <h1>${escapeHtml(displayName(store))}</h1>
-  <p class="vh">${escapeHtml(localityPhrase(store))}的健身餐盒、高蛋白便當與外送。</p>
+  ${
+    seo
+      ? `<h2 class="place">${escapeHtml(seo.primary)}</h2>
+  <p>${escapeHtml(seo.intro)}</p>`
+      : ""
+  }
   ${
     store.google_name && store.google_name !== displayName(store)
       ? `<p class="note">Google 地圖店名：${escapeHtml(store.google_name)}。</p>`
@@ -886,11 +943,11 @@ function storePage(store) {
       : ""
   }
   ${desc ? `<h2>Google 商家簡介</h2><p>${escapeHtml(desc)}</p>` : ""}
-  <p><a href="${rel(path, "/menu/")}">看菜單</a></p>`;
+  <p><a href="${rel(path, "/menu/")}">${seo ? `看${escapeHtml(seo.primary)}的菜單` : "看菜單"}</a></p>`;
   writePage(
     path,
     layout({
-      title: `${displayName(store)}｜${localityPhrase(store)}健身餐盒、外送`,
+      title: seo ? seo.title : `${displayName(store)}｜${localityPhrase(store)}健身餐盒、外送`,
       description,
       path,
       body,
@@ -955,10 +1012,17 @@ function menuPage() {
                 .join("、")}。沒有列出，不代表店裡沒賣。</p>`;
         const aliases = item.aliases?.length ? `<p class="muted">其他寫法：${escapeHtml(item.aliases.join("、"))}</p>` : "";
         const note = item.note ? `<p class="muted">${escapeHtml(item.note)}</p>` : "";
+        const aside =
+          item.name === "舒肥嫩雞胸餐盒"
+            ? "<p>這是有飯的高雄舒肥雞胸餐盒：舒肥雞胸、紫米飯或五穀飯、五道配菜、半顆蛋。和下面的無飯版差別是有沒有飯。</p>"
+            : item.name === "舒肥嫩雞胸餐盒(無飯)"
+              ? "<p>這項沒有飯，對應高雄無飯便當。主菜仍是舒肥雞胸，配菜和半顆蛋也在。</p>"
+              : "";
         return `<li class="dish">
           ${useImage(`menu/${item.name}`, item.name, path, "menu")}
           <div>
             <h3>${escapeHtml(item.name)}</h3>
+            ${aside}
             ${desc ? `<p>${escapeHtml(desc)}</p>` : ""}
             ${aliases}
             ${note}
@@ -973,12 +1037,25 @@ function menuPage() {
   const priceNote = config.showPrices
     ? "下面標的是 Foodpanda 原價（新台幣，2026-12-10），不是頁面上的折扣價。Uber Eats 價格不同，沒有一起列。"
     : "Foodpanda 和 Uber Eats 的價格不一樣，這個網站先不標價格。請以各店頁面上的平台或 LINE 為準。";
+  const riceStores = listedStores(data.menu_foodpanda.find((item) => item.name === "舒肥嫩雞胸餐盒"));
+  const plainStores = listedStores(data.menu_foodpanda.find((item) => item.name === "舒肥嫩雞胸餐盒(無飯)"));
+  const sameStores =
+    riceStores.length === plainStores.length &&
+    riceStores.every((store, index) => store.short === plainStores[index].short);
+  const storeAnchors = (stores) =>
+    stores.map((store) => `<a href="${rel(path, storePath(store))}">${escapeHtml(store.short)}</a>`).join("、");
+  const carry = sameStores
+    ? `<p>2026-12-10 的 Foodpanda 上，這兩項都有列出的高雄門市：${storeAnchors(riceStores)}。新竹和竹北的菜單這次沒有另抓，這裡不寫成有賣或沒賣。</p>`
+    : `<p>2026-12-10 的 Foodpanda 上，舒肥嫩雞胸餐盒有列出的店：${storeAnchors(riceStores)}。舒肥嫩雞胸餐盒（無飯）有列出的店：${storeAnchors(plainStores)}。新竹和竹北的菜單這次沒有另抓，這裡不寫成有賣或沒賣。</p>`;
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 菜單</p>
   <h1>菜單</h1>
-  <p class="vh">高雄健身餐盒、舒肥雞胸、低脂便當與高蛋白便當。</p>
-  <p>品項整理自高雄各店 Foodpanda，擷取日 2026-12-10。各店品名不完全一樣，這裡併成一個名稱。新竹和竹北的菜單這次沒有另抓。</p>
+  <p>這一頁是高雄健身餐盒的菜單。品項整理自高雄各店 Foodpanda，擷取日 2026-12-10。各店品名不完全一樣，這裡併成一個名稱。新竹和竹北的菜單這次沒有另抓。</p>
   <p class="note">${priceNote}</p>
+  <h2>舒肥嫩雞胸和無飯</h2>
+  <p>高雄舒肥雞胸餐盒是有飯的舒肥嫩雞胸餐盒。高雄無飯便當是舒肥嫩雞胸餐盒（無飯）：主菜一樣是舒肥雞胸，但是沒有飯。有的店把無飯那項寫成無飯雞胸餐盒或海鹽雞胸餐盒（無飯）。</p>
+  ${carry}
+  <p>訂餐沒有全品牌共用的購物車。請開上面其中一間的門市頁，用該店查到的 LINE、Foodpanda 或 Uber Eats。</p>
   <h2>用餐前</h2>
   <ul>
     <li>巨蛋店 Foodpanda 寫：11/26（四）起，五穀飯更換為紅藜麥飯，餐點隨機搭配紫米飯或紅藜麥飯，不提供指定飯種。</li>
@@ -1015,8 +1092,8 @@ function menuPage() {
   writePage(
     path,
     layout({
-      title: "菜單｜健身餐盒、舒肥雞胸與高蛋白便當｜健人餐廚",
-      description: "健人餐廚的精選餐盒和單點：舒肥雞胸、炙烤雞腿、鮭魚等。高雄、新竹、竹北的店都收在這個網站。價格先不標。",
+      title: "高雄健身餐盒｜健人餐廚菜單・舒肥雞胸與無飯",
+      description: "健人餐廚的高雄健身餐盒菜單。舒肥嫩雞胸餐盒是有飯的高雄舒肥雞胸餐盒；舒肥嫩雞胸餐盒（無飯）沒有飯，對應高雄無飯便當。名稱整理自高雄各店 Foodpanda（2026-12-10）。新竹、竹北菜單這次沒有另抓。價格先不標。",
       path,
       body,
       graph: [orgNode(), menuLd, crumbs([{ name: "首頁", path: "/" }, { name: "菜單", path }])],
@@ -1093,7 +1170,6 @@ function faqPage() {
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 問答</p>
   <h1>常見問題</h1>
-  <p class="vh">高雄哪裡買得到健身餐盒、減脂期可以吃什麼便當、可以外送嗎、高雄有幾間分店。</p>
   <div class="prose">
   ${faqs
     .map(
@@ -1110,7 +1186,7 @@ function faqPage() {
   writePage(
     path,
     layout({
-      title: "常見問題｜高雄健身餐盒、外送、分店｜健人餐廚",
+      title: "常見問題｜外送、分店與營業時間｜健人餐廚",
       description: "高雄哪裡買得到健身餐盒、減脂期可以吃什麼便當、可以外送嗎、高雄有幾間分店。也有新竹竹科、馬偕、巨城，以及竹北成功店。",
       path,
       body,
@@ -1372,6 +1448,7 @@ function articlesPages(articles) {
 
 function writeSeoFiles(articles) {
   const urls = pages
+    .filter((page) => page.sitemap)
     .map(
       (page) => `  <url><loc>${canonical(page.path)}</loc><lastmod>${page.lastmod}</lastmod></url>`,
     )
@@ -1461,8 +1538,8 @@ ${ordering}
 
 ## 頁面
 
-- [首頁](${canonical("/")})：高雄健身餐盒、招牌餐盒、Instagram
-- [菜單](${canonical("/menu/")})：精選餐盒與單點，不標價
+- [首頁](${canonical("/")})：高雄健康餐、健康餐盒菜單、高雄 8 間門市
+- [菜單](${canonical("/menu/")})：高雄健身餐盒、舒肥雞胸與無飯，不標價
 - [品牌故事](${canonical("/story/")})：2019 年在高雄創立，以及目前的店
 - [最新消息](${canonical("/news/")})：2019–2026 歡慶 7 週年
 - [問答](${canonical("/faq/")})：健身餐盒在哪裡買、減脂便當、外送、分店數
@@ -1518,9 +1595,6 @@ ${articleLines || "（尚無）"}
     ["llms.txt", llms],
     ["llms-full.txt", llmsFull],
   ]) {
-    if (text.split(data.brand.slogan).join("").includes("健康")) {
-      throw new Error(`${name} 出現標語以外的「健康」`);
-    }
     if (/\b(390|299|365)\b/.test(text) || text.includes("Foodpanda 原價")) {
       throw new Error(`${name} 出現價格`);
     }
@@ -1549,6 +1623,58 @@ ${articleLines || "（尚無）"}
   writeFileSync(join(dist, "404.html"), notFound);
 }
 
+function groupOrderPage() {
+  const path = "/group-order/";
+  const byShort = (short) => data.stores.find((store) => store.short === short);
+  const link = (short) => {
+    const store = byShort(short);
+    return `<a href="${rel(path, storePath(store))}">${escapeHtml(store.short)}</a>`;
+  };
+  const body = `
+  <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 團體訂餐草稿</p>
+  <p class="note">這一頁是草稿，搜尋引擎先不收錄。還沒核對的項目標成待確認，不補上沒有公開資料的範圍或數字。</p>
+  <h1>高雄會議便當</h1>
+  <p>想訂高雄會議便當，或問高雄團體便當、高雄公司午餐外送，先看下面還沒補上的項目。</p>
+  <h2>哪些門市接受</h2>
+  <p class="note"><strong>待確認。</strong>還沒有品牌確認過的完整名單。</p>
+  <p>公開的 Google 商家簡介裡，${link("四維店")}寫到定期訂餐、會議便當；${link("澄清店")}寫到團體訂購、企業午餐外送（簡介原文有「醫院周邊」）；${link("文自店")}寫到企業午餐訂購。其他高雄店、新竹店、竹北店收不收，這裡不補。</p>
+  <h2>外送範圍</h2>
+  <p class="note"><strong>待確認。</strong></p>
+  <h2>最低訂購量</h2>
+  <p class="note"><strong>待確認。</strong></p>
+  <h2>需提前多久</h2>
+  <p class="note"><strong>待確認。</strong></p>
+  <h2>聯絡方式</h2>
+  <p class="note"><strong>待確認。</strong>沒有查到全品牌共用的訂餐電話或表單。各店電話和 LINE 在門市頁，先不要把某一支電話當成團體訂餐專線。</p>
+  <p><a href="${rel(path, "/menu/")}">看菜單</a></p>`;
+  writePage(
+    path,
+    layout({
+      title: "高雄會議便當｜健人餐廚團體訂餐草稿",
+      description: "高雄會議便當草稿。高雄團體便當與高雄公司午餐外送要問哪些門市接受、外送範圍、最低訂購量、需提前多久、聯絡方式，都還待確認。",
+      path,
+      robots: "noindex, follow",
+      body,
+      graph: [
+        orgNode(),
+        {
+          "@type": "WebPage",
+          name: "高雄會議便當",
+          description: "草稿。哪些門市接受、外送範圍、最低訂購量、需提前多久、聯絡方式都待確認。",
+          url: canonical(path),
+          isPartOf: { "@id": `${canonical("/")}#website` },
+        },
+        crumbs([
+          { name: "首頁", path: "/" },
+          { name: "團體訂餐草稿", path },
+        ]),
+      ],
+    }),
+    "2026-12-11",
+    { sitemap: false },
+  );
+}
+
 function main() {
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(dist, { recursive: true });
@@ -1567,6 +1693,7 @@ function main() {
   homePage(articles);
   for (const store of data.stores) storePage(store);
   menuPage();
+  groupOrderPage();
   storyPage();
   newsPage();
   faqPage();

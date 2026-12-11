@@ -28,8 +28,7 @@ const siteText = files
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
 
-const leftover = siteText.split(data.brand.slogan).join("");
-if (leftover.includes("健康")) fail("輸出裡有標語以外的「健康」");
+if (siteText.includes('name="keywords"')) fail("不該有 meta keywords");
 if (!config.showPrices) {
   for (const needle of ["390", "299", "365", 'class="price"', "Foodpanda 原價"]) {
     if (siteText.includes(needle)) fail(`價格不該出現：${needle}`);
@@ -99,8 +98,6 @@ const story = readFileSync(join(dist, "story/index.html"), "utf8");
 for (const bit of ["2019", "fitnessmeal.formyfather", "一個為了爸爸的品牌", "舒肥", "炙烤"]) {
   if (!story.includes(bit)) fail(`品牌故事缺少 ${bit}`);
 }
-const visibleHome = home.replace(/<script[\s\S]*?<\/script>/g, "");
-if (visibleHome.includes("健康")) fail("首頁內文出現「健康」");
 for (const slug of Object.values(slugs)) {
   if (!home.includes(`stores/${slug}/`)) fail(`選單或頁尾缺少 ${slug}`);
 }
@@ -187,10 +184,84 @@ for (const file of htmlFiles) {
 
 const sitemap = readFileSync(join(dist, "sitemap.xml"), "utf8");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-if (locs.length !== htmlFiles.length) fail(`sitemap ${locs.length} 筆，頁面 ${htmlFiles.length} 個`);
+const indexableHtml = htmlFiles.filter((file) => !readFileSync(file, "utf8").includes("noindex"));
+if (locs.length !== indexableHtml.length) fail(`sitemap ${locs.length} 筆，可索引頁面 ${indexableHtml.length} 個`);
 if (!sitemap.includes("<lastmod>")) fail("sitemap 缺少 lastmod");
 for (const loc of locs) {
   if (!loc.startsWith(`${base}/`)) fail(`sitemap 網址不在設定的網域：${loc}`);
+}
+
+const owners = [
+  ["index.html", "高雄健康餐｜健人餐廚・健康餐盒菜單與高雄 8 間門市", ["高雄健康餐", "健康餐盒", "高雄健康餐盒", "炙烤蜜香雞腿餐盒", "舒肥嫩雞胸餐盒"]],
+  ["stores/judan/index.html", "高雄巨蛋健康餐盒｜健人餐廚巨蛋店・菜單與訂餐", ["高雄巨蛋健康餐盒", "左營巨蛋健康便當", "富民路"]],
+  ["stores/wenzi/index.html", "左營健康餐盒｜健人餐廚文自店・菜單與訂餐", ["左營健康餐盒", "左營區健康便當", "重化街"]],
+  ["stores/zhongzheng/index.html", "新興區健康餐盒｜健人餐廚中正店・菜單與訂餐", ["新興區健康餐盒", "高雄新興區健康便當", "復興一路"]],
+  ["stores/siwei/index.html", "苓雅區健康餐盒｜健人餐廚四維店・菜單與訂餐", ["苓雅區健康餐盒", "四維二路健康便當"]],
+  ["stores/chengqing/index.html", "三民區健康餐盒｜健人餐廚澄清店・菜單與訂餐", ["三民區健康餐盒", "澄清路健康便當"]],
+  ["stores/rongzong/index.html", "三民區健康便當｜健人餐廚榮總店・菜單與訂餐", ["三民區健康便當", "鼎中路健康餐盒"]],
+  ["stores/sanduo/index.html", "前鎮區健康餐盒｜健人餐廚三多店・菜單與訂餐", ["前鎮區健康餐盒", "三多二路健康便當"]],
+  ["stores/fengshan/index.html", "鳳山健康餐盒｜健人餐廚鳳山店・菜單與訂餐", ["鳳山健康餐盒", "鳳山健康便當", "自由路"]],
+  ["menu/index.html", "高雄健身餐盒｜健人餐廚菜單・舒肥雞胸與無飯", ["高雄健身餐盒", "高雄舒肥雞胸餐盒", "高雄無飯便當"]],
+  ["group-order/index.html", "高雄會議便當｜健人餐廚團體訂餐草稿", ["高雄會議便當", "高雄團體便當", "高雄公司午餐外送", "待確認"]],
+];
+for (const [rel, title, phrases] of owners) {
+  const html = readFileSync(join(dist, rel), "utf8");
+  if (!html.includes(`<title>${title}</title>`)) fail(`${rel} 標題不是：${title}`);
+  for (const phrase of phrases) {
+    if (!html.includes(phrase)) fail(`${rel} 缺少 ${phrase}`);
+  }
+}
+if (!home.includes("今天想找高雄健康餐？健人餐廚的健康餐盒有")) fail("首頁導語不對");
+if (home.includes("高雄健康便當")) fail("首頁不該主打搜尋量很低的高雄健康便當");
+const draft = readFileSync(join(dist, "group-order/index.html"), "utf8");
+if (!draft.includes('name="robots" content="noindex, follow"')) fail("團體訂餐草稿應 noindex");
+if (sitemap.includes("group-order")) fail("團體訂餐草稿不該進 sitemap");
+for (const file of htmlFiles) {
+  if (file.endsWith(`${join("group-order", "index.html")}`)) continue;
+  if (readFileSync(file, "utf8").includes("group-order")) fail(`草稿頁不該被連結：${file}`);
+}
+const exclusive = [
+  "高雄健康餐",
+  "高雄健康餐盒",
+  "高雄巨蛋健康餐盒",
+  "左營巨蛋健康便當",
+  "左營健康餐盒",
+  "左營區健康便當",
+  "新興區健康餐盒",
+  "高雄新興區健康便當",
+  "苓雅區健康餐盒",
+  "四維二路健康便當",
+  "三民區健康餐盒",
+  "澄清路健康便當",
+  "三民區健康便當",
+  "鼎中路健康餐盒",
+  "前鎮區健康餐盒",
+  "三多二路健康便當",
+  "鳳山健康餐盒",
+  "鳳山健康便當",
+  "高雄健身餐盒",
+  "高雄舒肥雞胸餐盒",
+  "高雄無飯便當",
+  "高雄會議便當",
+  "高雄團體便當",
+  "高雄公司午餐外送",
+];
+for (const phrase of exclusive) {
+  const hits = htmlFiles.filter((file) => readFileSync(file, "utf8").includes(phrase));
+  if (hits.length !== 1) {
+    fail(`「${phrase}」應只出現在 1 個頁面，實際 ${hits.length}：${hits.map((file) => file.slice(dist.length)).join(", ")}`);
+  }
+}
+const hsinchuSlugs = ["zhuke", "makai", "jucheng", "chenggong"];
+const kaohsiungOnly = exclusive;
+for (const slug of hsinchuSlugs) {
+  const visible = readFileSync(join(dist, `stores/${slug}/index.html`), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
+  for (const phrase of kaohsiungOnly) {
+    if (visible.includes(phrase)) fail(`${slug} 出現高雄詞：${phrase}`);
+  }
+}
+if (!home.includes('name="google-site-verification" content="kGiFwOhkrlVcOsI0o0yKGN-JK9VsqAjTEcMQNqqrWrk"')) {
+  fail("缺少 Search Console 驗證標記");
 }
 
 if (errors.length) {
