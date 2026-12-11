@@ -75,6 +75,41 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+function imageSize(file) {
+  const buf = readFileSync(file);
+  if (buf.length > 24 && buf[0] === 0x89 && buf.toString("ascii", 1, 4) === "PNG") {
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  }
+  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") {
+    const kind = buf.toString("ascii", 12, 16);
+    if (kind === "VP8X" && buf.length >= 30) {
+      return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+    }
+    if (kind === "VP8 " && buf.length >= 30) {
+      return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+    }
+    if (kind === "VP8L" && buf.length >= 25 && buf[20] === 0x2f) {
+      const b0 = buf[21];
+      const b1 = buf[22];
+      const b2 = buf[23];
+      const b3 = buf[24];
+      return {
+        w: 1 + (((b1 & 0x3f) << 8) | b0),
+        h: 1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6)),
+      };
+    }
+  }
+  return null;
+}
+
+function sizedImg(fromPath, publicPath, alt, attrs = "") {
+  const file = join(dist, publicPath.replace(/^\//, ""));
+  const size = existsSync(file) ? imageSize(file) : null;
+  const wh = size ? ` width="${size.w}" height="${size.h}"` : "";
+  const altAttr = alt === "" ? ` alt=""` : ` alt="${escapeHtml(alt)}"`;
+  return `<img src="${rel(fromPath, publicPath)}"${altAttr}${wh}${attrs}>`;
+}
+
 function canonical(path) {
   const base = config.siteUrl.replace(/\/$/, "");
   if (path === "/") return `${base}/`;
@@ -256,7 +291,7 @@ function useImage(slot, label, fromPath, variant = "") {
   mkdirSync(dirname(dest), { recursive: true });
   copyFileSync(found, dest);
   imageLog.push({ slot, kind: "photo", file: publicPath, label });
-  return `<img class="${classes}" src="${rel(fromPath, publicPath)}" alt="${escapeHtml(label)}">`;
+  return sizedImg(fromPath, publicPath, label, ` class="${classes}"`);
 }
 
 function jsonScript(graph) {
@@ -346,7 +381,10 @@ function storeLinks(path, city) {
 
 function groupedStoreMenu(path) {
   return ["高雄", "新竹"]
-    .map((city) => `<li class="menu-city">${city}</li>${storeLinks(path, city)}`)
+    .map((city) => {
+      const id = city === "高雄" ? "nav-kaohsiung" : "nav-hsinchu";
+      return `<li class="menu-group"><p class="menu-city" id="${id}">${city}</p><ul aria-labelledby="${id}">${storeLinks(path, city)}</ul></li>`;
+    })
     .join("");
 }
 
@@ -390,7 +428,7 @@ function footer(path) {
   return `<footer class="site-footer">
     <div class="wrap foot">
       <div>
-        <img class="foot-logo" src="${rel(path, "/images/logo-smile-white.png")}" alt="健·人餐廚">
+        ${sizedImg(path, "/images/logo-smile-white.png", "健·人餐廚", ` class="foot-logo"`)}
         <p>${extLink(data.brand.instagram, `Instagram ${escapeHtml(data.brand.instagram_handle)}`)}</p>
         <p>${extLink(data.brand.linktree, "Linktree")}</p>
       </div>
@@ -404,7 +442,7 @@ function footer(path) {
         )
         .join("")}</nav>
     </div>
-    <div class="wrap"><p class="fine">營業時間以門市公告為準。高雄店資料擷取日 2026-12-10，新竹與竹北 2026-12-11。食材照片來自 Unsplash。色塊海報為健人餐廚自製。</p></div>
+    <div class="wrap"><p class="fine"><span>營業時間以門市公告為準。</span> <span>高雄店資料擷取日 2026-12-10。</span> <span>新竹與竹北 2026-12-11。</span> <span>食材照片來自 Unsplash。</span> <span>色塊海報為健人餐廚自製。</span></p></div>
   </footer>`;
 }
 
@@ -461,10 +499,13 @@ ${jsonScript(graph)}
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">
-    <span class="brand-mark"><img src="${rel(path, "/images/logo-smile-terra.png")}" alt=""></span>
+    <span class="brand-mark">${sizedImg(path, "/images/logo-smile-terra.png", "")}</span>
     <span class="brand-name">健·人餐廚</span>
   </a>
-  <nav class="nav" aria-label="主要">${nav(path)}</nav>
+  <details class="nav-fold">
+    <summary>選單</summary>
+    <nav class="nav" aria-label="主要">${nav(path)}</nav>
+  </details>
   <a class="order-pill" href="${siteHref(path, "/#order")}">線上訂餐</a>
 </div></header>
 <main id="main">
@@ -667,7 +708,7 @@ function homePage(articles) {
     )
     .join("\n");
   const igTile = (src, alt) =>
-    `<li><a href="${igUrl}" target="_blank" rel="noopener noreferrer"><img src="${rel(path, src)}" alt="${escapeHtml(alt)}"></a></li>`;
+    `<li><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${sizedImg(path, src, alt)}</a></li>`;
   const igPoster = (file, dest, alt) =>
     igTile(toWebp(`brand/posters2/${file}`, dest, 800), alt);
   const igPosters = [
@@ -679,7 +720,7 @@ function homePage(articles) {
     igPoster("natural-bites.jpg", "images/ig2-natural.webp", "生菜沙拉海報：叉子上的綠葉與紫葉生菜，標題是天然好食、NATURAL BITES"),
   ].join("");
   const card = (src, tag, name, en, line, alt) => `<li>
-      <a class="sig-photo" href="${rel(path, "/menu/")}"><img src="${rel(path, src)}" alt="${escapeHtml(alt)}"></a>
+      <a class="sig-photo" href="${rel(path, "/menu/")}">${sizedImg(path, src, alt)}</a>
       <p class="sig-tag">${escapeHtml(tag)}</p>
       <h3 class="sig-name">${escapeHtml(name)} <span>${escapeHtml(en)}</span></h3>
       <p class="sig-line">${escapeHtml(line)}</p>
@@ -691,12 +732,12 @@ function homePage(articles) {
       <div class="hero-terra">
         <p class="eat-well">EAT WELL.</p>
         <p class="live-light">Live Light.</p>
-        <p class="hero-zh">每一天，更好的餐盒選擇</p>
+        <h1 class="hero-zh">每一天，更好的餐盒選擇</h1>
         <p class="hero-en">Every day, a better box.</p>
         <p class="hero-pills"><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
       </div>
       <div class="hero-shot">
-        <img src="${rel(path, hero)}" alt="高雄健身餐盒：牛皮紙餐盒裡的炙烤雞腿、白飯、小黃瓜、青菜與溏心蛋，一份高蛋白便當">
+        ${sizedImg(path, hero, "高雄健身餐盒：牛皮紙餐盒裡的炙烤雞腿、白飯、小黃瓜、青菜與溏心蛋，一份高蛋白便當")}
       </div>
     </section>
     <section class="ig-board" aria-labelledby="ig-title">
@@ -708,7 +749,7 @@ function homePage(articles) {
     <section class="news-tease" aria-labelledby="news-title">
       <h2 id="news-title">最新消息 <span>News</span></h2>
       <a class="news-card" href="${rel(path, "/news/")}">
-        <img src="${rel(path, anniversaryPoster)}" alt="健·人餐廚七週年海報：2019 到 2026，飛機飛向富士山與鳥居，寫著歡慶 7 週年、這次換我們抽你去日本">
+        ${sizedImg(path, anniversaryPoster, "健·人餐廚七週年海報：2019 到 2026，飛機飛向富士山與鳥居，寫著歡慶 7 週年、這次換我們抽你去日本")}
         <span>
           <span class="news-kicker">2019–2026</span>
           <span class="news-name">歡慶 7 週年</span>
@@ -726,7 +767,7 @@ function homePage(articles) {
         ${card(salmonCard, "鮮魚", "鮭魚餐盒", "Salmon Box", "鮭魚、時蔬、溏心蛋與飯。", "鮭魚高蛋白餐盒：牛皮紙餐盒裡的烤鮭魚、白飯、檸檬、時蔬與溏心蛋")}
       </ul>
       <div class="seo">
-        <h1>高雄健身餐・健身餐盒・高蛋白便當</h1>
+        <p class="seo-title">高雄健身餐・健身餐盒・高蛋白便當</p>
         <p>減脂餐、低脂便當，也有舒肥雞胸。想少一點澱粉，可以選無飯。配菜每天更換，走<span class="nowrap">少油、少鹽</span>。</p>
         <p>外送健身餐從下面的店訂。各店頁有查到的 LINE、Foodpanda 或 Uber Eats。</p>
         <ul class="area-list">${areaList(path)}</ul>
@@ -1173,12 +1214,16 @@ function storyPage() {
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 品牌故事</p>
   <h1>品牌故事</h1>
   <div class="prose">
-    <p>健人餐廚在 2019 年於高雄創立。</p>
-    <p>官方 Instagram 是 <a href="${data.brand.instagram}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a>。帳號英文寫成 fitness meal for my father。三立新聞網（2020-08-01）寫，創辦人貝滋把品牌說成「一個為了爸爸的品牌」，並寫第一間店在前一年 12 月開幕。</p>
-    <p>同一則報導寫，父親因胃癌過世。好視新聞網（2026-01-16）則寫，主理人的父母都因癌症過世，爸爸做過救難，常常沒時間好好吃飯。兩則報導不完全一樣，這裡只並列出處。</p>
+    <p>健人餐廚的第一間店，2019 年 12 月在高雄開幕。</p>
+    <p>這是一個為爸爸做的品牌。官方 Instagram 是 <a href="${data.brand.instagram}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a>，英文寫成 fitness meal for my father。三立新聞網（2020-08-01）寫，創辦人貝滋把品牌說成「一個為了爸爸的品牌」。</p>
+    <p>三立報導寫，貝滋的父親因胃癌過世。好視新聞網（2026-01-16）寫，主理人的父母都因癌症過世，爸爸做過救難，常常沒有時間好好吃飯。兩篇在家人的細節上不完全相同，原文附在下面。</p>
     <p>標語是：<span class="nowrap">「${escapeHtml(data.brand.slogan)}」</span></p>
-    <p>高雄有 8 間店。新竹市有竹科店、馬偕店、巨城店。竹北的成功店，就是原來的嘉豐店。餐盒以舒肥和炙烤為主，招牌是炙烤蜜香雞腿。</p>
-    <p><a href="${rel(path, "/news/")}">看最新消息</a></p>
+    <p>高雄現在有 8 間店。新竹市有竹科店、馬偕店、巨城店。竹北的成功店，就是原來的嘉豐店。餐盒以舒肥和炙烤為主，招牌是炙烤蜜香雞腿。</p>
+    <h2>媒體報導</h2>
+    <ul>
+      <li><a href="https://www.setn.com/news/789857" target="_blank" rel="noopener noreferrer">三立新聞網（2020-08-01）</a></li>
+      <li><a href="https://newsday.tw/news/478139" target="_blank" rel="noopener noreferrer">好視新聞網（2026-01-16）</a></li>
+    </ul>
   </div>`;
   writePage(
     path,
@@ -1218,8 +1263,8 @@ function newsPage() {
   <h1>最新消息</h1>
   <article class="event">
     <h2>歡慶 7 週年</h2>
-    <p class="kicker">2019–2026 · KAOHSIUNG / 7TH ANNIVERSARY</p>
-    <img class="event-poster" src="${rel(path, poster)}" alt="健·人餐廚七週年海報：2019 到 2026，飛機飛向富士山與鳥居，寫著歡慶 7 週年、這次換我們抽你去日本，以及南區、北區共同參與品牌">
+    <p class="kicker kicker-tight"><span class="nowrap">2019–2026 · KAOHSIUNG / 7TH ANNIVERSARY</span></p>
+    ${sizedImg(path, poster, "健·人餐廚七週年海報：2019 到 2026，飛機飛向富士山與鳥居，寫著歡慶 7 週年、這次換我們抽你去日本，以及南區、北區共同參與品牌", ` class="event-poster"`)}
     <p>這次換我們抽你去日本。</p>
     <p>立即預訂自取，每盒即送一張抽獎卷。</p>
     <h3>感謝共同參與品牌</h3>
@@ -1497,7 +1542,7 @@ ${articleLines || "（尚無）"}
 </style>
 </head>
 <body>
-<main><h1>找不到這個頁面</h1><p><a href="${canonical("/")}">回首頁</a></p></main>
+<main><h1>找不到這個頁面</h1><p><a href="index.html">回首頁</a></p></main>
 </body>
 </html>
 `;
