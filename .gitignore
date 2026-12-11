@@ -2,3 +2,6 @@ dist/
 .DS_Store
 dist-preview/
 preview-out/
+preview-ig-v1/
+preview-ig-v2/
+preview-out/
