@@ -355,6 +355,8 @@ function nav(path) {
     const current =
       (href === "/" && path === "/") ||
       (href === "/menu/" && path.startsWith("/menu")) ||
+      (href === "/story/" && path.startsWith("/story")) ||
+      (href === "/news/" && path.startsWith("/news")) ||
       (href === "/faq/" && path.startsWith("/faq")) ||
       (href === "/articles/" && path.startsWith("/articles"));
     return `<a href="${siteHref(path, href)}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
@@ -366,6 +368,8 @@ function nav(path) {
       <summary${onStore}>分店</summary>
       <ul>${groupedStoreMenu(path)}</ul>
     </details>`,
+    item("/story/", "品牌故事"),
+    item("/news/", "最新消息"),
     item("/faq/", "常見問題"),
     item("/articles/", "文章"),
   ].join("");
@@ -375,6 +379,8 @@ function footer(path) {
   const pages = [
     ["/", "首頁"],
     ["/menu/", "菜單"],
+    ["/story/", "品牌故事"],
+    ["/news/", "最新消息"],
     ["/faq/", "常見問題"],
     ["/articles/", "文章"],
     ["/#order", "線上訂餐"],
@@ -650,6 +656,7 @@ function homePage(articles) {
   const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
   const salmonCard = toWebp("brand/ig/28_p_DaUvb5XRQaP.jpg", "images/ig-28.webp", 1200);
   const igUrl = data.brand.instagram;
+  const anniversaryPoster = toWebp("brand/events/7th-anniversary.jpg", "images/event-7th.webp", 900);
   const latest = articles
     .slice(0, 3)
     .map(
@@ -697,6 +704,17 @@ function homePage(articles) {
       <p class="vh">高雄健身餐、健身餐盒、高蛋白便當與減脂餐的照片，來自官方 Instagram。</p>
       <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
       <ul class="ig-mosaic">${igPosters}</ul>
+    </section>
+    <section class="news-tease" aria-labelledby="news-title">
+      <h2 id="news-title">最新消息 <span>News</span></h2>
+      <a class="news-card" href="${rel(path, "/news/")}">
+        <img src="${rel(path, anniversaryPoster)}" alt="健·人餐廚七週年海報：2019 到 2026，飛機飛向富士山與鳥居，寫著歡慶 7 週年、這次換我們抽你去日本">
+        <span>
+          <span class="news-kicker">2019–2026</span>
+          <span class="news-name">歡慶 7 週年</span>
+          <span class="news-line">這次換我們抽你去日本。立即預訂自取，每盒即送一張抽獎卷。</span>
+        </span>
+      </a>
     </section>
     <section class="sig">
       <h2>招牌餐盒 <span>/ Signature Boxes</span></h2>
@@ -1145,6 +1163,96 @@ function loadArticles() {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+const MICHELIN_COLLAB = {
+  published: false,
+};
+
+function storyPage() {
+  const path = "/story/";
+  const body = `
+  <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 品牌故事</p>
+  <h1>品牌故事</h1>
+  <div class="prose">
+    <p>健人餐廚在 2019 年於高雄創立。</p>
+    <p>官方 Instagram 是 <a href="${data.brand.instagram}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a>。帳號英文寫成 fitness meal for my father。三立新聞網（2020-08-01）寫，創辦人貝滋把品牌說成「一個為了爸爸的品牌」，並寫第一間店在前一年 12 月開幕。</p>
+    <p>同一則報導寫，父親因胃癌過世。好視新聞網（2026-01-16）則寫，主理人的父母都因癌症過世，爸爸做過救難，常常沒時間好好吃飯。兩則報導不完全一樣，這裡只並列出處。</p>
+    <p>標語是：<span class="nowrap">「${escapeHtml(data.brand.slogan)}」</span></p>
+    <p>高雄有 8 間店。新竹市有竹科店、馬偕店、巨城店。竹北的成功店，就是原來的嘉豐店。餐盒以舒肥和炙烤為主，招牌是炙烤蜜香雞腿。</p>
+    <p><a href="${rel(path, "/news/")}">看最新消息</a></p>
+  </div>`;
+  writePage(
+    path,
+    layout({
+      title: "品牌故事｜2019 高雄創立｜健人餐廚",
+      description: "健人餐廚 2019 年在高雄創立。官方 Instagram 是 @fitnessmeal.formyfather。高雄、新竹、竹北都有店，餐盒以舒肥和炙烤為主。",
+      path,
+      body,
+      graph: [
+        orgNode(),
+        {
+          "@type": "AboutPage",
+          "@id": `${canonical(path)}#about`,
+          name: "品牌故事",
+          url: canonical(path),
+          inLanguage: "zh-Hant",
+          about: { "@id": `${canonical("/")}#organization` },
+        },
+        crumbs([{ name: "首頁", path: "/" }, { name: "品牌故事", path }]),
+      ],
+    }),
+    "2026-12-11",
+  );
+}
+
+function newsPage() {
+  const path = "/news/";
+  const poster = toWebp("brand/events/7th-anniversary.jpg", "images/event-7th.webp", 900);
+  const south = ["仙桃素", "不老松", "頤森美學診所", "森樂 Pilates", "賽特體適能", "NIKIBI’ 澧淇美容", "菲韻"];
+  const north = ["武拳拳擊", "沐日心嶼", "豆流瑜伽", "宸忱營養諮詢中心", "泰國爸爸好物選品"];
+  const names = (list) => list.map((name) => `<li>${escapeHtml(name)}</li>`).join("");
+  const michelin = MICHELIN_COLLAB.published
+    ? `<section><h2>米其林聯名</h2><p>${escapeHtml(MICHELIN_COLLAB.text || "")}</p></section>`
+    : "";
+  const body = `
+  <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 最新消息</p>
+  <h1>最新消息</h1>
+  <article class="event">
+    <h2>歡慶 7 週年</h2>
+    <p class="kicker">2019–2026 · KAOHSIUNG / 7TH ANNIVERSARY</p>
+    <img class="event-poster" src="${rel(path, poster)}" alt="健·人餐廚七週年海報：2019 到 2026，飛機飛向富士山與鳥居，寫著歡慶 7 週年、這次換我們抽你去日本，以及南區、北區共同參與品牌">
+    <p>這次換我們抽你去日本。</p>
+    <p>立即預訂自取，每盒即送一張抽獎卷。</p>
+    <h3>感謝共同參與品牌</h3>
+    <div class="partner-grid">
+      <div><h3>南區</h3><ul>${names(south)}</ul></div>
+      <div><h3>北區</h3><ul>${names(north)}</ul></div>
+    </div>
+    <p><a href="${rel(path, "/#order")}">線上訂餐</a></p>
+  </article>
+  ${michelin}`;
+  writePage(
+    path,
+    layout({
+      title: "最新消息｜歡慶 7 週年｜健人餐廚",
+      description: "健·人餐廚 2019–2026 歡慶 7 週年。這次換我們抽你去日本。立即預訂自取，每盒即送一張抽獎卷。",
+      path,
+      body,
+      graph: [
+        orgNode(),
+        {
+          "@type": "CollectionPage",
+          "@id": `${canonical(path)}#news`,
+          name: "最新消息",
+          url: canonical(path),
+          inLanguage: "zh-Hant",
+        },
+        crumbs([{ name: "首頁", path: "/" }, { name: "最新消息", path }]),
+      ],
+    }),
+    "2026-12-11",
+  );
+}
+
 function articlesPages(articles) {
   const indexPath = "/articles/";
   const list = articles
@@ -1310,6 +1418,8 @@ ${ordering}
 
 - [首頁](${canonical("/")})：高雄健身餐盒、招牌餐盒、Instagram
 - [菜單](${canonical("/menu/")})：精選餐盒與單點，不標價
+- [品牌故事](${canonical("/story/")})：2019 年在高雄創立，以及目前的店
+- [最新消息](${canonical("/news/")})：2019–2026 歡慶 7 週年
 - [問答](${canonical("/faq/")})：健身餐盒在哪裡買、減脂便當、外送、分店數
 - [文章](${canonical("/articles/")})：短文列表
 ${articleLines}
@@ -1412,6 +1522,8 @@ function main() {
   homePage(articles);
   for (const store of data.stores) storePage(store);
   menuPage();
+  storyPage();
+  newsPage();
   faqPage();
   articlesPages(articles);
   writeSeoFiles(articles);

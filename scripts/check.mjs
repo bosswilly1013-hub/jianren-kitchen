@@ -43,6 +43,8 @@ const required = [
   "index.html",
   "menu/index.html",
   "faq/index.html",
+  "story/index.html",
+  "news/index.html",
   "articles/index.html",
   "articles/kaohsiung-8-stores/index.html",
   "sitemap.xml",
@@ -85,6 +87,18 @@ for (const bit of ["高雄健身餐", "健身餐盒", "高蛋白便當", "減脂
   if (!home.includes(bit)) fail(`首頁缺少 ${bit}`);
 }
 if (!home.includes('class="drop"')) fail("沒有分店選單");
+if (!home.includes("story/") || !home.includes("news/") || !home.includes("歡慶 7 週年")) fail("首頁沒有品牌故事或七週年消息");
+const news = readFileSync(join(dist, "news/index.html"), "utf8");
+for (const bit of ["這次換我們抽你去日本", "每盒即送一張抽獎卷", "仙桃素", "武拳拳擊", "event-7th.webp"]) {
+  if (!news.includes(bit)) fail(`最新消息缺少 ${bit}`);
+}
+if (news.includes("米其林") || readFileSync(join(dist, "story/index.html"), "utf8").includes("米其林")) {
+  fail("米其林聯名不該公開");
+}
+const story = readFileSync(join(dist, "story/index.html"), "utf8");
+for (const bit of ["2019", "fitnessmeal.formyfather", "一個為了爸爸的品牌", "舒肥", "炙烤"]) {
+  if (!story.includes(bit)) fail(`品牌故事缺少 ${bit}`);
+}
 const visibleHome = home.replace(/<script[\s\S]*?<\/script>/g, "");
 if (visibleHome.includes("健康")) fail("首頁內文出現「健康」");
 for (const slug of Object.values(slugs)) {
