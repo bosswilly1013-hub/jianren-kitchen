@@ -409,11 +409,10 @@ function nav(path) {
     item("/menu/", "菜單"),
     `<details class="drop">
       <summary${onStore}>分店</summary>
-      <ul>${groupedStoreMenu(path)}</ul>
+      <ul class="drop-panel">${groupedStoreMenu(path)}</ul>
     </details>`,
     item("/story/", "品牌故事"),
     item("/franchise/", "加盟"),
-    `<span class="nav-break" aria-hidden="true"></span>`,
     item("/news/", "最新消息"),
     item("/faq/", "常見問題"),
     item("/articles/", "文章"),
@@ -514,6 +513,113 @@ ${jsonScript(graph)}
   <nav class="nav" aria-label="主要">${nav(path)}</nav>
   <a class="order-pill" href="${siteHref(path, "/#order")}">線上訂餐</a>
 </div></header>
+<script>
+(function () {
+  var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  function applyMotion() {
+    var reduce = !!(mq && mq.matches);
+    document.documentElement.classList.toggle("reduce-motion", reduce);
+    document.querySelectorAll("video.hero-video-media").forEach(function (v) {
+      if (reduce) { v.pause(); v.removeAttribute("autoplay"); }
+      else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  }
+  applyMotion();
+  if (mq && mq.addEventListener) mq.addEventListener("change", applyMotion);
+
+  var navEl = document.querySelector(".nav");
+  if (navEl) {
+    var fade = function () {
+      var more = navEl.scrollWidth - navEl.clientWidth > 2;
+      navEl.classList.toggle("is-scrollable", more);
+      navEl.classList.toggle("at-end", more && navEl.scrollLeft + navEl.clientWidth >= navEl.scrollWidth - 2);
+    };
+    fade();
+    navEl.addEventListener("scroll", fade, { passive: true });
+    window.addEventListener("resize", fade);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fade);
+  }
+  var drop = document.querySelector(".nav .drop");
+  if (drop) {
+    var panel = drop.querySelector(":scope > ul");
+    var sum = drop.querySelector("summary");
+    var hoverMQ = window.matchMedia("(hover: hover) and (pointer: fine)");
+    var desktopMQ = window.matchMedia("(min-width: 721px)");
+    var closeTimer = null;
+    // 面板移到 body，position:fixed 才會以視窗為準，不會被手機可左右滑的選單列裁掉
+    panel.classList.add("drop-panel");
+    panel.id = "store-panel";
+    panel.hidden = true;
+    document.body.appendChild(panel);
+    sum.setAttribute("aria-controls", "store-panel");
+    sum.setAttribute("aria-expanded", "false");
+    var place = function () {
+      var hr = document.querySelector(".site-header").getBoundingClientRect();
+      var sr = sum.getBoundingClientRect();
+      panel.style.top = Math.round(hr.bottom) + "px";
+      if (!desktopMQ.matches) {
+        panel.style.left = "0px";
+        panel.style.right = "0px";
+      } else {
+        panel.style.right = "auto";
+        var w = panel.offsetWidth || 192;
+        var left = Math.max(8, Math.min(sr.left + sr.width / 2 - w / 2, document.documentElement.clientWidth - w - 8));
+        panel.style.left = Math.round(left) + "px";
+      }
+    };
+    var setOpen = function (open) {
+      clearTimeout(closeTimer);
+      drop.open = open;
+      panel.hidden = !open;
+      sum.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) place();
+    };
+    var isOpen = function () { return !panel.hidden; };
+    sum.addEventListener("click", function (e) {
+      e.preventDefault();
+      // 桌機滑鼠移上去已打開時，點一下維持打開（點外面才關）；其他情況切換開關
+      if (hoverMQ.matches && desktopMQ.matches && isOpen()) { setOpen(true); return; }
+      setOpen(!isOpen());
+    });
+    drop.addEventListener("mouseenter", function () {
+      if (hoverMQ.matches && desktopMQ.matches) setOpen(true);
+    });
+    var leave = function () {
+      if (!(hoverMQ.matches && desktopMQ.matches)) return;
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(function () {
+        if (!drop.matches(":hover") && !panel.matches(":hover")) setOpen(false);
+      }, 180);
+    };
+    drop.addEventListener("mouseleave", leave);
+    panel.addEventListener("mouseleave", leave);
+    panel.addEventListener("mouseenter", function () { clearTimeout(closeTimer); });
+    document.addEventListener("click", function (e) {
+      if (isOpen() && !drop.contains(e.target) && !panel.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && isOpen()) { setOpen(false); sum.focus(); }
+    });
+    sum.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setOpen(true);
+        var first = panel.querySelector("a");
+        if (first) first.focus();
+      }
+    });
+    panel.addEventListener("focusout", function (e) {
+      setTimeout(function () {
+        if (isOpen() && !panel.contains(document.activeElement) && !drop.contains(document.activeElement)) setOpen(false);
+      }, 0);
+    });
+    window.addEventListener("resize", function () { if (isOpen()) place(); });
+    window.addEventListener("scroll", function () { if (isOpen()) place(); }, { passive: true });
+    var navEl2 = document.querySelector(".nav");
+    if (navEl2) navEl2.addEventListener("scroll", function () { if (isOpen()) place(); }, { passive: true });
+  }
+})();
+</script>
 <main id="main">
 ${bleed ? body : `<div class="wrap page">${body}</div>`}
 </main>
@@ -739,14 +845,15 @@ function homePage(articles) {
     </li>`;
   const body = `
   <div class="home-shell">
-    <section class="split-hero">
-      <div class="hero-terra">
-        <p class="eat-well">EAT WELL.</p>
-        <p class="live-light">Live Light.</p>
-        <h1 class="hero-zh">每一天，更好的餐盒選擇</h1>
-        <p class="hero-en">Every day, a better box.</p>
-        <p class="hero-pills"><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
-      </div>
+    <section class="hero-video" aria-label="健·人餐廚">
+      <video class="hero-video-media" autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster="${rel(path, "/assets/video/hero-poster.webp")}" aria-label="健·人餐廚品牌影片：橘紅色牆面上的光影，左下角是笑臉 logo 與「健·人餐廚」">
+        <source src="${rel(path, "/assets/video/hero.webm")}" type="video/webm">
+        <source src="${rel(path, "/assets/video/hero.mp4")}" type="video/mp4">
+      </video>
+      <img class="hero-video-poster" src="${rel(path, "/assets/video/hero-poster.webp")}" width="1280" height="720" alt="健·人餐廚品牌影片畫面：橘紅色牆面上的光影，左下角是笑臉 logo 與「健·人餐廚」">
+      <a class="pill pill-cream hero-video-btn" href="${rel(path, "/menu/")}">看菜單</a>
+    </section>
+    <section class="split-hero split-hero-store">
       <figure class="cv-cell cv-store">
         ${sizedImg(path, coverStore, "健·人餐廚門市外觀夜景：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together.")}
       </figure>
@@ -1866,6 +1973,7 @@ function main() {
   mkdirSync(dist, { recursive: true });
   mkdirSync(join(dist, "assets"), { recursive: true });
   copyFileSync(join(root, "assets/site.css"), join(dist, "assets/site.css"));
+  cpSync(join(root, "assets/video"), join(dist, "assets/video"), { recursive: true });
   copyFileSync(join(root, "assets/favicon.svg"), join(dist, "favicon.svg"));
   // Custom domain for GitHub Pages: keep CNAME in the published output on every build.
   if (existsSync(join(root, "CNAME"))) copyFileSync(join(root, "CNAME"), join(dist, "CNAME"));
