@@ -1008,6 +1008,45 @@ function menuOffers(item) {
   }));
 }
 
+const onlineMenu = JSON.parse(readFileSync(join(root, "data/menu_online.json"), "utf8"));
+
+// 品名換行：括號內容、數字＋單位各自不拆開，只在標點或空白處換行
+function menuItemTitle(title) {
+  const parts = title.split(/(【[^】]*】|『[^』]*』|（[^）]*）|\([^)]*\))/).filter(Boolean);
+  return parts
+    .map((part) => {
+      const html = escapeHtml(part).replace(/(\d+(?:\.\d+)?\s?(?:g|kg|ml)?)(?![\d])/g, '<span class="nw">$1</span>');
+      if (!/^[【『（(]/.test(part)) return html;
+      // 括號內容太長時，只在「+」後面換行
+      return `<span class="nw">${html.replace(/\+/g, "+<wbr>")}</span>`;
+    })
+    .join("<wbr>");
+}
+
+function onlineMenuSections(path) {
+  const desc = (lines) => lines.map((line) => escapeHtml(line)).join("<br>");
+  return onlineMenu.categories
+    .filter((cat) => cat.items.length)
+    .map((cat) => {
+      const cards = cat.items
+        .map((item) => {
+          const src = item.image ? toWebp("", item.image, 640) : null;
+          return `<li class="mi-card">
+          ${src ? sizedImg(path, src, item.title, ` class="mi-photo" loading="lazy" decoding="async"`) : ""}
+          <div class="mi-body">
+            <h3>${menuItemTitle(item.title)}</h3>
+            ${item.description.length ? `<p>${desc(item.description)}</p>` : ""}
+          </div>
+        </li>`;
+        })
+        .join("\n");
+      return `<section class="mi-section"><h2>${escapeHtml(cat.category)}</h2>
+    ${cat.description.length ? `<p class="mi-cat-desc">${desc(cat.description)}</p>` : ""}
+    <ul class="mi-grid">${cards}</ul></section>`;
+    })
+    .join("\n");
+}
+
 function menuPage() {
   const path = "/menu/";
   const menuBoard = toWebp("brand/menu/menu-board.jpg", "images/menu-board.webp", 1791);
@@ -1017,7 +1056,8 @@ function menuPage() {
   <figure class="menu-board">
     <a href="${rel(path, menuBoard)}" target="_blank" rel="noopener">${sizedImg(path, menuBoard, "健·人餐廚菜單：首選餐盒、餐盒、蔬食餐盒、單點品項與飲品")}</a>
     <figcaption>點圖片可以看大圖。</figcaption>
-  </figure>`;
+  </figure>
+  ${onlineMenuSections(path)}`;
   const menuLd = {
     "@type": "Menu",
     "@id": `${canonical(path)}#menu`,
@@ -1025,6 +1065,18 @@ function menuPage() {
     url: canonical(path),
     inLanguage: "zh-Hant",
     image: canonical(menuBoard),
+    hasMenuSection: onlineMenu.categories
+      .filter((cat) => cat.items.length)
+      .map((cat) => ({
+        "@type": "MenuSection",
+        name: cat.category,
+        hasMenuItem: cat.items.map((item) => {
+          const entry = { "@type": "MenuItem", name: item.title };
+          if (item.description.length) entry.description = item.description.join(" ");
+          if (item.image) entry.image = canonical(`/${item.image}`);
+          return entry;
+        }),
+      })),
   };
   writePage(
     path,

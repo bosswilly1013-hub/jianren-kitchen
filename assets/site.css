@@ -601,3 +601,19 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 .menu-board a { display: block; cursor: zoom-in; }
 .menu-board img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .menu-board figcaption { margin-top: 0.45rem; font-size: 0.9rem; color: var(--muted, #5c5348); }
+
+/* 菜單頁：菜單圖下方的線上點餐品項卡片（不標價） */
+.mi-section { margin: 2.2rem 0 0; }
+.mi-cat-desc { margin: -0.3rem 0 1rem; color: var(--muted); }
+.mi-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 0.8rem; }
+.mi-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+.mi-photo { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #efe4d4; }
+.mi-body { padding: 0.7rem 0.75rem 0.9rem; }
+.mi-body h3 { margin: 0 0 0.35rem; font-size: 1.02rem; line-height: 1.35; word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
+.mi-body h3 .nw { white-space: nowrap; }
+.mi-body h3 .nw:has(wbr) { white-space: normal; }
+.mi-body p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: #3a322b; line-break: strict; }
+@media (min-width: 800px) {
+  .mi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem 1.1rem; }
+  .mi-body h3 { font-size: 1.12rem; }
+}

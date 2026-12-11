@@ -1,0 +1,476 @@
+{
+ "source": "https://admin.idelivery.com.tw/api/company/1759/store/3936/menu/preview (linked from https://liff.line.me/1654440537-1j9dAYAp/Fitnessmeal_JyuDan1/menu)",
+ "fetched": "2026-12-11",
+ "note": "卡片用：說明只留前 1–2 行，拿掉熱量／蛋白質、價格與《百萬點購》",
+ "categories": [
+  {
+   "category": "🍲豆乳暖冬鍋",
+   "description": [
+    "冬天就該有一鍋真正能暖到心裡的",
+    "以無糖豆漿搭配高湯"
+   ],
+   "items": [
+    {
+     "title": "叉燒蛋白豆漿鍋",
+     "description": [
+      "叉燒五花炙燒後帶出焦香",
+      "油脂香氣融進無糖豆漿湯底，風味更有層次"
+     ],
+     "image": "images/menu-items/01-00.webp"
+    },
+    {
+     "title": "雞腿蛋白豆漿鍋",
+     "description": [
+      "整隻去骨腿仁煮到鮮嫩多汁",
+      "無糖豆漿加高湯，湯頭溫潤順口"
+     ],
+     "image": "images/menu-items/01-01.webp"
+    },
+    {
+     "title": "豚肉蛋白豆漿鍋",
+     "description": [
+      "豚肉片煮後柔嫩不柴",
+      "無糖豆漿湯底帶出自然豆香，味道乾淨"
+     ],
+     "image": "images/menu-items/01-02.webp"
+    }
+   ]
+  },
+  {
+   "category": "🔥每月新品",
+   "description": [
+    "新品每月更換！",
+    "手速預定起來哦❤️"
+   ],
+   "items": [
+    {
+     "title": "🍓 草莓優格",
+     "description": [
+      "濃醇滑順的優格作為基底，淋上酸甜的草莓醬，",
+      "清爽不膩、酸甜恰到好處。"
+     ],
+     "image": "images/menu-items/02-00.webp"
+    },
+    {
+     "title": "低卡滷蛋白丁",
+     "description": [
+      "蛋白製成，搭配特製滷汁慢滷入味，口感軟嫩Q彈，鹹香適中，最後撒上白芝麻增添香氣。低負擔又能補充蛋白質。"
+     ],
+     "image": "images/menu-items/02-01.webp"
+    },
+    {
+     "title": "剝皮辣椒蔬菜湯",
+     "description": [
+      "以甘甜微辣的剝皮辣椒為湯底，搭配洋蔥、高麗菜、紅蘿蔔、玉米筍及蒜頭，再透過慢火熬煮，釋放蔬菜本身的自然鮮甜。"
+     ],
+     "image": "images/menu-items/02-02.webp"
+    }
+   ]
+  },
+  {
+   "category": "🥗1+1健康選",
+   "description": [
+    "限時販售，售完為止"
+   ],
+   "items": [
+    {
+     "title": "鮮蔬輕甜餐【黑糖堅果優格+涼拌胡麻時蔬】",
+     "description": [
+      "黑糖堅果優格 x 涼拌胡麻時蔬",
+      "清爽解膩，一次到位！"
+     ],
+     "image": "images/menu-items/03-00.webp"
+    },
+    {
+     "title": "高纖飽足餐【黑糖堅果優格+無糖高纖豆漿】",
+     "description": [
+      "黑糖堅果優格 x 無糖高纖豆漿",
+      "清爽順口，輕盈無負擔"
+     ],
+     "image": "images/menu-items/03-01.webp"
+    },
+    {
+     "title": "暖心湯品餐【涼拌胡麻時蔬+每日例湯】",
+     "description": [
+      "清爽順口，暖胃更暖心",
+      "每天一點剛剛好的療癒補給🍲"
+     ],
+     "image": "images/menu-items/03-02.webp"
+    },
+    {
+     "title": "增肌好搭餐【滑蛋50g+單點舒肥嫩雞胸】",
+     "description": [
+      "滑蛋50g x 舒肥嫩雞胸",
+      "滿滿蛋白質，營養更加分"
+     ],
+     "image": "images/menu-items/03-03.webp"
+    }
+   ]
+  },
+  {
+   "category": "👑饗·精緻系列",
+   "description": [
+    "全新型態，限量販售"
+   ],
+   "items": [
+    {
+     "title": "盛饗．滑蛋打拋雞",
+     "description": [
+      "嚴選雞絞肉，以經典泰式打拋醬快炒，香氣濃郁卻不厚重，",
+      "微辣中帶出九層塔的清爽辛香；再鋪上綿密滑蛋，"
+     ],
+     "image": "images/menu-items/04-00.webp"
+    },
+    {
+     "title": "盛饗・滑蛋蒜香蝦",
+     "description": [
+      "蝦仁手工剁碎，以蒜香慢炒出濃郁香氣，",
+      "搭配柔滑半熟蛋，鹹香鮮甜、層次分明。"
+     ],
+     "image": "images/menu-items/04-01.webp"
+    },
+    {
+     "title": "盛饗・滑蛋日式鮭",
+     "description": [
+      "手炒香嫩鮭魚碎，吸滿特製鹹甜醬汁，",
+      "搭配半熟滑蛋與日式香鬆，"
+     ],
+     "image": "images/menu-items/04-02.webp"
+    }
+   ]
+  },
+  {
+   "category": "雞肉類 🐔",
+   "description": [],
+   "items": [
+    {
+     "title": "炙烤蜜香雞腿",
+     "description": [
+      "獨門調味外面吃不到！ 手工醃製24小時按摩入味 ，『微辣』(辣度無法調整）"
+     ],
+     "image": "images/menu-items/06-00.webp"
+    },
+    {
+     "title": "舒肥嫩雞胸",
+     "description": [
+      "＊會灑義式香料（有胡椒） 若不吃胡椒，可勾選不灑粉"
+     ],
+     "image": "images/menu-items/06-01.webp"
+    },
+    {
+     "title": "BBQ醬烤雞腿",
+     "description": [
+      "清淡醬燒BBQ口味，味道適中而不膩，減醬更健康，是不會辣的雞腿，非常適合小朋友吃唷～"
+     ],
+     "image": "images/menu-items/06-02.webp"
+    },
+    {
+     "title": "五香滷雞腿",
+     "description": [
+      "香到隔壁鄰居都想來蹭飯，焦糖色澤入味超下飯！大家快來吃吃看吧🤤"
+     ],
+     "image": "images/menu-items/06-03.webp"
+    },
+    {
+     "title": "青檸嫩雞胸",
+     "description": [
+      "採用雞胸肉搭配清香檸檬調料醃製，以舒肥方式烹調，保留雞胸軟嫩多汁的口感。入口帶有清爽檸檬香氣，整體清新、不膩口。"
+     ],
+     "image": "images/menu-items/06-04.webp"
+    }
+   ]
+  },
+  {
+   "category": "魚類 🐟",
+   "description": [],
+   "items": [
+    {
+     "title": "慢烤蒲燒鯛",
+     "description": [
+      "選用在地台灣鯛魚，",
+      "爐烤後濃郁香氣與細致肉質，"
+     ],
+     "image": "images/menu-items/07-00.webp"
+    },
+    {
+     "title": "炙燒鮭魚菲力",
+     "description": [
+      "鮭魚含有豐富的Omaga-3脂肪酸，有助於維護心血管健康．",
+      "豐富的蛋白質與維生素Ａ可維持身體機能．"
+     ],
+     "image": "images/menu-items/07-01.webp"
+    },
+    {
+     "title": "薄鹽烤鯖魚",
+     "description": [
+      "來自挪威寒冷海域，來台渡假的鯖魚， 魚脂飽滿肉質滑潤，經由低鹽手法醃漬， 保有原有鮮香。"
+     ],
+     "image": "images/menu-items/07-02.webp"
+    }
+   ]
+  },
+  {
+   "category": "豬肉類 🐷",
+   "description": [],
+   "items": [
+    {
+     "title": "香煎豬里肌",
+     "description": [
+      "熱鍋後加入少許油煎至兩面金黃，",
+      "肉質軟嫩不油膩"
+     ],
+     "image": "images/menu-items/08-00.webp"
+    },
+    {
+     "title": "泰式炒打拋",
+     "description": [
+      "眼看一碗肉燥飯 ，近看一陣陣肉香撲鼻而來，獨家配方料理，香辣又下飯！",
+      "(微辣，辣度無法調整）"
+     ],
+     "image": "images/menu-items/08-01.webp"
+    },
+    {
+     "title": "清炒薑汁燒肉",
+     "description": [
+      "使用五花豬肉片加上微鹹的醬汁搭配淡淡的薑味，入口就能感覺到滿滿的溫暖。"
+     ],
+     "image": "images/menu-items/08-02.webp"
+    }
+   ]
+  },
+  {
+   "category": "牛肉類 🐮",
+   "description": [],
+   "items": [
+    {
+     "title": "舒肥嫩牛排",
+     "description": [
+      "採用安格斯板腱牛，低溫烹調舒肥法，肉質軟嫩 <每日限量>"
+     ],
+     "image": "images/menu-items/09-00.webp"
+    },
+    {
+     "title": "家傳老滷牛筋",
+     "description": [
+      "嚴選牛筋以獨門滷包長時間慢燉，將濃郁滷香完整鎖進每一寸牛筋裡。入口Q彈有勁，膠質豐富卻不油膩，是許多老饕念念不忘的好滋味。"
+     ],
+     "image": "images/menu-items/09-01.webp"
+    }
+   ]
+  },
+  {
+   "category": "高纖餐盒 🥬",
+   "description": [],
+   "items": [
+    {
+     "title": "健人輕蔬食",
+     "description": [
+      "八道配菜，非全素，含五辛呦！"
+     ],
+     "image": "images/menu-items/10-00.webp"
+    }
+   ]
+  },
+  {
+   "category": "🔥輕奢四菜系列",
+   "description": [
+    "本系列為【四樣配菜】餐盒，",
+    "沒有提供【無飯客製】服務"
+   ],
+   "items": [
+    {
+     "title": "【輕奢四菜】豬肉餐盒",
+     "description": [
+      "豬肉主食任選一種＋四道配菜"
+     ],
+     "image": "images/menu-items/11-00.webp"
+    },
+    {
+     "title": "【輕奢四菜】雞肉餐盒",
+     "description": [
+      "六種雞肉主食任選一種＋四道配菜"
+     ],
+     "image": "images/menu-items/11-01.webp"
+    },
+    {
+     "title": "【輕奢四菜】魚肉餐盒",
+     "description": [
+      "魚肉主食任選一種+四道配菜"
+     ],
+     "image": "images/menu-items/11-02.webp"
+    },
+    {
+     "title": "【輕奢四菜】牛肉餐盒",
+     "description": [
+      "牛肉主食任選一種+四道配菜"
+     ],
+     "image": "images/menu-items/11-03.webp"
+    }
+   ]
+  },
+  {
+   "category": "單點主食",
+   "description": [],
+   "items": [
+    {
+     "title": "【單】炙烤蜜香雞腿",
+     "description": [],
+     "image": "images/menu-items/12-00.webp"
+    },
+    {
+     "title": "【單】BBQ醬烤雞腿",
+     "description": [],
+     "image": "images/menu-items/12-01.webp"
+    },
+    {
+     "title": "【單】舒肥嫩雞胸",
+     "description": [],
+     "image": "images/menu-items/12-02.webp"
+    },
+    {
+     "title": "【單】五香滷雞腿",
+     "description": [],
+     "image": "images/menu-items/12-03.webp"
+    },
+    {
+     "title": "【單】泰式炒打拋",
+     "description": [],
+     "image": "images/menu-items/12-04.webp"
+    },
+    {
+     "title": "【單】重量級 舒肥嫩雞胸",
+     "description": [],
+     "image": "images/menu-items/12-05.webp"
+    },
+    {
+     "title": "【單】清炒薑汁燒肉",
+     "description": [],
+     "image": "images/menu-items/12-06.webp"
+    },
+    {
+     "title": "【單】香煎豬里肌",
+     "description": [],
+     "image": "images/menu-items/12-07.webp"
+    },
+    {
+     "title": "【單】慢烤蒲燒鯛",
+     "description": [
+      "蒲燒鯛魚 單片份量"
+     ],
+     "image": "images/menu-items/12-08.webp"
+    },
+    {
+     "title": "【單】薄鹽烤鯖魚",
+     "description": [],
+     "image": "images/menu-items/12-09.webp"
+    },
+    {
+     "title": "【單】炙燒鮭魚菲力",
+     "description": [
+      "⚠️圖片僅供參考⚠️",
+      "因鮭魚有更換廠商"
+     ],
+     "image": "images/menu-items/12-10.webp"
+    },
+    {
+     "title": "【單】舒肥嫩牛排",
+     "description": [],
+     "image": "images/menu-items/12-11.webp"
+    }
+   ]
+  },
+  {
+   "category": "加購小物🍠",
+   "description": [],
+   "items": [
+    {
+     "title": "【單】打拋豬飯",
+     "description": [],
+     "image": "images/menu-items/13-00.webp"
+    },
+    {
+     "title": "溏心蛋",
+     "description": [],
+     "image": "images/menu-items/13-01.webp"
+    },
+    {
+     "title": "冰心地瓜",
+     "description": [],
+     "image": "images/menu-items/13-02.webp"
+    },
+    {
+     "title": "『瓶裝』桂圓銀耳湯",
+     "description": [
+      "銀耳湯清熱生津解暑",
+      "採用天然食材熬煮而成，減糖無負擔"
+     ],
+     "image": "images/menu-items/13-03.webp"
+    },
+    {
+     "title": "黑糖堅果優格",
+     "description": [
+      "濃醇滑順的優格作為基底，搭配香氣濃郁的黑糖，甜而不膩、層次豐富。",
+      "再撒上酥脆的綜合堅果，每一口都能感受到堅果的香氣與口感"
+     ],
+     "image": "images/menu-items/13-04.webp"
+    },
+    {
+     "title": "『瓶裝』無糖高纖豆漿",
+     "description": [
+      "甜度固定：無糖。"
+     ],
+     "image": "images/menu-items/13-05.webp"
+    },
+    {
+     "title": "『瓶裝』東爵醇厚奶",
+     "description": [
+      "以東爵紅茶的厚實茶韻，融入鮮乳的自然香醇，微糖點綴，",
+      "保留茶香與奶香的完美平衡。"
+     ],
+     "image": "images/menu-items/13-06.webp"
+    },
+    {
+     "title": "『瓶裝』季節果醋飲",
+     "description": [
+      "甜度固定：微糖"
+     ],
+     "image": "images/menu-items/13-07.webp"
+    },
+    {
+     "title": "紫米飯",
+     "description": [
+      "口感香Q不乾硬!"
+     ],
+     "image": "images/menu-items/13-08.webp"
+    },
+    {
+     "title": "涼拌胡麻時蔬",
+     "description": [],
+     "image": "images/menu-items/13-09.webp"
+    }
+   ]
+  },
+  {
+   "category": "生鮮餃子🥟",
+   "description": [],
+   "items": [
+    {
+     "title": "健康高纖生餃子（15入）",
+     "description": [
+      "< 此產品為生食冷凍包裝 >",
+      "手工製作高纖水餃，皮超級Ｑ，冷凍包裝一袋15顆。"
+     ],
+     "image": "images/menu-items/14-00.webp"
+    },
+    {
+     "title": "健康高纖生餃子（50入）",
+     "description": [
+      "< 此產品為生食冷凍包裝 >",
+      "大包裝新上市！50顆一包！"
+     ],
+     "image": "images/menu-items/14-01.webp"
+    }
+   ]
+  }
+ ]
+}
