@@ -498,11 +498,6 @@ function homePage(articles) {
   const grill = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", 1200);
   const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
   const salmonCard = toWebp("brand/ig/28_p_DaUvb5XRQaP.jpg", "images/ig-28.webp", 1200);
-  const salmonMeal = toWebp("brand/ig/11_p_Dd8oyBPMXec.jpg", "images/dish-salmon.webp", 1000);
-  const igPomelo = toWebp("brand/ig/14_p_DdYpXtYGhJH.jpg", "images/ig-14.webp", 900);
-  const igAmber = toWebp("brand/ig/04_p_DfWvqD_GqMm.jpg", "images/ig-04.webp", 900);
-  const igCorn = toWebp("brand/ig/26_p_DbIUQ7rGsUU.jpg", "images/ig-26.webp", 900);
-  const igEggplant = toWebp("brand/ig/19_p_DcQeqP8srwh.jpg", "images/ig-19.webp", 900);
   const posterSalmon = toWebp("brand/posters/salmon.jpg", "images/poster-salmon.webp", 900);
   const posterBroc = toWebp("brand/posters/broccoli.jpg", "images/poster-broccoli.webp", 900);
   const posterEgg = toWebp("brand/posters/egg.jpg", "images/poster-egg.webp", 900);
@@ -522,6 +517,16 @@ function homePage(articles) {
     .join("\n");
   const igTile = (src, alt) =>
     `<li><a href="${igUrl}" target="_blank" rel="noopener noreferrer"><img src="${rel(path, src)}" alt="${escapeHtml(alt)}"></a></li>`;
+  const igPoster = (file, dest, alt) =>
+    igTile(toWebp(`brand/posters2/${file}`, dest, 800), alt);
+  const igPosters = [
+    igPoster("lettuce.jpg", "images/ig2-lettuce.webp", "綠色生菜海報，爽脆生菜"),
+    igPoster("corn.jpg", "images/ig2-corn.webp", "黃色玉米海報，豐收甜玉米"),
+    igPoster("berry.jpg", "images/ig2-berry.webp", "草莓與覆盆子海報"),
+    igPoster("natural-bites.jpg", "images/ig2-natural.webp", "叉子上的生菜，天然好食"),
+    igPoster("nourish.jpg", "images/ig2-nourish.webp", "陶土色字卡，手寫 Nourish Your Body"),
+    igPoster("salad.jpg", "images/ig2-salad.webp", "菠菜、鷹嘴豆與番茄的沙拉"),
+  ].join("");
   const card = (src, tag, name, en, line, alt) => `<li>
       <a class="sig-photo" href="${rel(path, "/menu/")}"><img src="${rel(path, src)}" alt="${escapeHtml(alt)}"></a>
       <p class="sig-tag">${escapeHtml(tag)}</p>
@@ -582,14 +587,7 @@ function homePage(articles) {
     <section class="ig-board" aria-labelledby="ig-title">
       <h2 id="ig-title">From our Instagram</h2>
       <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
-      <ul class="ig-mosaic">
-        ${igTile(breast, "舒肥雞胸餐盒，配蔬菜與冰茶")}
-        ${igTile(igCorn, "玉米食材海報，黃玉米填進字母")}
-        ${igTile(igPomelo, "文旦柚食材海報，墨綠大字")}
-        ${igTile(igAmber, "紅甘食材海報，魚的版畫與酒紅標題")}
-        ${igTile(igEggplant, "茄子食材海報，紫色茄子填進字母")}
-        ${igTile(salmonMeal, "鮭魚餐盒，配時蔬與溏心蛋")}
-      </ul>
+      <ul class="ig-mosaic">${igPosters}</ul>
     </section>
     <section class="split-info">
       <div>
