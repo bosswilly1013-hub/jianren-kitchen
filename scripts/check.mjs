@@ -167,6 +167,10 @@ for (const bit of ["menu-board.webp", "點圖片可以看大圖。", 'class="mi-
   for (const needle of ["健人好物", "kcal", "原價", "百萬", "menu-list"]) {
     if (menu.includes(needle)) fail(`菜單不該出現：${needle}`);
   }
+  // 已拿掉的健康功效字樣（卡片說明與 Menu 結構化資料都不能出現）
+  for (const needle of ["有助於維護心血管健康", "可維持身體機能", "清熱生津解暑", "減醬更健康", "有助於", "清熱", "排毒", "養顏", "燃脂", "預防", "改善"]) {
+    if (menu.includes(needle)) fail(`菜單不該出現：${needle}`);
+  }
 }
 
 const base = config.siteUrl.replace(/\/$/, "");
