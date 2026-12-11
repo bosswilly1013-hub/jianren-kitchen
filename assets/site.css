@@ -580,3 +580,16 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   .sig-line { min-height: 0; }
   .hero-shot, .hero-shot img { min-height: 280px; }
 }
+
+/* 首頁封面 A：左橘色標題、右店面照（獨立一格），下方兩張海報並排 */
+.split-hero figure { margin: 0; }
+.cv-cell { overflow: hidden; background: #efe4d4; }
+.cv-store img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center top; }
+.cv-store { aspect-ratio: 1175 / 1180; max-height: 780px; width: 100%; }
+.cv-posters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; }
+.cv-posters figure { margin: 0; }
+.cv-posters img { display: block; width: 100%; height: auto; max-width: none; }
+@media (max-width: 800px) {
+  .cv-posters { grid-template-columns: 1fr; }
+  .cv-store { aspect-ratio: 1175 / 1150; max-height: none; }
+}
