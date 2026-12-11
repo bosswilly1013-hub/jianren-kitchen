@@ -4,7 +4,8 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const dist = join(root, "dist");
+// Preview builds write to another folder: DIST_DIR=preview-out node build.mjs
+const dist = process.env.DIST_DIR ? join(root, process.env.DIST_DIR) : join(root, "dist");
 const config = JSON.parse(readFileSync(join(root, "site.config.json"), "utf8"));
 const data = JSON.parse(readFileSync(join(root, "data/stores.json"), "utf8"));
 
@@ -694,7 +695,9 @@ function homePage(articles) {
   const path = "/";
   const description =
     "今天想找高雄健康餐？健人餐廚的健康餐盒有炙烤蜜香雞腿餐盒、舒肥嫩雞胸餐盒。查看高雄健康餐盒的菜單，或從高雄 8 間門市找一間。";
-  const hero = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/hero.webp", 1400);
+  const coverStore = toWebp("brand/cover/storefront.jpg", "images/cover-storefront.webp", 1200);
+  const coverBento = toWebp("brand/cover/bento.jpg", "images/cover-bento.webp", 1400);
+  const coverSalmon = toWebp("brand/cover/salmon.jpg", "images/cover-salmon.webp", 1400);
   const grill = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", 1200);
   const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
   const salmonCard = toWebp("brand/ig/28_p_DaUvb5XRQaP.jpg", "images/ig-28.webp", 1200);
@@ -738,9 +741,13 @@ function homePage(articles) {
         <p class="hero-en">Every day, a better box.</p>
         <p class="hero-pills"><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
       </div>
-      <div class="hero-shot">
-        ${sizedImg(path, hero, "牛皮紙餐盒裡的炙烤雞腿、白飯、小黃瓜、青菜與溏心蛋")}
-      </div>
+      <figure class="cv-cell cv-store">
+        ${sizedImg(path, coverStore, "健·人餐廚門市外觀夜景：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together.")}
+      </figure>
+    </section>
+    <section class="cv-posters" aria-label="餐盒海報">
+      <figure class="cv-cell">${sizedImg(path, coverBento, "健·人餐廚便當海報，兩盒便當擺在桌上，標語「每日均衡，剛好健康」")}</figure>
+      <figure class="cv-cell">${sizedImg(path, coverSalmon, "健·人餐廚檸檬鮭魚餐盒海報")}</figure>
     </section>
     <section class="home-intro">
       <h2>高雄健康餐</h2>

@@ -101,7 +101,7 @@ for (const bit of ["2019", "fitnessmeal.formyfather", "一個為了爸爸的品�
 for (const slug of Object.values(slugs)) {
   if (!home.includes(`stores/${slug}/`)) fail(`選單或頁尾缺少 ${slug}`);
 }
-for (const file of ["images/hero.webp", "images/logo-smile-white.png", "images/og.webp", "fonts/NotoSerifCJKtc-Regular-sub.otf"]) {
+for (const file of ["images/cover-storefront.webp", "images/cover-bento.webp", "images/cover-salmon.webp", "images/logo-smile-white.png", "images/og.webp", "fonts/NotoSerifCJKtc-Regular-sub.otf"]) {
   if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
 }
 
