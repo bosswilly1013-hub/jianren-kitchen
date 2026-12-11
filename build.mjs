@@ -355,6 +355,7 @@ function layout({ title, description, path, body, graph, bleed = false }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="kGiFwOhkrlVcOsI0o0yKGN-JK9VsqAjTEcMQNqqrWrk">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${canonical(path)}">
