@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -101,7 +102,7 @@ for (const bit of ["2019", "fitnessmeal.formyfather", "一個為了爸爸的品�
 for (const slug of Object.values(slugs)) {
   if (!home.includes(`stores/${slug}/`)) fail(`選單或頁尾缺少 ${slug}`);
 }
-for (const file of ["images/cover-storefront.webp", "images/cover-bento.webp", "images/cover-salmon.webp", "images/logo-smile-white.png", "images/og.webp", "fonts/NotoSerifCJKtc-Regular-sub.otf"]) {
+for (const file of ["images/cover-storefront.webp", "images/cover-bento.webp", "images/cover-salmon.webp", "images/logo-smile-white.png", "images/og.webp", "fonts/NotoSerifCJKtc-Regular-core.woff2", "fonts/NotoSerifCJKtc-Bold-core.woff2", "fonts/NotoSerifCJKtc-Regular-extra.woff2", "fonts/NotoSerifCJKtc-Bold-extra.woff2"]) {
   if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
 }
 
@@ -275,8 +276,58 @@ for (const slug of hsinchuSlugs) {
     if (visible.includes(phrase)) fail(`${slug} 出現高雄詞：${phrase}`);
   }
 }
-if (!home.includes('name="google-site-verification" content="kGiFwOhkrlVcOsI0o0yKGN-JK9VsqAjTEcMQNqqrWrk"')) {
-  fail("缺少 Search Console 驗證標記");
+for (const tag of ["kGiFwOhkrlVcOsI0o0yKGN-JK9VsqAjTEcMQNqqrWrk", "BfN7MFr3SOLTbbuqpTs_oPPQtChJSly6Liy0TU7u2Xg"]) {
+  if (!home.includes(`name="google-site-verification" content="${tag}"`)) fail(`缺少 Search Console 驗證標記 ${tag}`);
+}
+
+
+// 字型缺字檢查：網站上每個看得到的字，都必須在 Noto Serif TC 子集（core 或 extra）裡。
+// 子集內容記錄在 data/font-coverage.json（由 scripts/build-fonts.py 產生，附字型檔 sha256）。
+// emoji 交給系統 emoji 字型，不檢查。
+{
+  const covPath = join(root, "data/font-coverage.json");
+  if (!existsSync(covPath)) fail("缺少 data/font-coverage.json");
+  else {
+    const cov = JSON.parse(readFileSync(covPath, "utf8"));
+    for (const [name, sha] of Object.entries(cov.files)) {
+      const p = join(dist, "fonts", name);
+      if (!existsSync(p)) fail(`缺少字型 fonts/${name}`);
+      else if (createHash("sha256").update(readFileSync(p)).digest("hex") !== sha) fail(`fonts/${name} 與 data/font-coverage.json 不符，請重新執行 scripts/build-fonts.py`);
+    }
+    const covered = new Set([...cov.core, ...cov.extra]);
+    const decode = (t) => t
+      .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+      .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+    const isEmoji = (cp) => cp >= 0x1f000 || (cp >= 0x2600 && cp <= 0x27bf) || cp === 0xfe0f || cp === 0xfe0e || cp === 0x200d || cp === 0x20e3;
+    const isInvisible = (cp) => cp <= 0x20 || (cp >= 0x200b && cp <= 0x206f) || cp === 0xfeff || cp === 0x00a0;
+    // ▾ 只出現在導覽列下拉選單的箭頭（sans 系統字），Noto Serif TC 本身沒有這個符號。
+    const allowed = new Set(["▾"]);
+    const missing = new Map();
+    const note = (text, where) => {
+      for (const ch of decode(text)) {
+        const cp = ch.codePointAt(0);
+        if (isEmoji(cp) || isInvisible(cp) || /\s/u.test(ch) || covered.has(cp) || allowed.has(ch)) continue;
+        if (!missing.has(ch)) missing.set(ch, new Set());
+        missing.get(ch).add(where);
+      }
+    };
+    for (const file of htmlFiles) {
+      const where = file.slice(dist.length) || "/";
+      let html = readFileSync(file, "utf8");
+      const title = html.match(/<title>([\s\S]*?)<\/title>/);
+      if (title) note(title[1], `${where} <title>`);
+      html = html.replace(/<head[\s\S]*?<\/head>/i, "");
+      html = html.replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, "");
+      for (const m of html.matchAll(/placeholder="([^"]*)"/g)) note(m[1], `${where} placeholder`);
+      note(html.replace(/<[^>]+>/g, " "), where);
+    }
+    const css = readFileSync(join(dist, "assets/site.css"), "utf8");
+    for (const m of css.matchAll(/content:\s*"([^"]*)"/g)) note(m[1], "site.css content");
+    for (const [ch, where] of missing) {
+      fail(`字型子集缺少「${ch}」(U+${ch.codePointAt(0).toString(16).toUpperCase()})：${[...where].slice(0, 4).join(", ")}。請重新執行 scripts/build-fonts.py；若 Noto Serif TC 本身沒有這個字，請改用有這個字的字型`);
+    }
+  }
 }
 
 if (errors.length) {
