@@ -43,6 +43,8 @@ const required = [
   "index.html",
   "menu/index.html",
   "faq/index.html",
+  "story/index.html",
+  "news/index.html",
   "articles/index.html",
   "articles/kaohsiung-8-stores/index.html",
   "sitemap.xml",
@@ -62,6 +64,10 @@ const slugs = {
   榮總店: "rongzong",
   三多店: "sanduo",
   鳳山店: "fengshan",
+  竹科店: "zhuke",
+  馬偕店: "makai",
+  巨城店: "jucheng",
+  成功店: "chenggong",
 };
 for (const slug of Object.values(slugs)) required.push(`stores/${slug}/index.html`);
 for (const rel of required) {
@@ -77,10 +83,22 @@ if (keyFile !== config.indexNowKey) fail("IndexNow 金鑰檔內容不符");
 
 const home = readFileSync(join(dist, "index.html"), "utf8");
 if (home.includes('id="stores"') || home.includes("tease-grid")) fail("首頁不該有分店卡片區");
-for (const bit of ["高雄健身餐", "健身餐盒", "高蛋白便當", "減脂餐", "低脂便當", "舒肥雞胸", "外送健身餐", "左營", "三民", "苓雅", "前鎮", "新興", "鳳山", "巨蛋", "FAQPage"]) {
+for (const bit of ["高雄健身餐", "健身餐盒", "高蛋白便當", "減脂餐", "低脂便當", "舒肥雞胸", "外送健身餐", "左營", "三民", "苓雅", "前鎮", "新興", "鳳山", "巨蛋", "新竹", "竹北", "FAQPage", "google-site-verification", "ig2-nourish.webp"]) {
   if (!home.includes(bit)) fail(`首頁缺少 ${bit}`);
 }
 if (!home.includes('class="drop"')) fail("沒有分店選單");
+if (!home.includes("story/") || !home.includes("news/") || !home.includes("歡慶 7 週年")) fail("首頁沒有品牌故事或七週年消息");
+const news = readFileSync(join(dist, "news/index.html"), "utf8");
+for (const bit of ["這次換我們抽你去日本", "每盒即送一張抽獎卷", "仙桃素", "武拳拳擊", "event-7th.webp"]) {
+  if (!news.includes(bit)) fail(`最新消息缺少 ${bit}`);
+}
+if (news.includes("米其林") || readFileSync(join(dist, "story/index.html"), "utf8").includes("米其林")) {
+  fail("米其林聯名不該公開");
+}
+const story = readFileSync(join(dist, "story/index.html"), "utf8");
+for (const bit of ["2019", "fitnessmeal.formyfather", "一個為了爸爸的品牌", "舒肥", "炙烤"]) {
+  if (!story.includes(bit)) fail(`品牌故事缺少 ${bit}`);
+}
 const visibleHome = home.replace(/<script[\s\S]*?<\/script>/g, "");
 if (visibleHome.includes("健康")) fail("首頁內文出現「健康」");
 for (const slug of Object.values(slugs)) {
@@ -90,9 +108,20 @@ for (const file of ["images/hero.webp", "images/logo-smile-white.png", "images/o
   if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
 }
 
+const nourishAt = home.indexOf("ig2-nourish.webp");
+const saladAt = home.indexOf("ig2-salad.webp");
+const lettuceAt = home.indexOf("ig2-lettuce.webp");
+if (!(nourishAt !== -1 && nourishAt < saladAt && saladAt < lettuceAt)) fail("海報順序不是 nourish、salad、lettuce 開頭");
+if (home.includes("只做高雄")) fail("首頁仍寫只做高雄");
+
 for (const store of data.stores) {
   const html = readFileSync(join(dist, `stores/${slugs[store.short]}/index.html`), "utf8");
-  for (const bit of [store.address, store.phone, store.line_url, store.foodpanda, store.ubereats, store.google_review_url, "留下評論", "營業時間以門市公告為準"]) {
+  const bits = [store.address, store.phone, "營業時間以門市公告為準"];
+  for (const key of ["line_url", "foodpanda", "ubereats", "google_review_url"]) {
+    if (store[key]) bits.push(store[key]);
+  }
+  if (store.google_review_url) bits.push("留下評論");
+  for (const bit of bits) {
     if (!html.includes(bit)) fail(`${store.short} 缺少 ${bit}`);
   }
   if (!html.includes("application/ld+json") || !html.includes('"Restaurant"')) fail(`${store.short} 缺少 Restaurant 標記`);
@@ -123,6 +152,8 @@ for (const q of [
   if (!faq.includes(q)) fail(`問答缺少：${q}`);
 }
 if (!faq.includes("FAQPage")) fail("問答缺少 FAQPage");
+if (faq.includes("這個網站只做高雄") || faq.includes("沒有收進這個網站")) fail("問答仍寫新竹店未收錄");
+if (!faq.includes("嘉豐")) fail("問答沒說明嘉豐與成功是同一間");
 
 const menu = readFileSync(join(dist, "menu/index.html"), "utf8");
 if (!menu.includes('"Menu"')) fail("菜單缺少 Menu 標記");

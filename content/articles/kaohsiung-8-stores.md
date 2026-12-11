@@ -1,6 +1,6 @@
 ---
-title: 高雄健人餐廚 8 間分店怎麼選
-description: 用行政區和 Google 地圖上的營業時間，看健人餐廚在高雄的 8 間店該去哪一間。
+title: 高雄健人餐廚 8⁠間分店怎麼選
+description: 用行政區和 Google 地圖上的營業時間，看健人餐廚在高雄的 8⁠間店該去哪一間。
 date: 2026-12-10
 slug: kaohsiung-8-stores
 ---
@@ -43,4 +43,4 @@ slug: kaohsiung-8-stores
 
 請直接聯絡該店的 LINE 或電話。沒有查到全品牌共用的訂餐網址。
 
-各店的 LINE、Foodpanda、Uber Eats 放在[各店頁](/#stores)，這裡不重複連結。餐盒和單點的名稱在[菜單](/menu/)。
+各店的 LINE、Foodpanda、Uber Eats 放在[各店頁](/)，從頁首「分店」進去，這裡不重複連結。餐盒和單點的名稱在[菜單](/menu/)。

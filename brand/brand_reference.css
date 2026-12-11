@@ -20,13 +20,6 @@
   font-display: block;
 }
 @font-face {
-  font-family: "Playfair Display";
-  src: url("../fonts/PlayfairDisplay-Italic-Variable.ttf") format("truetype");
-  font-weight: 400 900;
-  font-style: italic;
-  font-display: block;
-}
-@font-face {
   font-family: "Bodoni Moda";
   src: url("../fonts/BodoniModa-Variable.ttf") format("truetype");
   font-weight: 400 900;

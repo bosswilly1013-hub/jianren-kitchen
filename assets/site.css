@@ -58,7 +58,7 @@ body {
   font-size: 1.02rem;
   line-height: 1.7;
 }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--terra); outline-offset: 3px; }
 .skip {
@@ -103,13 +103,22 @@ a { color: var(--ink); }
   display: inline-flex; align-items: center; cursor: pointer; background: transparent; border: 0;
 }
 .nav > a[aria-current="page"], .drop summary[aria-current="true"] { box-shadow: inset 0 -1px 0 var(--ink); }
+.nav-fold { display: flex; justify-content: center; min-width: 0; }
+.nav-fold > summary {
+  display: none; list-style: none; cursor: pointer; min-height: 44px;
+  align-items: center; letter-spacing: 0.08em; padding: 0 0.7rem;
+}
+.nav-fold > summary::-webkit-details-marker { display: none; }
 @media (max-width: 720px) {
   .bar {
     grid-template-columns: 1fr auto;
     grid-template-areas: "logo pill" "nav nav";
   }
   .brand { grid-area: logo; }
-  .nav { grid-area: nav; justify-content: flex-start; }
+  .nav-fold { grid-area: nav; display: block; }
+  .nav-fold > summary { display: inline-flex; }
+  .nav-fold:not([open]) .nav { display: none; }
+  .nav { justify-content: flex-start; flex-wrap: wrap; }
   .order-pill { grid-area: pill; }
   .brand img { height: 40px; }
 }
@@ -117,17 +126,25 @@ a { color: var(--ink); }
 .drop summary { list-style: none; }
 .drop summary::-webkit-details-marker { display: none; }
 .drop summary::after { content: " ▾"; font-size: 0.7rem; }
-.drop ul {
+.drop > ul {
   display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
-  min-width: 12rem; margin: 0; padding: 0.35rem 0; list-style: none;
+  min-width: 12rem; max-height: min(70vh, 28rem); overflow: auto;
+  margin: 0; padding: 0.35rem 0; list-style: none;
   background: var(--white); border: 1px solid var(--line); z-index: 40;
   box-shadow: 0 10px 28px rgba(42, 34, 28, 0.08);
 }
-.drop:hover ul, .drop:focus-within ul, .drop[open] ul { display: block; }
+.drop > ul ul {
+  display: block; position: static; transform: none; min-width: 0; max-height: none;
+  overflow: visible; margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent;
+}
+.menu-city {
+  margin: 0; padding: 0.55rem 0.95rem 0.1rem; font-size: 0.72rem; letter-spacing: 0.16em; color: #6a5e52;
+}
+.drop:hover > ul, .drop:focus-within > ul, .drop[open] > ul { display: block; }
 .drop ul a { display: block; padding: 0.5rem 0.95rem; text-decoration: none; letter-spacing: 0; font-size: 0.95rem; }
 .drop ul a:hover { background: #f2f2f2; }
 @media (max-width: 720px) {
-  .drop ul { position: static; transform: none; border: 0; background: transparent; text-align: center; }
+  .drop > ul { position: static; transform: none; border: 0; background: transparent; text-align: center; box-shadow: none; }
 }
 
 .page { padding: 2.5rem 0 4.5rem; }
@@ -266,8 +283,11 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
 .foot { display: grid; gap: 1.4rem; }
 @media (min-width: 760px) { .foot { grid-template-columns: 1.2fr 0.8fr 1fr; } }
 .foot-logo { width: 150px; height: auto; margin-bottom: 0.8rem; }
-.foot-label { letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.72rem; opacity: 0.75; }
+.foot-label { letter-spacing: 0.18em; font-size: 0.72rem; opacity: 0.75; margin: 0.85rem 0 0.15rem; }
+.foot nav .foot-label:first-child { margin-top: 0; }
 .foot nav a { display: block; padding: 0.15rem 0; }
+.fine span { white-space: nowrap; }
+.kicker-tight { letter-spacing: 0.06em; font-size: 0.68rem; }
 .fine { opacity: 0.75; font-size: 0.8rem; margin-top: 1.6rem; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -280,6 +300,7 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .reveal, .marquee-track { animation: none; }
 }
 
@@ -412,7 +433,10 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   font-family: var(--script); font-size: clamp(2.4rem, 4vw, 3.4rem);
   margin: 0.15rem 0 1rem; line-height: 1;
 }
-.hero-zh { margin: 0; font-size: 1.05rem; }
+.hero-terra h1.hero-zh {
+  margin: 0; font-family: var(--sans); font-weight: 400; font-size: 1.05rem;
+  letter-spacing: 0; line-height: 1.7; color: inherit;
+}
 .hero-en { margin: 0.15rem 0 0; letter-spacing: 0.04em; font-size: 0.95rem; }
 .hero-pills { margin: 1.3rem 0 0; }
 .pill {
@@ -440,10 +464,13 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   background: #fff; border-radius: 18px; padding: 0.55rem 0.55rem 0.9rem;
   box-shadow: 0 10px 24px rgba(60, 36, 18, 0.08);
 }
-.sig-photo { display: block; }
-.sig-photo img {
-  width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 62%;
+.sig-photo {
+  display: block; position: relative; overflow: hidden; aspect-ratio: 1;
   border-radius: 16px; box-shadow: 0 10px 22px rgba(60, 36, 18, 0.1);
+}
+.sig-photo img {
+  position: absolute; left: 0; bottom: 0; width: 100%; height: 160%; max-width: none;
+  object-fit: cover; object-position: center bottom; border-radius: 0;
 }
 .sig-tag {
   display: inline-block; margin: 0.7rem 0 0.2rem; padding: 0.12rem 0.5rem;
@@ -459,11 +486,18 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 }
 .pill-order:hover { background: #b24a28; color: #fff; }
 .seo { margin: 1.4rem auto 0; text-align: left; max-width: 40rem; color: #5c5348; font-size: 0.95rem; }
-.seo h1 {
+.seo .seo-title {
   font-family: var(--serif); font-weight: 700; font-size: 1.15rem;
   letter-spacing: 0.06em; margin: 0 0 0.4rem; color: #2a221c;
 }
 .seo p { margin: 0.3rem 0; }
+.area-list {
+  list-style: none; margin: 0.75rem 0 0; padding: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1.2rem;
+}
+.area-list li { display: flex; gap: 0.55rem; align-items: baseline; margin: 0; }
+.area-name { flex: none; font-weight: 700; color: #2a221c; min-width: 2.5em; }
+.area-shops a, .nowrap { white-space: nowrap; }
 
 .ig-board { padding: 1.45rem 1.15rem 0.4rem; text-align: center; }
 .ig-board h2 { font-weight: 700; margin: 0; letter-spacing: 0.02em; }
@@ -478,6 +512,28 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   width: 100%; aspect-ratio: 2 / 3; object-fit: contain; object-position: center;
   background: #f3ece3; border-radius: 14px;
   box-shadow: 0 8px 18px rgba(60, 36, 18, 0.1);
+}
+.news-tease { padding: 0.35rem 1.15rem 0.2rem; text-align: left; }
+.news-tease h2 { font-weight: 700; font-size: 1.35rem; margin: 0 0 0.55rem; text-align: center; }
+.news-tease h2 span { font-weight: 400; color: #6a5e52; font-size: 0.72em; margin-left: 0.35rem; }
+.news-card {
+  display: grid; grid-template-columns: 6.4rem 1fr; gap: 0.75rem; align-items: center;
+  text-decoration: none; background: #fff; border-radius: 16px; padding: 0.5rem;
+  box-shadow: 0 8px 18px rgba(60, 36, 18, 0.08);
+}
+.news-card img {
+  width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: top; border-radius: 12px;
+}
+.news-kicker, .news-name, .news-line { display: block; }
+.news-kicker { color: #6a5e52; font-size: 0.78rem; letter-spacing: 0.08em; }
+.news-name { font-family: var(--serif); font-weight: 700; font-size: 1.25rem; margin: 0.15rem 0; color: #2a221c; }
+.news-line { color: #5c5348; font-size: 0.92rem; }
+.event-poster { width: min(100%, 22rem); margin: 0.6rem auto 1rem; border-radius: 16px; }
+.partner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
+.partner-grid ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+@media (max-width: 640px) {
+  .news-card { grid-template-columns: 5.2rem 1fr; }
+  .partner-grid { grid-template-columns: 1fr; }
 }
 .split-info {
   display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem;
@@ -509,7 +565,7 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 .order-band p { width: min(100%, 36rem); margin: 0.7rem auto; }
 
 @media (max-width: 800px) {
-  .split-hero, .split-info, .sig-grid { grid-template-columns: 1fr; }
+  .split-hero, .split-info, .sig-grid, .area-list { grid-template-columns: 1fr; }
   .ig-mosaic { grid-template-columns: 1fr 1fr; }
   .sig-line { min-height: 0; }
   .hero-shot, .hero-shot img { min-height: 280px; }
