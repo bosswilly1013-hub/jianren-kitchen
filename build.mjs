@@ -419,6 +419,19 @@ function nav(path) {
   ].join("");
 }
 
+function wheelItems(path) {
+  const link = (href, label) => `<li><a href="${siteHref(path, href)}">${label}</a></li>`;
+  return [
+    link("/menu/", "菜單"),
+    `<li><button type="button" class="wheel-store" aria-haspopup="true" aria-expanded="false" aria-controls="store-panel">分店</button></li>`,
+    link("/story/", "品牌故事"),
+    link("/franchise/", "加盟"),
+    link("/news/", "最新消息"),
+    link("/faq/", "常見問題"),
+    link("/articles/", "文章"),
+  ].join("");
+}
+
 function footer(path) {
   const pages = [
     ["/", "首頁"],
@@ -475,7 +488,7 @@ function mapSrc(store) {
   return `https://maps.google.com/maps?q=${q}&amp;hl=zh-TW&amp;z=16&amp;output=embed`;
 }
 
-function layout({ title, description, path, body, graph, bleed = false, robots = "index, follow" }) {
+function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow" }) {
   const html = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -499,6 +512,7 @@ function layout({ title, description, path, body, graph, bleed = false, robots =
 <link rel="icon" href="${rel(path, "/images/favicon-32.png")}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="${rel(path, "/images/apple-touch-icon.png")}">
 <meta property="og:image" content="${canonical("/images/og.webp")}">
+<script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="${rel(path, "/assets/site.css")}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
@@ -513,13 +527,14 @@ ${jsonScript(graph)}
   <nav class="nav" aria-label="主要">${nav(path)}</nav>
   <a class="order-pill" href="${siteHref(path, "/#order")}">線上訂餐</a>
 </div></header>
+${hero}
 <script>
 (function () {
   var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
   function applyMotion() {
     var reduce = !!(mq && mq.matches);
     document.documentElement.classList.toggle("reduce-motion", reduce);
-    document.querySelectorAll("video.hero-video-media").forEach(function (v) {
+    document.querySelectorAll("video.hero2-media").forEach(function (v) {
       if (reduce) { v.pause(); v.removeAttribute("autoplay"); }
       else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     });
@@ -543,6 +558,8 @@ ${jsonScript(graph)}
   if (drop) {
     var panel = drop.querySelector(":scope > ul");
     var sum = drop.querySelector("summary");
+    var wbtn = document.querySelector(".wheel-store");
+    var trig = sum;
     var hoverMQ = window.matchMedia("(hover: hover) and (pointer: fine)");
     var desktopMQ = window.matchMedia("(min-width: 721px)");
     var closeTimer = null;
@@ -555,9 +572,21 @@ ${jsonScript(graph)}
     sum.setAttribute("aria-expanded", "false");
     var place = function () {
       var hr = document.querySelector(".site-header").getBoundingClientRect();
-      var sr = sum.getBoundingClientRect();
+      var sr = trig.getBoundingClientRect();
+      var fromWheel = trig === wbtn;
+      panel.classList.toggle("sheet", fromWheel && !desktopMQ.matches);
+      panel.style.bottom = "auto";
       panel.style.top = Math.round(hr.bottom) + "px";
-      if (!desktopMQ.matches) {
+      if (fromWheel) {
+        if (!desktopMQ.matches) {
+          panel.style.left = "0px"; panel.style.right = "0px"; panel.style.top = "auto"; panel.style.bottom = "0px";
+        } else {
+          var ph = panel.offsetHeight || 300;
+          panel.style.left = "auto";
+          panel.style.right = Math.round(document.documentElement.clientWidth - sr.left + 20) + "px";
+          panel.style.top = Math.round(Math.max(12, Math.min(sr.top + sr.height / 2 - ph / 2, window.innerHeight - ph - 12))) + "px";
+        }
+      } else if (!desktopMQ.matches) {
         panel.style.left = "0px";
         panel.style.right = "0px";
       } else {
@@ -567,56 +596,164 @@ ${jsonScript(graph)}
         panel.style.left = Math.round(left) + "px";
       }
     };
-    var setOpen = function (open) {
+    var setOpen = function (open, t) {
       clearTimeout(closeTimer);
+      if (t) trig = t;
       drop.open = open;
       panel.hidden = !open;
-      sum.setAttribute("aria-expanded", open ? "true" : "false");
+      sum.setAttribute("aria-expanded", open && trig === sum ? "true" : "false");
+      if (wbtn) wbtn.setAttribute("aria-expanded", open && trig === wbtn ? "true" : "false");
       if (open) place();
     };
     var isOpen = function () { return !panel.hidden; };
+    window.__openStores = function (t) { setOpen(!(isOpen() && trig === t), t); };
     sum.addEventListener("click", function (e) {
       e.preventDefault();
       // 桌機滑鼠移上去已打開時，點一下維持打開（點外面才關）；其他情況切換開關
-      if (hoverMQ.matches && desktopMQ.matches && isOpen()) { setOpen(true); return; }
-      setOpen(!isOpen());
+      if (hoverMQ.matches && desktopMQ.matches && isOpen() && trig === sum) { setOpen(true, sum); return; }
+      setOpen(!(isOpen() && trig === sum), sum);
     });
     drop.addEventListener("mouseenter", function () {
-      if (hoverMQ.matches && desktopMQ.matches) setOpen(true);
+      if (hoverMQ.matches && desktopMQ.matches) setOpen(true, sum);
     });
     var leave = function () {
       if (!(hoverMQ.matches && desktopMQ.matches)) return;
       clearTimeout(closeTimer);
       closeTimer = setTimeout(function () {
-        if (!drop.matches(":hover") && !panel.matches(":hover")) setOpen(false);
+        if (trig === sum && !drop.matches(":hover") && !panel.matches(":hover")) setOpen(false);
       }, 180);
     };
     drop.addEventListener("mouseleave", leave);
     panel.addEventListener("mouseleave", leave);
     panel.addEventListener("mouseenter", function () { clearTimeout(closeTimer); });
     document.addEventListener("click", function (e) {
-      if (isOpen() && !drop.contains(e.target) && !panel.contains(e.target)) setOpen(false);
+      if (isOpen() && !drop.contains(e.target) && !panel.contains(e.target) && !(wbtn && wbtn.contains(e.target))) setOpen(false);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && isOpen()) { setOpen(false); sum.focus(); }
+      if (e.key === "Escape" && isOpen()) { var back = trig; setOpen(false); back.focus(); }
     });
     sum.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        setOpen(true);
+        setOpen(true, sum);
         var first = panel.querySelector("a");
         if (first) first.focus();
       }
     });
     panel.addEventListener("focusout", function (e) {
       setTimeout(function () {
-        if (isOpen() && !panel.contains(document.activeElement) && !drop.contains(document.activeElement)) setOpen(false);
+        if (isOpen() && !panel.contains(document.activeElement) && !drop.contains(document.activeElement) && document.activeElement !== wbtn) setOpen(false);
       }, 0);
     });
     window.addEventListener("resize", function () { if (isOpen()) place(); });
     window.addEventListener("scroll", function () { if (isOpen()) place(); }, { passive: true });
     var navEl2 = document.querySelector(".nav");
     if (navEl2) navEl2.addEventListener("scroll", function () { if (isOpen()) place(); }, { passive: true });
+  }
+
+  // 首頁主視覺：靠右的垂直滾輪選單（只有使用者操作才會動，不會自動換）
+  var hero = document.querySelector(".hero2");
+  if (hero) {
+    var list = hero.querySelector(".wheel-list");
+    var items = [].slice.call(list.children);
+    var reduce = document.documentElement.classList.contains("reduce-motion");
+    var n = items.length, target = 2, steady = null;
+    var pitch = function () { return items[0].offsetHeight || 48; };
+    var pad = function () { list.style.paddingTop = list.style.paddingBottom = Math.max(0, (list.clientHeight - pitch()) / 2) + "px"; };
+    var centerOf = function (i) { return items[i].offsetTop + items[i].offsetHeight / 2 - list.clientHeight / 2; };
+    var nearest = function () {
+      var c = list.scrollTop + list.clientHeight / 2, best = 0, bd = 1e9;
+      items.forEach(function (li, i) { var d = Math.abs(li.offsetTop + li.offsetHeight / 2 - c); if (d < bd) { bd = d; best = i; } });
+      return best;
+    };
+    var paint = function () {
+      var c = list.scrollTop + list.clientHeight / 2, h = pitch();
+      items.forEach(function (li, i) {
+        var d = Math.abs(li.offsetTop + li.offsetHeight / 2 - c) / h;
+        li.style.setProperty("--d", reduce ? "0" : d.toFixed(3));
+        li.classList.toggle("is-active", d < 0.5);
+      });
+    };
+    var goTo = function (i, smooth) {
+      i = Math.max(0, Math.min(n - 1, i));
+      target = i;
+      list.scrollTo({ top: centerOf(i), behavior: smooth && !reduce ? "smooth" : "auto" });
+    };
+    var setup = function () { pad(); goTo(target, false); paint(); };
+    if (!reduce) {
+      setup();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
+      window.addEventListener("resize", setup);
+      list.addEventListener("scroll", function () {
+        paint();
+        clearTimeout(steady);
+        steady = setTimeout(settle, 110);
+      }, { passive: true });
+      // 手指放開、滾動停下後，自己吸附到最近的一項（不用 CSS scroll-snap，因為它會讓滾到底時頁面無法接著捲）
+      var touching = false;
+      var settle = function () {
+        if (touching) return;
+        target = nearest();
+        if (Math.abs(list.scrollTop - centerOf(target)) > 1) goTo(target, true);
+      };
+      list.addEventListener("touchstart", function () { touching = true; clearTimeout(steady); }, { passive: true });
+      var released = function () { touching = false; clearTimeout(steady); steady = setTimeout(settle, 140); };
+      list.addEventListener("touchend", released, { passive: true });
+      list.addEventListener("touchcancel", released, { passive: true });
+      // 滑鼠滾輪／觸控板：在滾輪上滾動時只動滾輪；到頭了就讓頁面繼續捲
+      var accum = 0, lastOwned = 0, lockUntil = 0;
+      list.addEventListener("wheel", function (e) {
+        if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+        if (!dy) return;
+        var dir = dy > 0 ? 1 : -1, now = Date.now();
+        var atEdge = (dir > 0 && target >= n - 1) || (dir < 0 && target <= 0);
+        if (atEdge && now - lastOwned > 260) return;
+        e.preventDefault();
+        lastOwned = now;
+        if (atEdge) return;
+        accum += dy;
+        if (Math.abs(accum) >= 36 && now >= lockUntil) {
+          accum = 0; lockUntil = now + 230;
+          goTo(target + dir, true);
+        }
+      }, { passive: false });
+      list.addEventListener("keydown", function (e) {
+        var k = e.key, to = null;
+        var cur = items.indexOf(document.activeElement && document.activeElement.closest ? document.activeElement.closest("li") : null);
+        if (cur < 0) cur = target;
+        if (k === "ArrowDown") to = cur + 1; else if (k === "ArrowUp") to = cur - 1;
+        else if (k === "Home") to = 0; else if (k === "End") to = n - 1;
+        if (to === null) return;
+        e.preventDefault();
+        to = Math.max(0, Math.min(n - 1, to));
+        var el = items[to].querySelector("a, button");
+        if (el) el.focus({ preventScroll: true });
+        goTo(to, true);
+      });
+      list.addEventListener("focusin", function (e) {
+        var li = e.target.closest ? e.target.closest("li") : null;
+        var i = items.indexOf(li);
+        if (i >= 0 && i !== target) goTo(i, true);
+      });
+    }
+    // 點到不在中間的項目：先把它轉到中間；點中間那一項才前往（或打開分店清單）
+    items.forEach(function (li, i) {
+      var el = li.querySelector("a, button");
+      el.addEventListener("click", function (e) {
+        var isStore = el.classList.contains("wheel-store");
+        if (!reduce && nearest() !== i) { e.preventDefault(); goTo(i, true); return; }
+        if (isStore) { e.preventDefault(); window.__openStores && window.__openStores(el); }
+      });
+    });
+    // 捲過主視覺後，顯示精簡頁首讓人繼續往下逛
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) {
+        document.body.classList.toggle("show-header", !es[0].isIntersecting);
+      }).observe(hero);
+    } else {
+      document.body.classList.add("show-header");
+    }
   }
 })();
 </script>
@@ -843,16 +980,26 @@ function homePage(articles) {
       <p class="sig-line">${escapeHtml(line)}</p>
       <a class="pill pill-order" href="#order">Order / 立即訂購</a>
     </li>`;
+  const heroHtml = `
+  <section class="hero2" aria-label="健·人餐廚">
+    <video class="hero2-media" autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster="${rel(path, "/assets/video/hero-poster.webp")}" aria-label="健·人餐廚品牌影片：橘紅色牆面上的光影，左下角是笑臉 logo 與「健·人餐廚」">
+      <source src="${rel(path, "/assets/video/hero.webm")}" type="video/webm">
+      <source src="${rel(path, "/assets/video/hero.mp4")}" type="video/mp4">
+    </video>
+    <img class="hero2-poster" src="${rel(path, "/assets/video/hero-poster.webp")}" width="1280" height="720" alt="健·人餐廚品牌影片畫面：橘紅色牆面上的光影，左下角是笑臉 logo 與「健·人餐廚」">
+    <div class="hero2-copy">
+      <p class="eat-well">EAT<br>WELL.</p>
+      <p class="live-light">Live Light.</p>
+      <h1 class="hero-zh">每一天，更好的餐盒選擇</h1>
+      <p class="hero-en">Every day, a better box.</p>
+    </div>
+    <a class="pill pill-cream hero2-order" href="#order">線上訂餐</a>
+    <nav class="wheel" aria-label="首頁選單">
+      <ul class="wheel-list">${wheelItems(path)}</ul>
+    </nav>
+  </section>`;
   const body = `
   <div class="home-shell">
-    <section class="hero-video" aria-label="健·人餐廚">
-      <video class="hero-video-media" autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster="${rel(path, "/assets/video/hero-poster.webp")}" aria-label="健·人餐廚品牌影片：橘紅色牆面上的光影，左下角是笑臉 logo 與「健·人餐廚」">
-        <source src="${rel(path, "/assets/video/hero.webm")}" type="video/webm">
-        <source src="${rel(path, "/assets/video/hero.mp4")}" type="video/mp4">
-      </video>
-      <img class="hero-video-poster" src="${rel(path, "/assets/video/hero-poster.webp")}" width="1280" height="720" alt="健·人餐廚品牌影片畫面：橘紅色牆面上的光影，左下角是笑臉 logo 與「健·人餐廚」">
-      <a class="pill pill-cream hero-video-btn" href="${rel(path, "/menu/")}">看菜單</a>
-    </section>
     <section class="split-hero split-hero-store">
       <figure class="cv-cell cv-store">
         ${sizedImg(path, coverStore, "健·人餐廚門市外觀夜景：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together.")}
@@ -930,6 +1077,7 @@ function homePage(articles) {
       path,
       body,
       bleed: true,
+      hero: heroHtml,
       graph: [
         websiteNode(),
         orgNode(),
