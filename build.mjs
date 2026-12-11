@@ -1060,9 +1060,14 @@ function menuPage() {
   const carry = sameStores
     ? `<p>2026-12-10 的 Foodpanda 上，這兩項都有列出的高雄門市：${storeAnchors(riceStores)}。新竹和竹北的菜單這次沒有另抓，這裡不寫成有賣或沒賣。</p>`
     : `<p>2026-12-10 的 Foodpanda 上，舒肥嫩雞胸餐盒有列出的店：${storeAnchors(riceStores)}。舒肥嫩雞胸餐盒（無飯）有列出的店：${storeAnchors(plainStores)}。新竹和竹北的菜單這次沒有另抓，這裡不寫成有賣或沒賣。</p>`;
+  const menuBoard = toWebp("brand/menu/menu-board.jpg", "images/menu-board.webp", 1791);
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 菜單</p>
   <h1>菜單</h1>
+  <figure class="menu-board">
+    <a href="${rel(path, menuBoard)}" target="_blank" rel="noopener">${sizedImg(path, menuBoard, "健·人餐廚菜單：首選餐盒、餐盒、蔬食餐盒、單點品項與飲品")}</a>
+    <figcaption>點圖片可以看大圖。</figcaption>
+  </figure>
   <p>這一頁是高雄健身餐盒的菜單。品項整理自高雄各店 Foodpanda，擷取日 2026-12-10。各店品名不完全一樣，這裡併成一個名稱。新竹和竹北的菜單這次沒有另抓。</p>
   <p class="note">${priceNote}</p>
   <h2>舒肥嫩雞胸和無飯</h2>
