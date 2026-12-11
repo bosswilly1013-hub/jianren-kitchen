@@ -1618,7 +1618,7 @@ ${articleLines || "（尚無）"}
 //  2) Apps Script 網頁應用程式：action 填 /exec 網址，fields 照預設名稱即可。
 // 這裡只放公開網址，不放任何金鑰。
 const FRANCHISE_FORM = {
-  action: "",
+  action: "https://script.google.com/macros/s/AKfycbyS-sKuxZt0t5YfRfSO0_oZL80omt1DcnJg5B-mrhBg9cK2-Xis8Ti-mrrWIS27wiUK/exec",
   fields: {
     name: "name",
     phone: "phone",
@@ -1708,7 +1708,6 @@ ${questions}
   var fail = document.getElementById("fr-fail");
   var fields = JSON.parse(form.getAttribute("data-fields"));
   var action = form.getAttribute("action");
-  var demo = /[?&]demo=1(&|$)/.test(location.search);
   function show(id, msg) {
     var el = form.querySelector('[data-for="' + id + '"]');
     if (el) el.textContent = msg;
@@ -1765,7 +1764,6 @@ ${questions}
     }
     phone = phone.replace(/^\\+?886/, "0");
     if (!action) {
-      if (demo) { done(); return; }
       fail.textContent = "目前無法送出，請稍後再試。";
       return;
     }
