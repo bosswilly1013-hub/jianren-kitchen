@@ -502,7 +502,7 @@ ${jsonScript(graph)}
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">
-    <span class="brand-mark">${sizedImg(path, "/images/logo-smile-terra.png", "")}</span>
+    <span class="brand-mark">${sizedImg(path, "/images/logo-smile-mark-terra.png", "")}</span>
     <span class="brand-name">健·人餐廚</span>
   </a>
   <details class="nav-fold">
@@ -1684,7 +1684,7 @@ function main() {
 
   cpSync(join(root, "brand/fonts"), join(dist, "fonts"), { recursive: true });
   mkdirSync(join(dist, "images"), { recursive: true });
-  for (const file of ["logo-smile-white.png", "logo-mark-white.png", "logo-smile-terra.png", "favicon-32.png", "apple-touch-icon.png"]) {
+  for (const file of ["logo-smile-white.png", "logo-mark-white.png", "logo-smile-terra.png", "logo-smile-mark-terra.png", "favicon-32.png", "apple-touch-icon.png"]) {
     copyFileSync(join(root, "brand", file), join(dist, "images", file));
   }
   copyFileSync(join(root, "webp-cache/images/og.webp"), join(dist, "images/og.webp"));
