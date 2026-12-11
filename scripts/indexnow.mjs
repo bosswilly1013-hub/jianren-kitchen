@@ -30,7 +30,15 @@ async function sleep(ms) {
 
 async function ping() {
   for (let attempt = 1; attempt <= 6; attempt += 1) {
-    const keyResponse = await fetch(keyLocation);
+    let keyResponse;
+    try {
+      keyResponse = await fetch(keyLocation);
+    } catch (error) {
+      // e.g. custom domain DNS not resolving yet; retry instead of crashing the deploy job.
+      console.warn(`key file 連不上（${error.cause?.code || error.message}），第 ${attempt} 次`);
+      await sleep(20000);
+      continue;
+    }
     const keyBody = (await keyResponse.text()).trim();
     if (!keyResponse.ok || keyBody !== key) {
       console.warn(`key file 還沒準備好（${keyResponse.status}），第 ${attempt} 次`);
