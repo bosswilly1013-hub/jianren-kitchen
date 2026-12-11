@@ -1010,56 +1010,6 @@ function menuOffers(item) {
 
 function menuPage() {
   const path = "/menu/";
-  const sections = ["精選餐盒", "單點料理"].map((category) => {
-    const items = data.menu_foodpanda.filter((item) => item.category === category);
-    const cards = items
-      .map((item) => {
-        const desc = cleanDesc(item.desc, item.name);
-        const listed = listedStores(item);
-        const tracked = data.stores.filter((store) => store.short in item.prices);
-        const partial =
-          listed.length === tracked.length
-            ? ""
-            : `<p class="muted">這次 Foodpanda 有列出的店：${listed
-                .map((store) => store.short)
-                .join("、")}。沒有列出，不代表店裡沒賣。</p>`;
-        const aliases = item.aliases?.length ? `<p class="muted">其他寫法：${escapeHtml(item.aliases.join("、"))}</p>` : "";
-        const note = item.note ? `<p class="muted">${escapeHtml(item.note)}</p>` : "";
-        const aside =
-          item.name === "舒肥嫩雞胸餐盒"
-            ? "<p>這是有飯的高雄舒肥雞胸餐盒：舒肥雞胸、紫米飯或五穀飯、五道配菜、半顆蛋。和下面的無飯版差別是有沒有飯。</p>"
-            : item.name === "舒肥嫩雞胸餐盒(無飯)"
-              ? "<p>這項沒有飯，對應高雄無飯便當。主菜仍是舒肥雞胸，配菜和半顆蛋也在。</p>"
-              : "";
-        return `<li class="dish">
-          ${useImage(`menu/${item.name}`, item.name, path, "menu")}
-          <div>
-            <h3>${escapeHtml(item.name)}</h3>
-            ${aside}
-            ${desc ? `<p>${escapeHtml(desc)}</p>` : ""}
-            ${aliases}
-            ${note}
-            ${partial}
-            ${priceLine(item)}
-          </div>
-        </li>`;
-      })
-      .join("\n");
-    return `<section><h2>${escapeHtml(category)}</h2><ul class="menu-list">${cards}</ul></section>`;
-  });
-  const priceNote = config.showPrices
-    ? "下面標的是 Foodpanda 原價（新台幣，2026-12-10），不是頁面上的折扣價。Uber Eats 價格不同，沒有一起列。"
-    : "Foodpanda 和 Uber Eats 的價格不一樣，這個網站先不標價格。請以各店頁面上的平台或 LINE 為準。";
-  const riceStores = listedStores(data.menu_foodpanda.find((item) => item.name === "舒肥嫩雞胸餐盒"));
-  const plainStores = listedStores(data.menu_foodpanda.find((item) => item.name === "舒肥嫩雞胸餐盒(無飯)"));
-  const sameStores =
-    riceStores.length === plainStores.length &&
-    riceStores.every((store, index) => store.short === plainStores[index].short);
-  const storeAnchors = (stores) =>
-    stores.map((store) => `<a href="${rel(path, storePath(store))}">${escapeHtml(store.short)}</a>`).join("、");
-  const carry = sameStores
-    ? `<p>2026-12-10 的 Foodpanda 上，這兩項都有列出的高雄門市：${storeAnchors(riceStores)}。新竹和竹北的菜單這次沒有另抓，這裡不寫成有賣或沒賣。</p>`
-    : `<p>2026-12-10 的 Foodpanda 上，舒肥嫩雞胸餐盒有列出的店：${storeAnchors(riceStores)}。舒肥嫩雞胸餐盒（無飯）有列出的店：${storeAnchors(plainStores)}。新竹和竹北的菜單這次沒有另抓，這裡不寫成有賣或沒賣。</p>`;
   const menuBoard = toWebp("brand/menu/menu-board.jpg", "images/menu-board.webp", 1791);
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 菜單</p>
@@ -1067,42 +1017,14 @@ function menuPage() {
   <figure class="menu-board">
     <a href="${rel(path, menuBoard)}" target="_blank" rel="noopener">${sizedImg(path, menuBoard, "健·人餐廚菜單：首選餐盒、餐盒、蔬食餐盒、單點品項與飲品")}</a>
     <figcaption>點圖片可以看大圖。</figcaption>
-  </figure>
-  <p>這一頁是高雄健身餐盒的菜單。品項整理自高雄各店 Foodpanda，擷取日 2026-12-10。各店品名不完全一樣，這裡併成一個名稱。新竹和竹北的菜單這次沒有另抓。</p>
-  <h2>舒肥嫩雞胸和無飯</h2>
-  <p>高雄舒肥雞胸餐盒是有飯的舒肥嫩雞胸餐盒。高雄無飯便當是舒肥嫩雞胸餐盒（無飯）：主菜一樣是舒肥雞胸，但是沒有飯。有的店把無飯那項寫成無飯雞胸餐盒或海鹽雞胸餐盒（無飯）。</p>
-  ${carry}
-  <p>訂餐沒有全品牌共用的購物車。請開上面其中一間的門市頁，用該店查到的 LINE、Foodpanda 或 Uber Eats。</p>
-  <h2>用餐前</h2>
-  <ul>
-    <li>巨蛋店 Foodpanda 寫：11/26（四）起，五穀飯更換為紅藜麥飯，餐點隨機搭配紫米飯或紅藜麥飯，不提供指定飯種。</li>
-    <li>配菜每日會更換、隨機出，無法指定。有飯餐盒是固定飯量。</li>
-  </ul>
-  ${sections.join("\n")}`;
+  </figure>`;
   const menuLd = {
     "@type": "Menu",
     "@id": `${canonical(path)}#menu`,
     name: "健人餐廚菜單",
     url: canonical(path),
     inLanguage: "zh-Hant",
-    hasMenuSection: ["精選餐盒", "單點料理"].map((category) => ({
-      "@type": "MenuSection",
-      name: category,
-      hasMenuItem: data.menu_foodpanda
-        .filter((item) => item.category === category)
-        .map((item) => {
-          const entry = {
-            "@type": "MenuItem",
-            name: item.name,
-          };
-          const desc = cleanDesc(item.desc, item.name);
-          if (desc) entry.description = desc;
-          if (item.aliases?.length) entry.alternateName = item.aliases;
-          const offers = menuOffers(item);
-          if (offers) entry.offers = offers;
-          return entry;
-        }),
-    })),
+    image: canonical(menuBoard),
   };
   writePage(
     path,

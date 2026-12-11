@@ -155,8 +155,8 @@ if (!faq.includes("嘉豐")) fail("問答沒說明嘉豐與成功是同一間");
 
 const menu = readFileSync(join(dist, "menu/index.html"), "utf8");
 if (!menu.includes('"Menu"')) fail("菜單缺少 Menu 標記");
-for (const item of data.menu_foodpanda) {
-  if (!menu.includes(item.name)) fail(`菜單缺少 ${item.name}`);
+for (const bit of ["menu-board.webp", "點圖片可以看大圖。"]) {
+  if (!menu.includes(bit)) fail(`菜單缺少 ${bit}`);
 }
 
 const base = config.siteUrl.replace(/\/$/, "");
