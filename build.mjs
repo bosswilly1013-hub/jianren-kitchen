@@ -717,12 +717,12 @@ function homePage(articles) {
   const igPoster = (file, dest, alt) =>
     igTile(toWebp(`brand/posters2/${file}`, dest, 800), alt);
   const igExisting = [
-    igPoster("nourish.jpg", "images/ig2-nourish.webp", "陶土色字卡海報，手寫 Nourish Your Body、Eat Green、Live Light，角落是橄欖枝線稿"),
+    igPoster("natural-bites.jpg", "images/ig2-natural.webp", "生菜沙拉海報：叉子上的綠葉與紫葉生菜，標題是天然好食、NATURAL BITES"),
     igPoster("salad.jpg", "images/ig2-salad.webp", "蔬菜沙拉海報：菠菜、鷹嘴豆、毛豆、酪梨、番茄、西瓜蘿蔔與石榴籽"),
     igPoster("lettuce.jpg", "images/ig2-lettuce.webp", "綠色背景的結球生菜海報，寫著爽脆生菜與 CRISP GREEN"),
     igPoster("corn.jpg", "images/ig2-corn.webp", "黃色背景的玉米海報，寫著豐收甜玉米與 SWEET HARVEST"),
     igPoster("berry.jpg", "images/ig2-berry.webp", "鮮嫩莓果海報：整面草莓與覆盆子，中間字卡寫 FRESH BERRY"),
-    igPoster("natural-bites.jpg", "images/ig2-natural.webp", "生菜沙拉海報：叉子上的綠葉與紫葉生菜，標題是天然好食、NATURAL BITES"),
+    igPoster("nourish.jpg", "images/ig2-nourish.webp", "陶土色字卡海報，手寫 Nourish Your Body、Eat Green、Live Light，角落是橄欖枝線稿"),
   ];
   const igAltLogo = "健·人餐廚品牌照：橘紅色牆面上的白色笑臉 logo 與「健·人餐廚」字樣，牆上有樹葉影子";
   const igAltBento = "健·人餐廚四款便當俯拍：橘紅色桌面上擺著四盒便當，旁邊有叉子和湯匙";

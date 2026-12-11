@@ -105,10 +105,11 @@ for (const file of ["images/cover-storefront.webp", "images/cover-bento.webp", "
   if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
 }
 
-const nourishAt = home.indexOf("ig2-nourish.webp");
+// 2026-12-11：依 Willy 指示，天然好食 NATURAL BITES 與 Nourish 海報互換位置。
+const nourishAt = home.indexOf("ig2-natural.webp");
 const saladAt = home.indexOf("ig2-salad.webp");
 const lettuceAt = home.indexOf("ig2-lettuce.webp");
-if (!(nourishAt !== -1 && nourishAt < saladAt && saladAt < lettuceAt)) fail("海報順序不是 nourish、salad、lettuce 開頭");
+if (!(nourishAt !== -1 && nourishAt < saladAt && saladAt < lettuceAt)) fail("海報順序不是 natural、salad、lettuce 開頭");
 if (home.includes("只做高雄")) fail("首頁仍寫只做高雄");
 
 for (const store of data.stores) {
