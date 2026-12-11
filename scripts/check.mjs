@@ -155,8 +155,18 @@ if (!faq.includes("嘉豐")) fail("問答沒說明嘉豐與成功是同一間");
 
 const menu = readFileSync(join(dist, "menu/index.html"), "utf8");
 if (!menu.includes('"Menu"')) fail("菜單缺少 Menu 標記");
-for (const bit of ["menu-board.webp", "點圖片可以看大圖。"]) {
+for (const bit of ["menu-board.webp", "點圖片可以看大圖。", 'class="mi-card"']) {
   if (!menu.includes(bit)) fail(`菜單缺少 ${bit}`);
+}
+{
+  const online = JSON.parse(readFileSync(join(root, "data/menu_online.json"), "utf8"));
+  const expected = online.categories.reduce((n, cat) => n + cat.items.length, 0);
+  const cards = (menu.match(/class="mi-card"/g) || []).length;
+  if (cards !== expected) fail(`菜單卡片 ${cards} 張，資料有 ${expected} 項`);
+  if (menu.indexOf("menu-board.webp") > menu.indexOf('class="mi-card"')) fail("菜單卡片應在菜單圖下方");
+  for (const needle of ["健人好物", "kcal", "原價", "百萬", "menu-list"]) {
+    if (menu.includes(needle)) fail(`菜單不該出現：${needle}`);
+  }
 }
 
 const base = config.siteUrl.replace(/\/$/, "");
