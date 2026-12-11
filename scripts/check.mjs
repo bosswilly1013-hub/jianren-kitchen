@@ -48,6 +48,7 @@ const required = [
   "sitemap.xml",
   "robots.txt",
   "llms.txt",
+  "llms-full.txt",
   `${config.indexNowKey}.txt`,
   "404.html",
   "assets/site.css",
@@ -68,15 +69,17 @@ for (const rel of required) {
 }
 
 const robots = readFileSync(join(dist, "robots.txt"), "utf8");
-if (!robots.includes("Allow: /") || !robots.includes("GPTBot") || !robots.includes("Sitemap:")) {
-  fail("robots.txt 不完整");
+for (const bit of ["Allow: /", "GPTBot", "OAI-SearchBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "Sitemap:", "llms-full.txt"]) {
+  if (!robots.includes(bit)) fail(`robots.txt 缺少 ${bit}`);
 }
 const keyFile = readFileSync(join(dist, `${config.indexNowKey}.txt`), "utf8").trim();
 if (keyFile !== config.indexNowKey) fail("IndexNow 金鑰檔內容不符");
 
 const home = readFileSync(join(dist, "index.html"), "utf8");
 if (home.includes('id="stores"') || home.includes("tease-grid")) fail("首頁不該有分店卡片區");
-if (!home.includes("高雄健身餐盒")) fail("首頁缺少主關鍵字");
+for (const bit of ["高雄健身餐", "健身餐盒", "高蛋白便當", "減脂餐", "低脂便當", "舒肥雞胸", "外送健身餐", "左營", "三民", "苓雅", "前鎮", "新興", "鳳山", "巨蛋", "FAQPage"]) {
+  if (!home.includes(bit)) fail(`首頁缺少 ${bit}`);
+}
 if (!home.includes('class="drop"')) fail("沒有分店選單");
 const visibleHome = home.replace(/<script[\s\S]*?<\/script>/g, "");
 if (visibleHome.includes("健康")) fail("首頁內文出現「健康」");
@@ -107,7 +110,16 @@ if (!wenzi.includes("12/13") && !wenzi.includes("12 月 13")) {
 if (!wenzi.includes("特殊")) fail("文自店沒有標出特殊營業時間");
 
 const faq = readFileSync(join(dist, "faq/index.html"), "utf8");
-for (const q of ["高雄哪裡買得到健人餐廚", "有沒有外送", "各店營業時間", "怎麼訂購企業餐盒"]) {
+for (const q of [
+  "高雄哪裡買得到健人餐廚",
+  "有沒有外送",
+  "各店營業時間",
+  "怎麼訂購企業餐盒",
+  "高雄哪裡買得到健身餐盒",
+  "減脂期可以吃什麼便當",
+  "可以外送嗎",
+  "高雄有幾間分店",
+]) {
   if (!faq.includes(q)) fail(`問答缺少：${q}`);
 }
 if (!faq.includes("FAQPage")) fail("問答缺少 FAQPage");
@@ -145,6 +157,7 @@ for (const file of htmlFiles) {
 const sitemap = readFileSync(join(dist, "sitemap.xml"), "utf8");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 if (locs.length !== htmlFiles.length) fail(`sitemap ${locs.length} 筆，頁面 ${htmlFiles.length} 個`);
+if (!sitemap.includes("<lastmod>")) fail("sitemap 缺少 lastmod");
 for (const loc of locs) {
   if (!loc.startsWith(`${base}/`)) fail(`sitemap 網址不在設定的網域：${loc}`);
 }

@@ -409,8 +409,9 @@ function restaurantNode(store) {
   const path = storePath(store);
   const slug = SLUG[store.short];
   const photo = findImage(`stores/${slug}`);
+  const area = district(store);
   const node = {
-    "@type": "Restaurant",
+    "@type": ["Restaurant", "LocalBusiness"],
     "@id": `${canonical(path)}#restaurant`,
     name: displayName(store),
     url: canonical(path),
@@ -421,18 +422,25 @@ function restaurantNode(store) {
       latitude: store.coords[0],
       longitude: store.coords[1],
     },
+    servesCuisine: "餐盒",
+    areaServed: [
+      { "@type": "City", name: "高雄市" },
+      { "@type": "AdministrativeArea", name: area },
+    ],
     openingHoursSpecification: openingSpecs(store),
     hasMenu: canonical("/menu/"),
     parentOrganization: { "@id": `${canonical("/")}#organization` },
     sameAs: [
+      data.brand.instagram,
+      store.line_url,
       store.google_maps_place_url,
       store.facebook,
       store.foodpanda,
       store.ubereats,
-      store.line_url,
     ],
     description: [
-      `${displayName(store)}，${store.address}，電話 ${store.phone}。`,
+      `${displayName(store)}在高雄市${area}，賣健身餐盒，可外帶，也可由 LINE、Foodpanda、Uber Eats 外送。`,
+      `地址 ${store.address}，電話 ${store.phone}。`,
       `Google 地圖（${store.google_data_captured}）：${store.hours_summary}。`,
       hoursNote(store),
       store.short === "中正店" ? "Google 地圖店名為「健.人餐廚（中正店）」。" : "",
@@ -451,12 +459,16 @@ function orgNode() {
     "@type": "Organization",
     "@id": `${canonical("/")}#organization`,
     name: "健人餐廚",
+    alternateName: "健·人餐廚",
     url: canonical("/"),
     slogan: data.brand.slogan,
     logo: canonical("/images/logo-smile-terra.png"),
     foundingDate: "2019",
+    areaServed: { "@type": "City", name: "高雄市" },
     sameAs: [data.brand.instagram, data.brand.linktree],
-    description: "健人餐廚，2019 年創立，高雄有 8 間店，賣餐盒和單點。招牌是炙烤蜜香雞腿。",
+    subOrganization: data.stores.map((store) => ({ "@id": `${canonical(storePath(store))}#restaurant` })),
+    description:
+      "健人餐廚，2019 年創立，在高雄賣健身餐盒、高蛋白便當和低脂便當。高雄 8 間店，左營、三民、苓雅、前鎮、新興、鳳山都有。招牌是炙烤蜜香雞腿，也有舒肥雞胸。外送走各店 LINE、Foodpanda、Uber Eats。",
   };
 }
 
@@ -490,10 +502,39 @@ function waves() {
   </svg>`;
 }
 
+function homeFaqItems() {
+  return [
+    {
+      q: "高雄哪裡買得到健身餐盒？",
+      a: "高雄 8 間店：左營巨蛋與文自、三民澄清與榮總、苓雅四維、前鎮三多、新興中正、鳳山。地址和地圖在各店頁。",
+    },
+    {
+      q: "可以外送嗎？",
+      a: "可以。外送健身餐每一間都有 Foodpanda 和 Uber Eats，也可以加各店 LINE。",
+    },
+    {
+      q: "怎麼訂企業餐盒？",
+      a: "四維、澄清、文自的公開簡介有寫到企業或團體訂餐。",
+    },
+  ];
+}
+
+function faqLd(path, items) {
+  return {
+    "@type": "FAQPage",
+    "@id": `${canonical(path)}#faq`,
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}
+
 function homePage(articles) {
   const path = "/";
   const description =
-    "高雄健身餐盒、高蛋白餐盒、低脂便當。健·人餐廚用舒肥與炙烤，一份有蛋白質、蔬菜和適量的飯。高雄 8 間店可走 LINE、Foodpanda、Uber Eats。";
+    "高雄健身餐、健身餐盒、高蛋白便當、減脂餐與低脂便當，也有舒肥雞胸。左營、三民、苓雅、前鎮、新興、鳳山共 8 間店，外送可走 LINE、Foodpanda、Uber Eats。";
   const hero = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/hero.webp", 1400);
   const grill = toWebp("brand/ig/29_p_DaUvXiFx7pS.jpg", "images/dish-grill.webp", 1200);
   const breast = toWebp("brand/ig/30_p_DaUvQYwxt_h.jpg", "images/dish-breast.webp", 1200);
@@ -513,12 +554,12 @@ function homePage(articles) {
   const igPoster = (file, dest, alt) =>
     igTile(toWebp(`brand/posters2/${file}`, dest, 800), alt);
   const igPosters = [
-    igPoster("lettuce.jpg", "images/ig2-lettuce.webp", "綠色生菜海報，爽脆生菜"),
-    igPoster("corn.jpg", "images/ig2-corn.webp", "黃色玉米海報，豐收甜玉米"),
-    igPoster("berry.jpg", "images/ig2-berry.webp", "草莓與覆盆子海報"),
-    igPoster("natural-bites.jpg", "images/ig2-natural.webp", "叉子上的生菜，天然好食"),
-    igPoster("nourish.jpg", "images/ig2-nourish.webp", "陶土色字卡，手寫 Nourish Your Body"),
-    igPoster("salad.jpg", "images/ig2-salad.webp", "菠菜、鷹嘴豆與番茄的沙拉"),
+    igPoster("lettuce.jpg", "images/ig2-lettuce.webp", "健身餐盒時蔬海報：綠色背景的結球生菜，寫著爽脆生菜與 CRISP GREEN"),
+    igPoster("corn.jpg", "images/ig2-corn.webp", "高雄健身餐海報：黃色背景的玉米，寫著豐收甜玉米與 SWEET HARVEST"),
+    igPoster("berry.jpg", "images/ig2-berry.webp", "鮮嫩莓果海報：整面草莓與覆盆子，中間字卡寫 FRESH BERRY"),
+    igPoster("natural-bites.jpg", "images/ig2-natural.webp", "生菜沙拉海報：叉子上的綠葉與紫葉生菜，標題是天然好食、NATURAL BITES"),
+    igPoster("nourish.jpg", "images/ig2-nourish.webp", "陶土色字卡海報，手寫 Nourish Your Body、Eat Green、Live Light，角落是橄欖枝線稿"),
+    igPoster("salad.jpg", "images/ig2-salad.webp", "蔬菜沙拉海報：菠菜、鷹嘴豆、毛豆、酪梨、番茄、西瓜蘿蔔與石榴籽"),
   ].join("");
   const card = (src, tag, name, en, line, alt) => `<li>
       <a class="sig-photo" href="${rel(path, "/menu/")}"><img src="${rel(path, src)}" alt="${escapeHtml(alt)}"></a>
@@ -538,43 +579,41 @@ function homePage(articles) {
         <p class="hero-pills"><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
       </div>
       <div class="hero-shot">
-        <img src="${rel(path, hero)}" alt="牛皮紙餐盒裡的炙烤雞腿、時蔬與溏心蛋">
+        <img src="${rel(path, hero)}" alt="高雄健身餐盒：牛皮紙餐盒裡的炙烤雞腿、白飯、小黃瓜、青菜與溏心蛋，一份高蛋白便當">
       </div>
     </section>
     <section class="ig-board" aria-labelledby="ig-title">
       <h2 id="ig-title">From our Instagram</h2>
+      <p class="vh">高雄健身餐、健身餐盒、高蛋白便當與減脂餐的照片，來自官方 Instagram。</p>
       <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
       <ul class="ig-mosaic">${igPosters}</ul>
     </section>
     <section class="sig">
       <h2>招牌餐盒 <span>/ Signature Boxes</span></h2>
+      <p class="vh">舒肥雞胸、低脂便當、炙烤雞腿高蛋白便當與鮭魚餐盒。</p>
       <p class="sig-lead">舒肥與炙烤。一份蛋白質、蔬菜，和適量的飯。</p>
       <ul class="sig-grid">
-        ${card(grill, "High Protein", "炙烤雞腿", "Grilled Chicken", "烤雞腿、白飯、時蔬與溏心蛋。", "高蛋白烤雞腿餐盒，配白飯、青菜與溏心蛋")}
-        ${card(breast, "舒肥", "舒肥雞胸", "Sous Vide Breast", "切片雞胸、蔬菜與飯。", "舒肥雞胸低脂便當，切片雞胸、蔬菜與飯")}
-        ${card(salmonCard, "鮮魚", "鮭魚餐盒", "Salmon Box", "鮭魚、時蔬、溏心蛋與飯。", "鮭魚高蛋白餐盒，配時蔬、溏心蛋與飯")}
+        ${card(grill, "High Protein", "炙烤雞腿", "Grilled Chicken", "烤雞腿、白飯、時蔬與溏心蛋。", "炙烤雞腿高蛋白便當：牛皮紙餐盒裡的烤雞腿、白飯、小黃瓜、青菜與溏心蛋")}
+        ${card(breast, "舒肥", "舒肥雞胸", "Sous Vide Breast", "切片雞胸、蔬菜與飯。", "舒肥雞胸低脂便當：牛皮紙餐盒裡的切片雞胸、白飯、南瓜、青菜與溏心蛋")}
+        ${card(salmonCard, "鮮魚", "鮭魚餐盒", "Salmon Box", "鮭魚、時蔬、溏心蛋與飯。", "鮭魚高蛋白餐盒：牛皮紙餐盒裡的烤鮭魚、白飯、檸檬、時蔬與溏心蛋")}
       </ul>
       <div class="seo">
-        <h1>高雄健身餐盒・高蛋白低脂餐盒</h1>
-        <p>高雄健身餐盒、高蛋白餐盒、低脂便當。想少一點澱粉，也有無飯的舒肥雞胸。減脂餐走少油、少鹽，配菜每天更換。</p>
-        <p>外食時間短，上班日想吃得清爽，健身後想補蛋白質，都可以。高雄 8 間店，從頁首「分店」選最近的一間，走 LINE、Foodpanda 或 Uber Eats。</p>
+        <h1>高雄健身餐・健身餐盒・高蛋白便當</h1>
+        <p>減脂餐、低脂便當，也有舒肥雞胸。想少一點澱粉，可以選無飯。配菜每天更換，走少油、少鹽。</p>
+        <p>外送健身餐在左營（巨蛋、文自）、三民（澄清、榮總）、苓雅（四維）、前鎮（三多）、新興（中正）和鳳山都有店。從頁首「分店」選一間，走 LINE、Foodpanda 或 Uber Eats。</p>
       </div>
     </section>
     <section class="split-info">
       <div>
         <h2>常見問題 <span>FAQ</span></h2>
-        <details>
-          <summary>高雄哪裡買得到健人餐廚？</summary>
-          <p>高雄 8 間店，地址和地圖在各店頁。</p>
-        </details>
-        <details>
-          <summary>有沒有外送？</summary>
-          <p>每一間都有 Foodpanda 和 Uber Eats，也可以加各店 LINE。</p>
-        </details>
-        <details>
-          <summary>怎麼訂企業餐盒？</summary>
-          <p>四維、澄清、文自的公開簡介有寫到企業或團體訂餐。</p>
-        </details>
+        ${homeFaqItems()
+          .map(
+            (item) => `<details>
+          <summary>${escapeHtml(item.q)}</summary>
+          <p>${escapeHtml(item.a)}</p>
+        </details>`,
+          )
+          .join("\n")}
         <p class="info-more"><a class="more" href="${rel(path, "/faq/")}">看全部問答</a></p>
       </div>
       <div>
@@ -592,7 +631,7 @@ function homePage(articles) {
   writePage(
     path,
     layout({
-      title: "高雄健身餐盒・高蛋白低脂餐盒｜健·人餐廚",
+      title: "高雄健身餐盒・高蛋白便當・減脂餐｜健·人餐廚",
       description,
       path,
       body,
@@ -600,6 +639,7 @@ function homePage(articles) {
       graph: [
         websiteNode(),
         orgNode(),
+        faqLd(path, homeFaqItems()),
         {
           "@type": "ItemList",
           name: "健人餐廚高雄 8 間店",
@@ -614,7 +654,7 @@ function homePage(articles) {
         ...data.stores.map(restaurantNode),
       ],
     }),
-    "2026-12-10",
+    "2026-12-11",
   );
 }
 
@@ -623,7 +663,7 @@ function storePage(store) {
   const note = hoursNote(store);
   const desc = publicDesc(store);
   const near = landmarks(store);
-  const description = `${displayName(store)}，${store.address}，電話 ${store.phone}。Google 地圖（2026-12-10）：${store.hours_summary}。`;
+  const description = `${displayName(store)}在高雄市${district(store)}，地址 ${store.address}，電話 ${store.phone}。健身餐盒、舒肥雞胸可外帶或外送（LINE、Foodpanda、Uber Eats）。Google 地圖（${store.google_data_captured}）：${store.hours_summary}。`;
   const rows = DAYS.map(
     (day) => `<tr><th scope="row">${day}</th><td>${escapeHtml(hourLabel(store.hours[day]))}</td></tr>`,
   ).join("");
@@ -632,6 +672,7 @@ function storePage(store) {
   ${useImage(`stores/${SLUG[store.short]}`, displayName(store), path, "hero")}
   <p class="kicker">${escapeHtml(district(store))}</p>
   <h1>${escapeHtml(displayName(store))}</h1>
+  <p class="vh">${escapeHtml(district(store))}的健身餐盒、高蛋白便當與外送。</p>
   ${
     store.google_name !== displayName(store)
       ? `<p class="note">Google 地圖店名：${escapeHtml(store.google_name)}。</p>`
@@ -660,13 +701,17 @@ function storePage(store) {
   writePage(
     path,
     layout({
-      title: `${displayName(store)}｜地址、電話、營業時間`,
+      title: `${displayName(store)}｜${district(store)}健身餐盒、外送`,
       description,
       path,
       body,
-      graph: [restaurantNode(store), crumbs([{ name: "首頁", path: "/" }, { name: store.short, path }])],
+      graph: [
+        orgNode(),
+        restaurantNode(store),
+        crumbs([{ name: "首頁", path: "/" }, { name: store.short, path }]),
+      ],
     }),
-    "2026-12-10",
+    "2026-12-11",
   );
 }
 
@@ -741,6 +786,7 @@ function menuPage() {
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 菜單</p>
   <h1>菜單</h1>
+  <p class="vh">高雄健身餐盒、舒肥雞胸、低脂便當與高蛋白便當。</p>
   <p>品項整理自各店 Foodpanda，擷取日 2026-12-10。各店品名不完全一樣，這裡併成一個名稱。</p>
   <p class="note">${priceNote}</p>
   <h2>用餐前</h2>
@@ -779,13 +825,13 @@ function menuPage() {
   writePage(
     path,
     layout({
-      title: "菜單｜健人餐廚",
-      description: "健人餐廚的餐盒和單點名稱與說明。價格先不標，因為 Foodpanda 和 Uber Eats 不一樣。",
+      title: "菜單｜健身餐盒、舒肥雞胸與高蛋白便當｜健人餐廚",
+      description: "健人餐廚的精選餐盒和單點：舒肥雞胸、炙烤雞腿、鮭魚等。高雄左營、三民、苓雅、前鎮、新興、鳳山都可外送。價格先不標。",
       path,
       body,
-      graph: [menuLd, crumbs([{ name: "首頁", path: "/" }, { name: "菜單", path }])],
+      graph: [orgNode(), menuLd, crumbs([{ name: "首頁", path: "/" }, { name: "菜單", path }])],
     }),
-    "2026-12-10",
+    "2026-12-11",
   );
 }
 
@@ -824,6 +870,22 @@ function faqEntries() {
       q: "怎麼用 LINE 訂餐？",
       a: `沒有查到品牌 LINE 總帳號，每一間店有自己的官方帳號。\n${lineLines.join("\n")}`,
     },
+    {
+      q: "高雄哪裡買得到健身餐盒？",
+      a: "高雄有 8 間健人餐廚。左營區有巨蛋店（富民路）和文自店（重化街），三民區有澄清店（澄清路，鄰近澄清醫院）和榮總店（鼎中路），苓雅區有四維店（四維二路），前鎮區有三多店（三多二路），新興區有中正店（復興一路），鳳山區有鳳山店（自由路）。地址、電話和地圖在各店頁。",
+    },
+    {
+      q: "減脂期可以吃什麼便當？",
+      a: "菜單有舒肥嫩雞胸餐盒，也有無飯的舒肥雞胸，以菜代飯、少一點澱粉。另外有炙烤蜜香雞腿、炙燒鮭魚、薄鹽烤鯖魚等餐盒。配菜每天更換，不能指定。這個網站不標熱量或蛋白質公克數。",
+    },
+    {
+      q: "可以外送嗎？",
+      a: "可以。8 間店都有 Foodpanda 和 Uber Eats，連結在各店頁，用來訂外送健身餐。也可以加各店 LINE 官方帳號。沒有查到品牌共用的線上點餐網址。外送部官方 LINE：@947hibta。",
+    },
+    {
+      q: "高雄有幾間分店？",
+      a: "高雄有 8 間：左營巨蛋店、左營文自店、新興中正店、苓雅四維店、三民澄清店、三民榮總店、前鎮三多店、鳳山店。新竹的嘉豐店、竹科店、馬偕店，以及 Uber Eats 上的成功店、巨城店，這次沒有收進這個網站。",
+    },
   ];
 }
 
@@ -833,6 +895,7 @@ function faqPage() {
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 問答</p>
   <h1>常見問題</h1>
+  <p class="vh">高雄哪裡買得到健身餐盒、減脂期可以吃什麼便當、可以外送嗎、高雄有幾間分店。</p>
   <div class="prose">
   ${faqs
     .map(
@@ -849,24 +912,17 @@ function faqPage() {
   writePage(
     path,
     layout({
-      title: "常見問題｜健人餐廚",
-      description: "高雄哪裡買得到健人餐廚、有沒有外送、各店營業時間、怎麼訂企業餐盒。",
+      title: "常見問題｜高雄健身餐盒、外送、分店｜健人餐廚",
+      description: "高雄哪裡買得到健身餐盒、減脂期可以吃什麼便當、可以外送嗎、高雄有幾間分店。左營、三民、苓雅、前鎮、新興、鳳山。",
       path,
       body,
       graph: [
-        {
-          "@type": "FAQPage",
-          "@id": `${canonical(path)}#faq`,
-          mainEntity: faqs.map((item) => ({
-            "@type": "Question",
-            name: item.q,
-            acceptedAnswer: { "@type": "Answer", text: item.a },
-          })),
-        },
+        orgNode(),
+        faqLd(path, faqs),
         crumbs([{ name: "首頁", path: "/" }, { name: "問答", path }]),
       ],
     }),
-    "2026-12-10",
+    "2026-12-11",
   );
 }
 
@@ -1073,6 +1129,7 @@ User-agent: meta-externalagent
 Allow: /
 
 # llms.txt: ${canonical("/llms.txt")}
+# llms-full.txt: ${canonical("/llms-full.txt")}
 Sitemap: ${canonical("/sitemap.xml")}
 `;
   writeFileSync(join(dist, "robots.txt"), robots);
@@ -1086,23 +1143,33 @@ Sitemap: ${canonical("/sitemap.xml")}
   const articleLines = articles
     .map((article) => `- [${article.title}](${canonical(`/articles/${article.slug}/`)})：${article.description}`)
     .join("\n");
+  const categories = ["精選餐盒", "單點料理"]
+    .map((category) => {
+      const names = data.menu_foodpanda
+        .filter((item) => item.category === category)
+        .map((item) => `- ${item.name}`)
+        .join("\n");
+      return `### ${category}\n\n${names}`;
+    })
+    .join("\n\n");
+  const faqLines = faqEntries()
+    .map((item) => `### ${item.q}\n\n${item.a}`)
+    .join("\n\n");
+  const intro = `健人餐廚在高雄賣健身餐盒、高蛋白便當和低脂便當，也有舒肥雞胸。招牌是炙烤蜜香雞腿。2019 年創立。高雄 8 間店：左營（巨蛋、文自）、新興（中正）、苓雅（四維）、三民（澄清、榮總）、前鎮（三多）、鳳山。標語：「${data.brand.slogan}」`;
+  const ordering = `每一間店有自己的 LINE、Foodpanda 和 Uber Eats，連結在各店頁。沒有查到品牌共用的線上點餐網址，也沒有品牌 LINE 總帳號。外送部官方 LINE：@947hibta。企業、團體、會議便當：四維店、澄清店、文自店的公開簡介有寫，入口是該店 LINE 或電話。本站不標價格。營業時間以門市公告為準。資料擷取日 2026-12-10。`;
   const llms = `# 健人餐廚
 
-> 高雄有 8 間店，賣餐盒和單點。招牌是炙烤蜜香雞腿。標語：「${data.brand.slogan}」
+> ${intro}
 
-2019 年創立。好視新聞網（2026-01-16）寫，主理人的父母都因癌症過世。虎麗笑嗨嗨（2020-07）寫，創辦人是美食部落客「貝滋」，為了因癌症離開的爸爸開店。
-公開介紹寫到少油、少鹽、低卡、低 GI。
-有會員制度，買餐盒可集點換折抵券。疫情期間捐款給癌症基金會；2025 花蓮地震每賣一份餐盒捐一元。
-企業、團體、會議便當：四維店、澄清店、文自店的公開簡介有寫。入口是各店 LINE 或電話。
-沒有查到品牌總粉專、品牌 LINE 總帳號、或品牌自己的點餐網址。外送部官方 LINE：@947hibta。
-本站先不標價格。營業時間以門市公告為準。資料擷取日 2026-12-10。
+${ordering}
+菜單分「精選餐盒」和「單點料理」，完整名稱見 ${canonical("/menu/")}。
 新竹的嘉豐店、竹科店、馬偕店，以及 Uber Eats 上的成功店、巨城店，這次沒有收進網站。
 
 ## 頁面
 
-- [首頁](${canonical("/")})：品牌與 8 間店一覽
-- [菜單](${canonical("/menu/")})：餐盒與單點，預設不標價
-- [問答](${canonical("/faq/")})：分店、外送、營業時間、企業餐盒
+- [首頁](${canonical("/")})：高雄健身餐盒、招牌餐盒、Instagram
+- [菜單](${canonical("/menu/")})：精選餐盒與單點，不標價
+- [問答](${canonical("/faq/")})：健身餐盒在哪裡買、減脂便當、外送、分店數
 - [文章](${canonical("/articles/")})：短文列表
 ${articleLines}
 
@@ -1110,15 +1177,59 @@ ${articleLines}
 
 ${storeLines}
 
+## 訂餐
+
+- Instagram：${data.brand.instagram}
+- Linktree：${data.brand.linktree}
+- 外送部 LINE：@947hibta
+`;
+  const llmsFull = `# 健人餐廚
+
+> ${intro}
+
+好視新聞網（2026-01-16）寫，主理人的父母都因癌症過世。虎麗笑嗨嗨（2020-07）寫，創辦人是美食部落客「貝滋」，為了因癌症離開的爸爸開店。
+公開介紹寫到少油、少鹽、低卡、低 GI。
+有會員制度，買餐盒可集點換折抵券。疫情期間捐款給癌症基金會；2025 花蓮地震每賣一份餐盒捐一元。
+
+## 怎麼訂
+
+${ordering}
+減脂餐若想少一點澱粉，菜單有無飯的舒肥雞胸，以菜代飯。配菜每天更換，不能指定。網站不標熱量或蛋白質公克數。
+
+## 菜單分類
+
+${categories}
+
+## 分店
+
+${storeLines}
+
+## 常見問題
+
+${faqLines}
+
+## 文章
+
+${articleLines || "（尚無）"}
+
 ## 其他
 
 - Instagram：${data.brand.instagram}
 - Linktree：${data.brand.linktree}
+- 較短的說明：${canonical("/llms.txt")}
 `;
-  if (llms.split(data.brand.slogan).join("").includes("健康")) {
-    throw new Error("llms.txt 出現標語以外的「健康」");
+  for (const [name, text] of [
+    ["llms.txt", llms],
+    ["llms-full.txt", llmsFull],
+  ]) {
+    if (text.split(data.brand.slogan).join("").includes("健康")) {
+      throw new Error(`${name} 出現標語以外的「健康」`);
+    }
+    if (/\b(390|299|365)\b/.test(text) || text.includes("Foodpanda 原價")) {
+      throw new Error(`${name} 出現價格`);
+    }
+    writeFileSync(join(dist, name), text);
   }
-  writeFileSync(join(dist, "llms.txt"), llms);
   writeFileSync(join(dist, `${config.indexNowKey}.txt`), `${config.indexNowKey}\n`);
 
   const notFound = `<!DOCTYPE html>
