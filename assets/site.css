@@ -119,9 +119,13 @@ a { color: var(--ink); }
 .drop summary::after { content: " ▾"; font-size: 0.7rem; }
 .drop ul {
   display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
-  min-width: 12rem; margin: 0; padding: 0.35rem 0; list-style: none;
+  min-width: 12rem; max-height: min(70vh, 28rem); overflow: auto;
+  margin: 0; padding: 0.35rem 0; list-style: none;
   background: var(--white); border: 1px solid var(--line); z-index: 40;
   box-shadow: 0 10px 28px rgba(42, 34, 28, 0.08);
+}
+.menu-city {
+  padding: 0.45rem 0.95rem 0.1rem; font-size: 0.72rem; letter-spacing: 0.16em; color: #6a5e52;
 }
 .drop:hover ul, .drop:focus-within ul, .drop[open] ul { display: block; }
 .drop ul a { display: block; padding: 0.5rem 0.95rem; text-decoration: none; letter-spacing: 0; font-size: 0.95rem; }
@@ -266,7 +270,8 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
 .foot { display: grid; gap: 1.4rem; }
 @media (min-width: 760px) { .foot { grid-template-columns: 1.2fr 0.8fr 1fr; } }
 .foot-logo { width: 150px; height: auto; margin-bottom: 0.8rem; }
-.foot-label { letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.72rem; opacity: 0.75; }
+.foot-label { letter-spacing: 0.18em; font-size: 0.72rem; opacity: 0.75; margin: 0.85rem 0 0.15rem; }
+.foot nav .foot-label:first-child { margin-top: 0; }
 .foot nav a { display: block; padding: 0.15rem 0; }
 .fine { opacity: 0.75; font-size: 0.8rem; margin-top: 1.6rem; }
 
@@ -464,6 +469,13 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   letter-spacing: 0.06em; margin: 0 0 0.4rem; color: #2a221c;
 }
 .seo p { margin: 0.3rem 0; }
+.area-list {
+  list-style: none; margin: 0.75rem 0 0; padding: 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem 1.2rem;
+}
+.area-list li { display: flex; gap: 0.55rem; align-items: baseline; margin: 0; }
+.area-name { flex: none; font-weight: 700; color: #2a221c; min-width: 2.5em; }
+.area-shops a, .nowrap { white-space: nowrap; }
 
 .ig-board { padding: 1.45rem 1.15rem 0.4rem; text-align: center; }
 .ig-board h2 { font-weight: 700; margin: 0; letter-spacing: 0.02em; }
@@ -509,7 +521,7 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 .order-band p { width: min(100%, 36rem); margin: 0.7rem auto; }
 
 @media (max-width: 800px) {
-  .split-hero, .split-info, .sig-grid { grid-template-columns: 1fr; }
+  .split-hero, .split-info, .sig-grid, .area-list { grid-template-columns: 1fr; }
   .ig-mosaic { grid-template-columns: 1fr 1fr; }
   .sig-line { min-height: 0; }
   .hero-shot, .hero-shot img { min-height: 280px; }
