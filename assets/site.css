@@ -123,22 +123,19 @@ a { color: var(--ink); }
   display: inline-flex; align-items: center; cursor: pointer; background: transparent; border: 0;
 }
 .nav > a[aria-current="page"], .drop summary[aria-current="true"] { box-shadow: inset 0 -1px 0 var(--ink); }
-.nav-fold { display: flex; justify-content: center; min-width: 0; }
-.nav-fold > summary {
-  display: none; list-style: none; cursor: pointer; min-height: 44px;
-  align-items: center; letter-spacing: 0.08em; padding: 0 0.7rem;
-}
-.nav-fold > summary::-webkit-details-marker { display: none; }
+.nav-break { display: none; }
 @media (max-width: 720px) {
   .bar {
     grid-template-columns: 1fr auto;
     grid-template-areas: "logo pill" "nav nav";
   }
   .brand { grid-area: logo; }
-  .nav-fold { grid-area: nav; display: block; }
-  .nav-fold > summary { display: inline-flex; }
-  .nav-fold:not([open]) .nav { display: none; }
-  .nav { justify-content: flex-start; flex-wrap: wrap; }
+  .nav {
+    grid-area: nav; justify-content: center; flex-wrap: wrap;
+    gap: 0.15rem 0.1rem;
+  }
+  .nav > a, .drop summary { padding: 0 0.55rem; }
+  .nav-break { display: block; flex-basis: 100%; height: 0; }
   .order-pill { grid-area: pill; }
   .brand img { height: 40px; }
 }
@@ -164,7 +161,14 @@ a { color: var(--ink); }
 .drop ul a { display: block; padding: 0.5rem 0.95rem; text-decoration: none; letter-spacing: 0; font-size: 0.95rem; }
 .drop ul a:hover { background: #f2f2f2; }
 @media (max-width: 720px) {
-  .drop > ul { position: static; transform: none; border: 0; background: transparent; text-align: center; box-shadow: none; }
+  .nav { position: relative; }
+  .drop { position: static; }
+  .drop > ul {
+    position: absolute; top: 100%; left: 0; right: 0; transform: none;
+    min-width: 0; background: #f4efe6; text-align: center;
+    border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(42, 34, 28, 0.08);
+  }
+  body.home .drop > ul { background: #f8f3ec; }
 }
 
 .page { padding: 2.5rem 0 4.5rem; }

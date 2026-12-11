@@ -412,10 +412,11 @@ function nav(path) {
       <ul>${groupedStoreMenu(path)}</ul>
     </details>`,
     item("/story/", "品牌故事"),
+    item("/franchise/", "加盟"),
+    `<span class="nav-break" aria-hidden="true"></span>`,
     item("/news/", "最新消息"),
     item("/faq/", "常見問題"),
     item("/articles/", "文章"),
-    item("/franchise/", "加盟"),
   ].join("");
 }
 
@@ -510,10 +511,7 @@ ${jsonScript(graph)}
     <span class="brand-mark">${sizedImg(path, "/images/logo-smile-mark-terra.png", "")}</span>
     <span class="brand-name">健·人餐廚</span>
   </a>
-  <details class="nav-fold">
-    <summary>選單</summary>
-    <nav class="nav" aria-label="主要">${nav(path)}</nav>
-  </details>
+  <nav class="nav" aria-label="主要">${nav(path)}</nav>
   <a class="order-pill" href="${siteHref(path, "/#order")}">線上訂餐</a>
 </div></header>
 <main id="main">
