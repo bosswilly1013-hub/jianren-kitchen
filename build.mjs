@@ -400,6 +400,7 @@ function nav(path) {
       (href === "/story/" && path.startsWith("/story")) ||
       (href === "/news/" && path.startsWith("/news")) ||
       (href === "/faq/" && path.startsWith("/faq")) ||
+      (href === "/franchise/" && path.startsWith("/franchise")) ||
       (href === "/articles/" && path.startsWith("/articles"));
     return `<a href="${siteHref(path, href)}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
   };
@@ -414,6 +415,7 @@ function nav(path) {
     item("/news/", "最新消息"),
     item("/faq/", "常見問題"),
     item("/articles/", "文章"),
+    item("/franchise/", "加盟"),
   ].join("");
 }
 
@@ -425,6 +427,7 @@ function footer(path) {
     ["/news/", "最新消息"],
     ["/faq/", "常見問題"],
     ["/articles/", "文章"],
+    ["/franchise/", "加盟"],
     ["/#order", "線上訂餐"],
   ]
     .map(([href, label]) => `<a href="${siteHref(path, href)}">${label}</a>`)
@@ -1608,6 +1611,154 @@ ${articleLines || "（尚無）"}
   writeFileSync(join(dist, "404.html"), notFound);
 }
 
+// 加盟留資料表單送到哪裡。留空時，表單只會顯示「目前無法送出」。
+// 兩種接法擇一（做法見 scripts/franchise-lead-setup.md）：
+//  1) Google 表單：action 填 https://docs.google.com/forms/d/e/<表單ID>/formResponse，
+//     fields 換成各題的 entry.xxxxxxx。
+//  2) Apps Script 網頁應用程式：action 填 /exec 網址，fields 照預設名稱即可。
+// 這裡只放公開網址，不放任何金鑰。
+const FRANCHISE_FORM = {
+  action: "",
+  fields: {
+    name: "name",
+    phone: "phone",
+    line: "line",
+    area: "area",
+    note: "note",
+    consent: "consent",
+  },
+};
+
+function franchisePage() {
+  const path = "/franchise/";
+  const f = FRANCHISE_FORM.fields;
+  const body = `
+  <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 加盟</p>
+  <h1>高雄地區開放加盟</h1>
+  <p class="fr-lead" id="fr-lead">留下聯絡方式，我們會主動與您聯繫。</p>
+  <form class="fr-form" id="franchise-form" method="post" action="${escapeHtml(FRANCHISE_FORM.action)}" data-fields='${escapeHtml(JSON.stringify(f))}' novalidate>
+    <div class="fr-row">
+      <label for="fr-name">姓名 <span class="fr-req">必填</span></label>
+      <input id="fr-name" name="${f.name}" type="text" autocomplete="name" required maxlength="40">
+      <p class="fr-err" data-for="fr-name" role="alert"></p>
+    </div>
+    <div class="fr-row">
+      <label for="fr-phone">手機 <span class="fr-req">必填</span></label>
+      <input id="fr-phone" name="${f.phone}" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678" required maxlength="14">
+      <p class="fr-err" data-for="fr-phone" role="alert"></p>
+    </div>
+    <div class="fr-row">
+      <label for="fr-line">LINE ID <span class="fr-opt">選填</span></label>
+      <input id="fr-line" name="${f.line}" type="text" autocomplete="off" maxlength="60">
+    </div>
+    <div class="fr-row">
+      <label for="fr-area">想開店的區域 <span class="fr-opt">選填</span></label>
+      <input id="fr-area" name="${f.area}" type="text" maxlength="80">
+    </div>
+    <div class="fr-row">
+      <label for="fr-note">備註 <span class="fr-opt">選填</span></label>
+      <textarea id="fr-note" name="${f.note}" rows="4" maxlength="500"></textarea>
+    </div>
+    <p class="fr-privacy">您留下的資料只用於加盟聯繫，不會提供給第三方。</p>
+    <div class="fr-row fr-consent">
+      <input id="fr-consent" name="${f.consent}" type="checkbox" value="已同意" required>
+      <label for="fr-consent">我同意提供上述資料，作為加盟聯繫使用</label>
+      <p class="fr-err" data-for="fr-consent" role="alert"></p>
+    </div>
+    <p class="fr-err fr-fail" id="fr-fail" role="alert"></p>
+    <button class="button fr-submit" type="submit"><span>送出</span><span class="btn-arrow"></span></button>
+  </form>
+  <div class="fr-thanks" id="fr-thanks" role="status" tabindex="-1" hidden>
+    <h2>謝謝您</h2>
+    <p>已收到您的資料，我們會主動與您聯繫。</p>
+    <p><a href="${rel(path, "/")}">回首頁</a></p>
+  </div>
+  <script>
+(function () {
+  var form = document.getElementById("franchise-form");
+  var thanks = document.getElementById("fr-thanks");
+  var fail = document.getElementById("fr-fail");
+  var fields = JSON.parse(form.getAttribute("data-fields"));
+  var action = form.getAttribute("action");
+  var demo = /[?&]demo=1(&|$)/.test(location.search);
+  function show(id, msg) {
+    var el = form.querySelector('[data-for="' + id + '"]');
+    if (el) el.textContent = msg;
+    var input = document.getElementById(id);
+    if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+  function done() {
+    form.hidden = true;
+    document.getElementById("fr-lead").hidden = true;
+    thanks.hidden = false;
+    thanks.focus();
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    fail.textContent = "";
+    var name = document.getElementById("fr-name").value.trim();
+    var phone = document.getElementById("fr-phone").value.replace(/[\\s\\-()]/g, "");
+    var ok = true;
+    show("fr-name", name ? "" : "請填姓名");
+    if (!name) ok = false;
+    var phoneOk = /^(09\\d{8}|\\+?8869\\d{8})$/.test(phone);
+    show("fr-phone", phoneOk ? "" : "請填正確的手機號碼，例如 0912345678");
+    if (!phoneOk) ok = false;
+    var consent = document.getElementById("fr-consent").checked;
+    show("fr-consent", consent ? "" : "請勾選同意才能送出");
+    if (!consent) ok = false;
+    if (!ok) {
+      var bad = form.querySelector('[aria-invalid="true"]');
+      if (bad) bad.focus();
+      return;
+    }
+    phone = phone.replace(/^\\+?886/, "0");
+    if (!action) {
+      if (demo) { done(); return; }
+      fail.textContent = "目前無法送出，請稍後再試。";
+      return;
+    }
+    var params = new URLSearchParams();
+    params.append(fields.name, name);
+    params.append(fields.phone, phone);
+    params.append(fields.line, document.getElementById("fr-line").value.trim());
+    params.append(fields.area, document.getElementById("fr-area").value.trim());
+    params.append(fields.note, document.getElementById("fr-note").value.trim());
+    params.append(fields.consent, "已同意");
+    var btn = form.querySelector("button[type=submit]");
+    btn.disabled = true;
+    fetch(action, { method: "POST", mode: "no-cors", body: params })
+      .then(done)
+      .catch(function () {
+        btn.disabled = false;
+        fail.textContent = "送出失敗，請稍後再試。";
+      });
+  });
+})();
+  </script>`;
+  writePage(
+    path,
+    layout({
+      title: "高雄地區開放加盟｜健人餐廚",
+      description: "高雄地區開放加盟。留下聯絡方式，我們會主動與您聯繫。",
+      path,
+      body,
+      graph: [
+        orgNode(),
+        {
+          "@type": "WebPage",
+          name: "高雄地區開放加盟",
+          description: "高雄地區開放加盟。留下聯絡方式，我們會主動與您聯繫。",
+          url: canonical(path),
+          isPartOf: { "@id": `${canonical("/")}#website` },
+        },
+        crumbs([{ name: "首頁", path: "/" }, { name: "加盟", path }]),
+      ],
+    }),
+    "2026-12-11",
+  );
+}
+
 function groupOrderPage() {
   const path = "/group-order/";
   const byShort = (short) => data.stores.find((store) => store.short === short);
@@ -1684,6 +1835,7 @@ function main() {
   storyPage();
   newsPage();
   faqPage();
+  franchisePage();
   articlesPages(articles);
   writeSeoFiles(articles);
 

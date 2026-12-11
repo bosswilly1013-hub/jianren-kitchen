@@ -113,6 +113,21 @@ const lettuceAt = home.indexOf("ig2-lettuce.webp");
 if (!(nourishAt !== -1 && nourishAt < saladAt && saladAt < lettuceAt)) fail("海報順序不是 natural、salad、lettuce 開頭");
 if (home.includes("只做高雄")) fail("首頁仍寫只做高雄");
 
+
+// 2026-12-11：加盟留資料頁
+{
+  const fr = readFileSync(join(dist, "franchise/index.html"), "utf8");
+  for (const bit of ["高雄地區開放加盟", "留下聯絡方式，我們會主動與您聯繫。", "您留下的資料只用於加盟聯繫，不會提供給第三方。", 'id="fr-consent"', "google-site-verification"]) {
+    if (!fr.includes(bit)) fail(`加盟頁缺少 ${bit}`);
+  }
+  if ((fr.match(/google-site-verification/g) || []).length !== 2) fail("加盟頁驗證標記不是兩個");
+  for (const bad of ["加盟金", "總投資", "第一名", "保證", "回本", "獲利"]) {
+    if (fr.includes(bad)) fail(`加盟頁不該出現：${bad}`);
+  }
+  if (!readFileSync(join(dist, "sitemap.xml"), "utf8").includes("/franchise/")) fail("sitemap 缺少加盟頁");
+  if (!home.includes("franchise/")) fail("選單或頁尾缺少加盟");
+}
+
 for (const store of data.stores) {
   const html = readFileSync(join(dist, `stores/${slugs[store.short]}/index.html`), "utf8");
   const bits = [store.address, store.phone, "營業時間以門市公告為準"];

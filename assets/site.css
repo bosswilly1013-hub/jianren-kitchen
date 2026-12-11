@@ -637,3 +637,29 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   .mi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem 1.1rem; }
   .mi-body h3 { font-size: 1.12rem; }
 }
+
+/* 加盟留資料表單 */
+.fr-lead { font-size: 1.15rem; margin: 0 0 1.6rem; }
+.fr-form, .fr-thanks { max-width: 34rem; }
+.fr-row { margin: 0 0 1.15rem; }
+.fr-row label { display: block; font-weight: 600; margin: 0 0 0.3rem; }
+.fr-req { color: var(--terra-deep); font-size: 0.78rem; font-weight: 400; margin-left: 0.4rem; letter-spacing: 0.06em; }
+.fr-opt { color: var(--muted); font-size: 0.78rem; font-weight: 400; margin-left: 0.4rem; letter-spacing: 0.06em; }
+.fr-form input[type="text"], .fr-form input[type="tel"], .fr-form textarea {
+  display: block; width: 100%; min-height: 46px; padding: 0.6rem 0.75rem;
+  font: inherit; font-size: 1rem; color: var(--ink);
+  background: var(--white); border: 1px solid var(--ink); border-radius: 0;
+}
+.fr-form textarea { resize: vertical; }
+.fr-form input:focus-visible, .fr-form textarea:focus-visible, .fr-form button:focus-visible { outline: 2px solid var(--terra-deep); outline-offset: 2px; }
+.fr-form [aria-invalid="true"] { border-color: var(--terra-deep); border-width: 2px; }
+.fr-err { color: var(--terra-deep); font-size: 0.92rem; margin: 0.3rem 0 0; min-height: 0; }
+.fr-err:empty { display: none; }
+.fr-privacy { color: var(--muted); font-size: 0.92rem; margin: 1.4rem 0 0.6rem; }
+.fr-consent { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.15rem 0.6rem; align-items: start; }
+.fr-consent input { width: 1.25rem; height: 1.25rem; margin: 0.25rem 0 0; accent-color: var(--terra-deep); }
+.fr-consent label { font-weight: 400; margin: 0; }
+.fr-consent .fr-err { grid-column: 2; }
+.fr-submit { border-radius: 0; cursor: pointer; font-family: inherit; width: 100%; max-width: 20rem; margin-top: 0.4rem; }
+.fr-submit:disabled { opacity: 0.6; cursor: wait; }
+.fr-thanks h2 { margin-top: 0.4rem; }
