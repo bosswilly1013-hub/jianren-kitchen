@@ -429,8 +429,8 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   grid-template-columns: 1.05fr 0.78fr 0.82fr 1fr;
   grid-template-areas:
     "copy copy broc chick"
-    "tom sal berry berry"
-    "script egg green claim";
+    "tom sal green green"
+    "script egg claim claim";
   gap: 0.45rem;
 }
 .fresh-copy { grid-area: copy; align-self: end; padding: 0.2rem 0.3rem 0.4rem; }
@@ -445,9 +445,8 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 .tile-chick { grid-area: chick; aspect-ratio: 3 / 4; }
 .tile-tom { grid-area: tom; aspect-ratio: 1; object-position: center; }
 .tile-sal { grid-area: sal; aspect-ratio: 3 / 4; }
-.tile-berry { grid-area: berry; aspect-ratio: 16 / 10; min-height: 180px; }
 .tile-egg { grid-area: egg; aspect-ratio: 3 / 4; }
-.tile-green { grid-area: green; aspect-ratio: 1; }
+.tile-green { grid-area: green; aspect-ratio: 16 / 10; min-height: 180px; object-position: center; }
 .fresh-script {
   grid-area: script; background: #b24a28; color: #f6f1e8; border-radius: 18px;
   display: grid; place-items: center; text-align: center; padding: 1rem;
@@ -555,8 +554,8 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
       "copy copy"
       "broc chick"
       "tom sal"
-      "berry egg"
-      "script green"
+      "green green"
+      "script egg"
       "claim claim";
   }
   .ig-mosaic { grid-template-columns: 1fr 1fr; }

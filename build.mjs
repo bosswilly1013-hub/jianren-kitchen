@@ -503,7 +503,6 @@ function homePage(articles) {
   const posterEgg = toWebp("brand/posters/egg.jpg", "images/poster-egg.webp", 900);
   const posterChick = toWebp("brand/posters/chicken.jpg", "images/poster-chicken.webp", 900);
   const tomato = toWebp("brand/produce/tomato.jpg", "images/produce-tomato.webp", 1000);
-  const berries = toWebp("brand/food/blueberries.jpg", "images/food-blueberries.webp", 1000);
   const greens = toWebp("brand/produce/greens.jpg", "images/produce-greens.webp", 1000);
   const igUrl = data.brand.instagram;
   const latest = articles
@@ -558,17 +557,21 @@ function homePage(articles) {
         <img class="tile tile-chick" src="${rel(path, posterChick)}" alt="烤雞胸海報">
         <img class="tile tile-tom" src="${rel(path, tomato)}" alt="紅番茄">
         <img class="tile tile-sal" src="${rel(path, posterSalmon)}" alt="鮭魚排海報">
-        <img class="tile tile-berry" src="${rel(path, berries)}" alt="藍紫色藍莓">
+        <img class="tile tile-green" src="${rel(path, greens)}" alt="綜合沙拉：紅蘿蔔、葉菜與小黃瓜">
         <div class="fresh-script">
           <p>Eat More Green.<br>Fuel Your Body Right.</p>
         </div>
         <img class="tile tile-egg" src="${rel(path, posterEgg)}" alt="雞蛋與溏心蛋海報">
-        <img class="tile tile-green" src="${rel(path, greens)}" alt="綜合沙拉：紅蘿蔔、葉菜與小黃瓜">
         <div class="fresh-claim">
           <h3>產地直送・新鮮現做</h3>
           <p>當日蔬菜、舒肥與炙烤。配菜每天更換。</p>
         </div>
       </div>
+    </section>
+    <section class="ig-board" aria-labelledby="ig-title">
+      <h2 id="ig-title">From our Instagram</h2>
+      <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
+      <ul class="ig-mosaic">${igPosters}</ul>
     </section>
     <section class="sig">
       <h2>招牌餐盒 <span>/ Signature Boxes</span></h2>
@@ -583,11 +586,6 @@ function homePage(articles) {
         <p>高雄健身餐盒、高蛋白餐盒、低脂便當。想少一點澱粉，也有無飯的舒肥雞胸。減脂餐走少油、少鹽，配菜每天更換。</p>
         <p>外食時間短，上班日想吃得清爽，健身後想補蛋白質，都可以。高雄 8 間店，從頁首「分店」選最近的一間，走 LINE、Foodpanda 或 Uber Eats。</p>
       </div>
-    </section>
-    <section class="ig-board" aria-labelledby="ig-title">
-      <h2 id="ig-title">From our Instagram</h2>
-      <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
-      <ul class="ig-mosaic">${igPosters}</ul>
     </section>
     <section class="split-info">
       <div>
