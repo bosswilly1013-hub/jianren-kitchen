@@ -126,6 +126,24 @@ if (home.includes("只做高雄")) fail("首頁仍寫只做高雄");
   }
   if (!readFileSync(join(dist, "sitemap.xml"), "utf8").includes("/franchise/")) fail("sitemap 缺少加盟頁");
   if (!home.includes("franchise/")) fail("選單或頁尾缺少加盟");
+  // 2026-12-11：加盟篩選題（單選、必填），位置在想開店的區域之後、備註之前
+  const qs = [
+    ["預計可投入資金", ["50 萬以下", "50–100 萬", "100–200 萬", "200 萬以上"]],
+    ["預計多久開店", ["3 個月內", "半年內", "一年內", "還在了解"]],
+    ["店面", ["已經有店面", "正在找", "還沒開始找"]],
+    ["餐飲經驗", ["自己開過店", "在餐飲業工作過", "沒有"]],
+    ["經營方式", ["全職親自顧店", "請人經營", "還不確定"]],
+  ];
+  let prev = fr.indexOf('id="fr-area"');
+  const noteAt = fr.indexOf('id="fr-note"');
+  for (const [label, opts] of qs) {
+    const at = fr.indexOf(`${label} <span class="fr-req">必填</span></legend>`);
+    if (at === -1) fail(`加盟頁缺少篩選題：${label}`);
+    if (!(prev < at && at < noteAt)) fail(`加盟頁篩選題位置或順序不對：${label}`);
+    prev = at;
+    for (const o of opts) if (!fr.includes(`> <span>${o}</span></label>`)) fail(`加盟頁缺少選項：${label} ${o}`);
+  }
+  if ((fr.match(/type="radio"/g) || []).length !== qs.reduce((n, q) => n + q[1].length, 0)) fail("加盟頁單選題選項數量不對");
 }
 
 for (const store of data.stores) {

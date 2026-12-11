@@ -1624,14 +1624,41 @@ const FRANCHISE_FORM = {
     phone: "phone",
     line: "line",
     area: "area",
+    funds: "funds",
+    timing: "timing",
+    premises: "premises",
+    experience: "experience",
+    operation: "operation",
     note: "note",
     consent: "consent",
   },
 };
 
+// 加盟篩選題（2026-12-11 依 Willy 指示加入，單選、必填）。順序同試算表欄位。
+const FRANCHISE_QUESTIONS = [
+  { key: "funds", label: "預計可投入資金", options: ["50 萬以下", "50–100 萬", "100–200 萬", "200 萬以上"] },
+  { key: "timing", label: "預計多久開店", options: ["3 個月內", "半年內", "一年內", "還在了解"] },
+  { key: "premises", label: "店面", options: ["已經有店面", "正在找", "還沒開始找"] },
+  { key: "experience", label: "餐飲經驗", options: ["自己開過店", "在餐飲業工作過", "沒有"] },
+  { key: "operation", label: "經營方式", options: ["全職親自顧店", "請人經營", "還不確定"] },
+];
+
 function franchisePage() {
   const path = "/franchise/";
   const f = FRANCHISE_FORM.fields;
+  const questions = FRANCHISE_QUESTIONS.map(
+    (q) => `    <fieldset class="fr-row fr-q" id="fr-${q.key}" aria-describedby="fr-${q.key}-err">
+      <legend>${q.label} <span class="fr-req">必填</span></legend>
+      <div class="fr-opts">
+${q.options
+  .map(
+    (opt, i) => `        <label class="fr-opt-item"><input type="radio" name="${f[q.key]}" value="${escapeHtml(opt)}" required${i === 0 ? ` id="fr-${q.key}-0"` : ""}> <span>${opt}</span></label>`,
+  )
+  .join("\n")}
+      </div>
+      <p class="fr-err" id="fr-${q.key}-err" data-for="fr-${q.key}" role="alert"></p>
+    </fieldset>`,
+  ).join("\n");
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 加盟</p>
   <h1>高雄地區開放加盟</h1>
@@ -1655,6 +1682,7 @@ function franchisePage() {
       <label for="fr-area">想開店的區域 <span class="fr-opt">選填</span></label>
       <input id="fr-area" name="${f.area}" type="text" maxlength="80">
     </div>
+${questions}
     <div class="fr-row">
       <label for="fr-note">備註 <span class="fr-opt">選填</span></label>
       <textarea id="fr-note" name="${f.note}" rows="4" maxlength="500"></textarea>
@@ -1687,6 +1715,20 @@ function franchisePage() {
     var input = document.getElementById(id);
     if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
   }
+  var questions = ["funds", "timing", "premises", "experience", "operation"];
+  function picked(q) {
+    var el = form.querySelector('input[name="' + fields[q] + '"]:checked');
+    return el ? el.value : "";
+  }
+  questions.forEach(function (q) {
+    var group = document.getElementById("fr-" + q);
+    group.addEventListener("change", function () {
+      if (picked(q)) {
+        group.removeAttribute("aria-invalid");
+        show("fr-" + q, "");
+      }
+    });
+  });
   function done() {
     form.hidden = true;
     document.getElementById("fr-lead").hidden = true;
@@ -1704,11 +1746,20 @@ function franchisePage() {
     var phoneOk = /^(09\\d{8}|\\+?8869\\d{8})$/.test(phone);
     show("fr-phone", phoneOk ? "" : "請填正確的手機號碼，例如 0912345678");
     if (!phoneOk) ok = false;
+    questions.forEach(function (q) {
+      var group = document.getElementById("fr-" + q);
+      var answered = !!picked(q);
+      show("fr-" + q, answered ? "" : "請選一個");
+      if (answered) group.removeAttribute("aria-invalid");
+      else group.setAttribute("aria-invalid", "true");
+      if (!answered) ok = false;
+    });
     var consent = document.getElementById("fr-consent").checked;
     show("fr-consent", consent ? "" : "請勾選同意才能送出");
     if (!consent) ok = false;
     if (!ok) {
       var bad = form.querySelector('[aria-invalid="true"]');
+      if (bad && bad.tagName === "FIELDSET") bad = bad.querySelector("input");
       if (bad) bad.focus();
       return;
     }
@@ -1723,6 +1774,9 @@ function franchisePage() {
     params.append(fields.phone, phone);
     params.append(fields.line, document.getElementById("fr-line").value.trim());
     params.append(fields.area, document.getElementById("fr-area").value.trim());
+    questions.forEach(function (q) {
+      params.append(fields[q], picked(q));
+    });
     params.append(fields.note, document.getElementById("fr-note").value.trim());
     params.append(fields.consent, "已同意");
     var btn = form.querySelector("button[type=submit]");
