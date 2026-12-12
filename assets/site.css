@@ -860,3 +860,9 @@ body.home .fine { margin-top: 1rem; }
 /* 首頁門市外觀照：依原比例完整顯示，招牌「健·人餐廚」不被裁掉 */
 body.home .split-hero-store .cv-store { aspect-ratio: auto; height: auto; max-height: none; }
 body.home .cv-store img { height: auto; object-fit: fill; object-position: center; }
+
+/* 首頁門市外觀：改成循環影片，依原比例完整顯示，招牌不被裁掉 */
+body.home .cv-store video.store-media { display: block; width: 100%; height: auto; max-width: none; }
+body.home .cv-store img.store-poster { display: none; width: 100%; height: auto; max-width: none; }
+.reduce-motion body.home .cv-store video.store-media { display: none; }
+.reduce-motion body.home .cv-store img.store-poster { display: block; }

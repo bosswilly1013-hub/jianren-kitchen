@@ -534,12 +534,30 @@ ${hero}
   function applyMotion() {
     var reduce = !!(mq && mq.matches);
     document.documentElement.classList.toggle("reduce-motion", reduce);
-    document.querySelectorAll("video.hero2-media").forEach(function (v) {
-      if (reduce) { v.pause(); v.removeAttribute("autoplay"); }
-      else { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    document.querySelectorAll("video.hero2-media, video.store-media").forEach(function (v) {
+      if (reduce) { v.pause(); v.removeAttribute("autoplay"); return; }
+      v.muted = true; v.defaultMuted = true; v.loop = true;
+      if (!v.__loopGuard) {
+        v.__loopGuard = true;
+        // 若瀏覽器沒有照 loop 屬性重播，播完時從頭再播，讓上下兩支影片一直循環
+        v.addEventListener("ended", function () {
+          if (document.documentElement.classList.contains("reduce-motion")) return;
+          try { v.currentTime = 0; } catch (e) {}
+          var q = v.play(); if (q && q.catch) q.catch(function () {});
+        });
+        // 從背景分頁切回來時，若影片停住就繼續播放
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible" && v.paused && !document.documentElement.classList.contains("reduce-motion")) {
+            var r = v.play(); if (r && r.catch) r.catch(function () {});
+          }
+        });
+      }
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
     });
   }
   applyMotion();
+  // 門市影片在這段程式後面才出現，頁面解析完再套用一次
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyMotion);
   if (mq && mq.addEventListener) mq.addEventListener("change", applyMotion);
 
   var navEl = document.querySelector(".nav");
@@ -982,7 +1000,7 @@ function homePage(articles) {
     </li>`;
   const heroHtml = `
   <section class="hero2" aria-label="健·人餐廚">
-    <video class="hero2-media" autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster="${rel(path, "/assets/video/hero-poster.webp")}" aria-label="健·人餐廚品牌影片：橘紅色牆面上的光影">
+    <video class="hero2-media" autoplay muted loop playsinline webkit-playsinline preload="metadata" width="1280" height="720" poster="${rel(path, "/assets/video/hero-poster.webp")}" aria-label="健·人餐廚品牌影片：橘紅色牆面上的光影">
       <source src="${rel(path, "/assets/video/hero.webm")}" type="video/webm">
       <source src="${rel(path, "/assets/video/hero.mp4")}" type="video/mp4">
     </video>
@@ -1004,7 +1022,11 @@ order">線上訂餐</a>
   <div class="home-shell">
     <section class="split-hero split-hero-store">
       <figure class="cv-cell cv-store">
-        ${sizedImg(path, coverStore, "健·人餐廚門市外觀夜景：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together.")}
+        <video class="store-media" autoplay muted loop playsinline webkit-playsinline preload="metadata" width="1176" height="1338" poster="${rel(path, "/assets/video/store-poster.webp")}" aria-label="健·人餐廚門市外觀夜景影片：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together.">
+          <source src="${rel(path, "/assets/video/store.webm")}" type="video/webm">
+          <source src="${rel(path, "/assets/video/store.mp4")}" type="video/mp4">
+        </video>
+        <img class="store-poster" src="${rel(path, "/assets/video/store-poster.webp")}" width="1176" height="1338" alt="健·人餐廚門市外觀夜景：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together." loading="lazy" decoding="async">
       </figure>
     </section>
     <section class="cv-posters" aria-label="餐盒海報">
