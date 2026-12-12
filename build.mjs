@@ -803,6 +803,8 @@ function writePage(path, html, lastmod, options = {}) {
   pages.push({ path, lastmod, sitemap: options.sitemap !== false });
 }
 
+const BRAND_DISH_IMAGES = ["/images/dish-grill.webp", "/images/dish-breast.webp"];
+
 function restaurantNode(store) {
   const path = storePath(store);
   const slug = SLUG[store.short];
@@ -840,7 +842,7 @@ function restaurantNode(store) {
       orderChannels(store).length ? `外送查到 ${orderChannels(store).join("、")}。` : "這次沒查到外送平台連結。",
       `地址 ${store.address}，電話 ${store.phone}。`,
       store.hours_summary
-        ? `${store.hours_source && store.hours_source !== "Google 地圖" ? store.hours_source : `Google 地圖（${store.google_data_captured}）`}：${store.hours_summary}。`
+        ? `${store.hours_source && store.hours_source !== "Google 地圖" ? store.hours_source : `Google 地圖（${store.hours_date || store.google_data_captured}）`}：${store.hours_summary}。`
         : "",
       hoursNote(store),
       store.short === "中正店" ? "Google 地圖店名為「健.人餐廚（中正店）」。" : "",
@@ -860,6 +862,8 @@ function restaurantNode(store) {
   }
   if (store.google_name !== displayName(store)) node.alternateName = store.google_name;
   if (photo) node.image = canonical(`/images/stores/${slug}${extname(photo)}`);
+  // 目前沒有各店自己的照片：用品牌官方 IG 的餐點照片當代表圖，之後有各店照片會優先用上面那張。
+  else node.image = BRAND_DISH_IMAGES.map((file) => canonical(file));
   return node;
 }
 
@@ -878,7 +882,8 @@ function orgNode() {
       { "@type": "City", name: "新竹市" },
       { "@type": "City", name: "竹北市" },
     ],
-    sameAs: [data.brand.instagram, data.brand.linktree],
+    image: [canonical("/images/cover-storefront.webp"), ...BRAND_DISH_IMAGES.map((file) => canonical(file))],
+    sameAs: [data.brand.instagram, data.brand.linktree, data.brand.foodpanda_chain].filter(Boolean),
     subOrganization: data.stores.map((store) => ({ "@id": `${canonical(storePath(store))}#restaurant` })),
     description:
       "健人餐廚，2019 年創立，賣健身餐盒、高蛋白便當和低脂便當。高雄 8 間（左營、三民、苓雅、前鎮、新興、鳳山），新竹市有竹科、馬偕、巨城，竹北成功店就是原來的嘉豐店。招牌是炙烤蜜香雞腿，也有舒肥雞胸。",
@@ -1200,7 +1205,7 @@ function storePage(store) {
   const hoursLead = store.hours_summary
     ? store.hours_source && store.hours_source !== "Google 地圖"
       ? `${store.hours_source}：${store.hours_summary}`
-      : `Google 地圖（${store.google_data_captured}）：${store.hours_summary}`
+      : `Google 地圖（${store.hours_date || store.google_data_captured}）：${store.hours_summary}`
     : "這次沒有查到一份各來源一致的每週時間，所以不列。";
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / ${escapeHtml(store.short)}</p>
@@ -1260,7 +1265,7 @@ function storePage(store) {
         crumbs([{ name: "首頁", path: "/" }, { name: store.short, path }]),
       ],
     }),
-    "2026-12-11",
+    "2026-12-12",
   );
 }
 
@@ -1347,7 +1352,8 @@ function menuPage() {
     <a href="${rel(path, menuBoard)}" target="_blank" rel="noopener">${sizedImg(path, menuBoard, "健·人餐廚菜單：首選餐盒、餐盒、蔬食餐盒、單點品項與飲品")}</a>
     <figcaption>點圖片可以看大圖。</figcaption>
   </figure>
-  ${onlineMenuSections(path)}`;
+  ${onlineMenuSections(path)}
+  <p class="info-more">挑餐盒、訂餐的說明：<a href="${rel(path, "/guide/how-to-order-healthy-bento/")}">健康餐盒怎麼訂</a>、<a href="${rel(path, "/guide/office-worker-lunch-bento-guide/")}">上班族健康便當怎麼訂</a>。</p>`;
   const menuLd = {
     "@type": "Menu",
     "@id": `${canonical(path)}#menu`,
@@ -1377,7 +1383,7 @@ function menuPage() {
       body,
       graph: [orgNode(), menuLd, crumbs([{ name: "首頁", path: "/" }, { name: "菜單", path }])],
     }),
-    "2026-12-11",
+    "2026-12-12",
   );
 }
 
@@ -1389,7 +1395,7 @@ function faqEntries() {
       `${displayName(store)}（${district(store)}，${store.address}，${store.phone}）：${store.hours_summary}。頁面 ${canonical(storePath(store))}`,
   );
   const hsinchuLines = hsinchu.map((store) => {
-    const hours = store.hours_summary ? `${store.hours_source || "公開頁面"}：${store.hours_summary}` : "這次沒有列每週營業時間";
+    const hours = store.hours_summary ? `${store.hours_source || "公開頁面"}（${store.hours_date || store.google_data_captured}）：${store.hours_summary}` : "這次沒有列每週營業時間";
     return `${displayName(store)}（${store.address}，${store.phone}）：${hours}。頁面 ${canonical(storePath(store))}`;
   });
   const lineLines = data.stores
@@ -1406,7 +1412,7 @@ function faqEntries() {
     },
     {
       q: "有哪些分店、各店營業時間？",
-      a: `${storeLines.join("\n")}\n以上高雄 8 間是 Google 地圖 2026-12-10 的顯示。多家店的週六被標成特殊營業時間。文自店那天的週日（12/13）休息，也標成特殊營業時間；虎麗笑嗨嗨（2025-01）寫文自店週一到週日都營業，平常週日是否休息還要確認。鳳山店 Google 寫週六、週日休息，AutoReserve 寫週日有營業，Foodpanda 只列週一到週五接單。\n${hsinchuLines.join("\n")}\n竹科店的每週時間依 Chew Map，與愛食記當日營業一致。馬偕、巨城、成功三間，各來源的時段對不起來，頁面不列。營業時間以門市公告為準。`,
+      a: `${storeLines.join("\n")}\n以上高雄 8 間是 Google 地圖 2026-12-10 的顯示。多家店的週六被標成特殊營業時間。文自店的週日在 Google 地圖標成特殊營業時間（休息）；虎麗笑嗨嗨（2025-01）寫文自店週一到週日都營業，平常週日是否休息還要確認。鳳山店 Google 寫週六、週日休息，AutoReserve 寫週日有營業，Foodpanda 只列週一到週五接單。\n${hsinchuLines.join("\n")}\n新竹與竹北四間的營業時間，是 2026-12-12 從各店 Google 地圖商家頁讀到的。營業時間以門市公告為準。`,
     },
     {
       q: "怎麼訂購企業餐盒？",
@@ -1457,6 +1463,15 @@ function faqPage() {
     </section>`,
     )
     .join("\n")}
+  </div>
+  <div class="prose">
+    <h2>延伸閱讀</h2>
+    <ul>
+      <li><a href="${rel(path, "/guide/kaohsiung-healthy-bento-guide/")}">高雄的健康餐盒怎麼選</a></li>
+      <li><a href="${rel(path, "/guide/office-worker-lunch-bento-guide/")}">上班族健康便當怎麼訂</a></li>
+      <li><a href="${rel(path, "/guide/how-to-order-healthy-bento/")}">健康餐盒怎麼訂：LINE、外送平台、電話</a></li>
+      <li><a href="${rel(path, "/guide/")}">全部訂餐指南</a></li>
+    </ul>
   </div>`;
   writePage(
     path,
@@ -1471,7 +1486,7 @@ function faqPage() {
         crumbs([{ name: "首頁", path: "/" }, { name: "問答", path }]),
       ],
     }),
-    "2026-12-11",
+    "2026-12-12",
   );
 }
 
@@ -1669,7 +1684,8 @@ function articlesPages(articles) {
       path: indexPath,
       body: `<p class="crumb"><a href="${rel(indexPath, "/")}">首頁</a> / 文章</p>
         <h1>文章</h1>
-        <ul class="article-list">${list || "<li>還沒有文章。</li>"}</ul>`,
+        <ul class="article-list">${list || "<li>還沒有文章。</li>"}</ul>
+        <p>另外有<a href="${rel(indexPath, "/guide/")}">訂餐指南</a>：健康餐盒怎麼選、怎麼訂。</p>`,
       graph: [
         {
           "@type": "CollectionPage",
@@ -1721,7 +1737,101 @@ function articlesPages(articles) {
   }
 }
 
-function writeSeoFiles(articles) {
+function loadGuides() {
+  const dir = join(root, "content/guide");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => {
+      const { meta, body } = parseFrontMatter(readFileSync(join(dir, file), "utf8"), file);
+      return { ...meta, file, body };
+    })
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+// 指南頁：不放首頁、不進頁首選單，只從問答、菜單、文章列表和指南首頁連過去。
+function guidePages(guides) {
+  const indexPath = "/guide/";
+  const lastmod = guides.reduce((max, guide) => (guide.date > max ? guide.date : max), "2026-12-12");
+  const list = guides
+    .map((guide) => {
+      const path = `/guide/${guide.slug}/`;
+      return `<li>
+        <a href="${rel(indexPath, path)}">${escapeHtml(guide.title)}</a>
+        <p class="muted"><time datetime="${escapeHtml(guide.date)}">${escapeHtml(guide.date)}</time></p>
+        <p>${escapeHtml(guide.description)}</p>
+      </li>`;
+    })
+    .join("\n");
+  writePage(
+    indexPath,
+    layout({
+      title: "健康餐盒、健康便當訂餐指南｜健人餐廚",
+      description: "健人餐廚的訂餐指南：健康餐盒怎麼選、上班族健康便當怎麼訂、LINE 和外送平台怎麼用。根據菜單與門市公開資料整理。",
+      path: indexPath,
+      body: `<p class="crumb"><a href="${rel(indexPath, "/")}">首頁</a> / 指南</p>
+        <h1>訂餐指南</h1>
+        <p>健康餐、健康餐盒、健康便當怎麼挑、怎麼訂。內容整理自健人餐廚的菜單和各店公開資料。想直接看餐點，到<a href="${rel(indexPath, "/menu/")}">菜單</a>；常見問題在<a href="${rel(indexPath, "/faq/")}">問答</a>。</p>
+        <ul class="article-list">${list}</ul>`,
+      graph: [
+        {
+          "@type": "CollectionPage",
+          "@id": `${canonical(indexPath)}#collection`,
+          name: "健人餐廚訂餐指南",
+          url: canonical(indexPath),
+          inLanguage: "zh-Hant",
+          hasPart: guides.map((guide) => ({ "@id": `${canonical(`/guide/${guide.slug}/`)}#article` })),
+        },
+        orgNode(),
+        crumbs([{ name: "首頁", path: "/" }, { name: "指南", path: indexPath }]),
+      ],
+    }),
+    lastmod,
+  );
+
+  for (const guide of guides) {
+    const path = `/guide/${guide.slug}/`;
+    writePage(
+      path,
+      layout({
+        title: `${guide.title}｜健人餐廚`,
+        description: guide.description,
+        path,
+        body: `<article class="prose">
+          <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / <a href="${rel(path, indexPath)}">指南</a></p>
+          <p class="kicker"><time datetime="${escapeHtml(guide.date)}">${escapeHtml(guide.date)}</time></p>
+          <h1>${escapeHtml(guide.title)}</h1>
+          ${renderMarkdown(guide.body, path)}
+        </article>`,
+        graph: [
+          {
+            "@type": "Article",
+            "@id": `${canonical(path)}#article`,
+            headline: guide.title,
+            description: guide.description,
+            datePublished: guide.date,
+            dateModified: guide.date,
+            inLanguage: "zh-Hant",
+            mainEntityOfPage: canonical(path),
+            url: canonical(path),
+            image: [canonical("/images/dish-grill.webp")],
+            author: { "@type": "Organization", name: "健人餐廚", url: canonical("/") },
+            publisher: { "@id": `${canonical("/")}#organization` },
+          },
+          orgNode(),
+          crumbs([
+            { name: "首頁", path: "/" },
+            { name: "指南", path: indexPath },
+            { name: guide.title, path },
+          ]),
+        ],
+      }),
+      guide.date,
+    );
+  }
+}
+
+function writeSeoFiles(articles, guides = []) {
   const urls = pages
     .filter((page) => page.sitemap)
     .map(
@@ -1790,6 +1900,9 @@ Sitemap: ${canonical("/sitemap.xml")}
   const articleLines = articles
     .map((article) => `- [${article.title}](${canonical(`/articles/${article.slug}/`)})：${article.description}`)
     .join("\n");
+  const guideLines = guides
+    .map((guide) => `- [${guide.title}](${canonical(`/guide/${guide.slug}/`)})：${guide.description}`)
+    .join("\n");
   const categories = ["精選餐盒", "單點料理"]
     .map((category) => {
       const names = data.menu_foodpanda
@@ -1803,7 +1916,7 @@ Sitemap: ${canonical("/sitemap.xml")}
     .map((item) => `### ${item.q}\n\n${item.a}`)
     .join("\n\n");
   const intro = `健人餐廚賣健身餐盒、高蛋白便當和低脂便當，也有舒肥雞胸。招牌是炙烤蜜香雞腿。2019 年創立。高雄 8 間：左營（巨蛋、文自）、新興（中正）、苓雅（四維）、三民（澄清、榮總）、前鎮（三多）、鳳山。新竹市有竹科、馬偕、巨城。竹北成功店就是原來的嘉豐店。標語：「${data.brand.slogan}」`;
-  const ordering = `高雄每間有自己的 LINE、Foodpanda 和 Uber Eats。新竹的竹科、巨城和竹北成功店查到 Uber Eats；馬偕這次沒查到外送平台，也沒查到新竹各店獨立的 LINE 網址。沒有查到品牌共用的線上點餐網址，也沒有品牌 LINE 總帳號。外送部官方 LINE：@947hibta。企業、團體、會議便當：四維店、澄清店、文自店的公開簡介有寫，入口是該店 LINE 或電話。營業時間以門市公告為準。高雄資料擷取日 2026-12-10，新竹與竹北 2026-12-11。`;
+  const ordering = `高雄每間有自己的 LINE、Foodpanda 和 Uber Eats。新竹的竹科、巨城和竹北成功店查到 Uber Eats；馬偕這次沒查到外送平台，也沒查到新竹各店獨立的 LINE 網址。沒有查到品牌共用的線上點餐網址，也沒有品牌 LINE 總帳號。外送部官方 LINE：@947hibta。企業、團體、會議便當：四維店、澄清店、文自店的公開簡介有寫，入口是該店 LINE 或電話。營業時間以門市公告為準。高雄資料擷取日 2026-12-10，新竹與竹北 2026-12-11，新竹與竹北的營業時間和座標 2026-12-12。`;
   const llms = `# 健人餐廚
 
 > ${intro}
@@ -1820,6 +1933,8 @@ ${ordering}
 - [問答](${canonical("/faq/")})：健身餐盒在哪裡買、減脂便當、外送、分店數
 - [文章](${canonical("/articles/")})：短文列表
 ${articleLines}
+- [訂餐指南](${canonical("/guide/")})：健康餐盒怎麼選、上班族健康便當怎麼訂、怎麼訂餐
+${guideLines}
 
 ## 分店
 
@@ -1859,6 +1974,10 @@ ${faqLines}
 ## 文章
 
 ${articleLines || "（尚無）"}
+
+## 訂餐指南
+
+${guideLines || "（尚無）"}
 
 ## 其他
 
@@ -2177,7 +2296,9 @@ function main() {
   faqPage();
   franchisePage();
   articlesPages(articles);
-  writeSeoFiles(articles);
+  const guides = loadGuides();
+  guidePages(guides);
+  writeSeoFiles(articles, guides);
 
   const photos = imageLog.filter((item) => item.kind === "photo");
   const placeholders = imageLog.filter((item) => item.kind === "placeholder");
