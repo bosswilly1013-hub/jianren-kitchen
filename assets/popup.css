@@ -1,22 +1,26 @@
 /* 立體翻頁書（試做頁 /lab/popup/ 專用）。只有 popup.js 成功啟動、加上 html.pb-on 後才生效；
    減少動態效果或腳本失敗時，這些規則都不會套用，畫面就是原本的首頁。 */
+/* 關掉捲動錨定：動畫中的區塊尺寸或位置變動時，瀏覽器不會自己去推捲動位置 */
+html.pb-on, html.pb-on body { overflow-anchor: none; }
 html.pb-on .pb-s1 { position: relative; }
+/* 書本翻折中，手指碰到主視覺上的滾輪選單也只會捲動頁面 */
+html.pb-on .pb-s1.pb-active .pb-book { pointer-events: none; }
 html.pb-on .pb-stage {
   position: sticky; top: 0; overflow: hidden;
   background:
     repeating-radial-gradient(ellipse at 18% 120%, rgba(255,255,255,0) 0 22px, rgba(255,226,200,.10) 23px 24px),
     linear-gradient(180deg, #b0532f, #9a401d);
 }
-html.pb-on .pb-book { position: absolute; left: 0; top: 0; width: 100%; transform-style: preserve-3d; will-change: transform; }
+html.pb-on .pb-book { position: absolute; left: 0; top: 0; width: 100%; transform-style: preserve-3d; }
 html.pb-on .pb-up, html.pb-on .pb-low { position: absolute; left: 0; width: 100%; transform-style: preserve-3d; }
 html.pb-on .pb-up { top: 0; transform-origin: 50% 100%; }
 html.pb-on .pb-low { transform-origin: 50% 0; background: #f3ebe3; }
 html.pb-on .pb-pop { position: absolute; inset: 0; transform-origin: 50% 100%; transform-style: preserve-3d; }
-/* 紙張厚度與投影：只在翻頁進行中出現（.pb-active） */
+/* 紙張厚度：只在翻頁進行中出現（.pb-active）。不用大範圍模糊陰影：在 3D 圖層上每格重畫很重，iPhone 上會吃光記憶體；落地陰影交給 .pb-shadow 的漸層 */
 html.pb-on .pb-sheet { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: none; }
 html.pb-on .pb-s1.pb-active .pb-sheet { opacity: 1; }
-html.pb-on .pb-up .pb-sheet { box-shadow: 0 0 0 3px #f6efe6, 0 4px 0 3px #e2d3bd, 0 7px 0 3px #cdb89a, 0 30px 50px rgba(40,10,0,.45); }
-html.pb-on .pb-low .pb-sheet { box-shadow: 0 0 0 3px #f6efe6, 0 4px 0 3px #e2d3bd, 0 7px 0 3px #cdb89a, 0 40px 60px rgba(40,10,0,.5); }
+html.pb-on .pb-up .pb-sheet { box-shadow: 0 0 0 3px #f6efe6, 0 4px 0 3px #e2d3bd, 0 7px 0 3px #cdb89a, 0 12px 0 3px rgba(40,10,0,.18); }
+html.pb-on .pb-low .pb-sheet { box-shadow: 0 0 0 3px #f6efe6, 0 4px 0 3px #e2d3bd, 0 7px 0 3px #cdb89a, 0 12px 0 3px rgba(40,10,0,.2); }
 html.pb-on .pb-shadow { position: absolute; left: 6%; right: 6%; bottom: 0; height: 30%; pointer-events: none; opacity: 0;
   background: radial-gradient(ellipse at 50% 100%, rgba(40,15,0,.55), rgba(40,15,0,0) 70%); }
 html.pb-on .pb-layer { position: absolute; pointer-events: none; opacity: 0; background-repeat: no-repeat; box-shadow: 0 10px 18px rgba(0,0,0,.35); }

@@ -48,7 +48,7 @@
   var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
 
-  var S = { on: false, vh: 0, vw: 0, items: [], restore: [] };
+  var S = { on: false, vh: 0, vw: 0, items: [], restore: [], geo: [], dirty: false };
 
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
 
@@ -90,7 +90,15 @@
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
     });
     replay(hero); replay(storeSec);
-    s1 = { wrap: wrap, stage: stage, book: book, up: up, low: low, pop: pop, sign: sign, awning: awning, shadow: shadow, hero: hero, store: storeSec, heroH: heroH, storeH: storeH, last: -1 };
+    s1 = { wrap: wrap, stage: stage, book: book, up: up, low: low, pop: pop, sign: sign, awning: awning, shadow: shadow, hero: hero, store: storeSec, vids: [].slice.call(wrap.querySelectorAll("video")), active: false, folded: false, heroH: heroH, storeH: storeH, last: -1 };
+  }
+  var vidOn = null;
+  function setVideos(on) {
+    if (!s1 || on === vidOn) return; vidOn = on;
+    s1.vids.forEach(function (v) {
+      if (on) { if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+      else if (!v.paused) v.pause();
+    });
   }
   function replay(scope) {
     scope.querySelectorAll("video").forEach(function (v) { if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } });
@@ -99,7 +107,7 @@
     if (!s1) return;
     var vh = S.vh, W = S.vw;
     // 先還原尺寸量測（不受變形影響）
-    s1.heroH = s1.hero.offsetHeight; s1.storeH = s1.store.offsetHeight;
+    s1.heroH = s1.hero.offsetHeight; s1.storeH = s1.store.offsetHeight; s1.W = s1.store.offsetWidth;
     var contentH = s1.heroH + s1.storeH;
     var stageH = Math.min(vh, contentH);
     var D = Math.round(PB.s1Dist * vh);
@@ -119,11 +127,12 @@
     s1.back = wide ? PB.s1BackWide : PB.s1Back; s1.yaw = wide ? 0 : PB.s1Yaw;
     s1.last = -1;
   }
-  function frameS1(scrollY) {
+  function frameS1(top) {
     if (!s1) return;
-    var top = s1.wrap.getBoundingClientRect().top;
     var s = -top;
-    if (s < -S.vh || s > s1.D + s1.extra + S.vh) return;   // 不在畫面附近就不算
+    var near = !(s < -S.vh || s > s1.D + s1.extra + S.vh);
+    setVideos(near && !s1.folded);
+    if (!near) return;   // 不在畫面附近就不算（影片也先暫停，省 GPU）
     var sc = clamp(s, 0, s1.D + s1.extra);
     if (sc === s1.last) return; s1.last = sc;
     var u = clamp(sc / s1.D, 0, 1), ph = PB.s1Phase;
@@ -135,7 +144,9 @@
     if (sc > s1.D) ty = s1.tMid - (sc - s1.D);
     var scale = lerp(1, s1.sMid, k);
     var active = k > 0.001 || stand > 0.001;
-    s1.wrap.classList.toggle("pb-active", active);
+    if (active !== s1.active) { s1.active = active; s1.wrap.classList.toggle("pb-active", active); }
+    var folded = k > 0.02;   // 書本在立體翻折中：影片暫停（iOS 上 3D 裡同時播兩支影片很吃記憶體）
+    if (folded !== s1.folded) { s1.folded = folded; setVideos(!folded); }
     if (!active) {
       s1.book.style.transform = ty ? "translate3d(0," + ty.toFixed(1) + "px,0)" : "";
       s1.up.style.transform = s1.low.style.transform = s1.pop.style.transform = "";
@@ -148,7 +159,7 @@
     s1.up.style.transform = "rotateX(" + (PB.s1UpperDeg * k).toFixed(2) + "deg)";
     s1.low.style.transform = "rotateX(" + (PB.s1FloorDeg * k).toFixed(2) + "deg)";
     s1.pop.style.transform = "rotateX(" + (-PB.s1FloorDeg * k * stand).toFixed(2) + "deg) scale(" + (1 - (1 - PB.s1PopScale) * stand).toFixed(4) + ")";
-    var W = s1.store.offsetWidth;
+    var W = s1.W;
     s1.sign.style.transform = "translateZ(" + (PB.s1SignZ * W * stand).toFixed(1) + "px)";
     s1.awning.style.transform = "translateZ(" + (PB.s1AwningZ * W * stand).toFixed(1) + "px)";
     s1.sign.style.opacity = s1.awning.style.opacity = stand.toFixed(3);
@@ -185,18 +196,22 @@
     }
     var mosaic = document.querySelector(".ig-mosaic");
     if (mosaic) {
-      var lis = Array.prototype.slice.call(mosaic.children);
+      var lis = Array.prototype.slice.call(mosaic.children), geo = {};
+      S.geo.push(function () { geo = {}; });
       addItem(mosaic, mosaic, function (q) {
         var a = (1 - ease(q)) * PB.igDeg;
         if (a < 0.01) { lis.forEach(function (li) { setT(li, ""); }); return; }
-        var lefts = []; lis.forEach(function (li) { if (lefts.indexOf(li.offsetLeft) < 0) lefts.push(li.offsetLeft); });
-        lefts.sort(function (x, y) { return x - y; });
-        var n = lefts.length, w = lis[0].offsetWidth, total = mosaic.clientWidth;
+        if (!geo.lefts) {   // 位置只在重排時量一次，不在每格動畫裡讀版面
+          geo.lefts = []; geo.offs = lis.map(function (li) { return li.offsetLeft; });
+          geo.offs.forEach(function (x) { if (geo.lefts.indexOf(x) < 0) geo.lefts.push(x); });
+          geo.lefts.sort(function (x, y) { return x - y; }); geo.w = lis[0].offsetWidth; geo.total = mosaic.clientWidth;
+        }
+        var lefts = geo.lefts, n = lefts.length, w = geo.w, total = geo.total;
         var wc = w * Math.cos(a * Math.PI / 180), C = (total - n * wc) / 2 - lefts[0];
-        lis.forEach(function (li) {
-          var i = lefts.indexOf(li.offsetLeft);
-          if (i % 2 === 0) { li.style.transformOrigin = "0 50%"; setT(li, "translate3d(" + (C + i * wc - (li.offsetLeft - lefts[0])).toFixed(1) + "px,0,0) rotateY(" + a.toFixed(2) + "deg)"); }
-          else { li.style.transformOrigin = "100% 50%"; setT(li, "translate3d(" + (C + (i + 1) * wc - (li.offsetLeft - lefts[0] + w)).toFixed(1) + "px,0,0) rotateY(" + (-a).toFixed(2) + "deg)"); }
+        lis.forEach(function (li, j) {
+          var off = geo.offs[j], i = lefts.indexOf(off);
+          if (i % 2 === 0) { li.style.transformOrigin = "0 50%"; setT(li, "translate3d(" + (C + i * wc - (off - lefts[0])).toFixed(1) + "px,0,0) rotateY(" + a.toFixed(2) + "deg)"); }
+          else { li.style.transformOrigin = "100% 50%"; setT(li, "translate3d(" + (C + (i + 1) * wc - (off - lefts[0] + w)).toFixed(1) + "px,0,0) rotateY(" + (-a).toFixed(2) + "deg)"); }
         });
       }, PB.igRange);
     }
@@ -215,9 +230,10 @@
       var lid = el("span", "pb-lid"); lid.setAttribute("aria-hidden", "true"); ph.appendChild(lid);
       var cs = getComputedStyle(img); lid.style.borderRadius = cs.borderRadius;
       S.restore.push(function () { if (lid.parentNode) lid.parentNode.removeChild(lid); });
+      var sameRow = null;
+      S.geo.push(function () { sameRow = null; });
       addItem(li, li, function (q) {
-        var sameRow = 0;
-        for (var j = 0; j < idx; j++) if (Math.abs(cards[j].offsetTop - li.offsetTop) < 4) sameRow++;
+        if (sameRow === null) { sameRow = 0; for (var j = 0; j < idx; j++) if (Math.abs(cards[j].offsetTop - li.offsetTop) < 4) sameRow++; }
         var qq = clamp(q * (1 + PB.boxStagger * 2) - sameRow * PB.boxStagger, 0, 1);
         var tilt = PB.boxTilt * ease(seg(qq, 0, 0.3)) * (1 - ease(seg(qq, 0.72, 1)));
         var open = ease(seg(qq, 0.3, 0.66));
@@ -225,7 +241,9 @@
         setT(img, tilt > 0.01 ? "rotateX(" + tilt.toFixed(2) + "deg)" : "");
         lid.style.opacity = lidOn < 1 ? lidOn.toFixed(3) : (qq > 0 || q > 0 ? "1" : "1");
         if (qq >= 0.74) lid.style.opacity = "0";
-        setT(lid, "rotateX(" + tilt.toFixed(2) + "deg) translateZ(2px) rotateX(" + (-PB.lidDeg * open).toFixed(2) + "deg)");
+        // 盒蓋看不見時不留 3D 變形，免得一直佔著一個 GPU 圖層
+        setT(lid, lid.style.opacity === "0" ? "" : "rotateX(" + tilt.toFixed(2) + "deg) translateZ(2px) rotateX(" + (-PB.lidDeg * open).toFixed(2) + "deg)");
+        lid.style.visibility = lid.style.opacity === "0" ? "hidden" : "";
         lid.style.transformOrigin = "50% 0";
       }, PB.boxRange);
     });
@@ -242,10 +260,15 @@
   var _add = addItem;
   addItem = function (t, m, fn, range) { _add(t, m, fn); S.items[S.items.length - 1].range = range; };
 
-  function frameItems() {
+  function readItems() {   // 先一次讀完所有位置，再一次寫入變形，避免讀寫交錯造成強制重排
+    var out = [];
+    for (var i = 0; i < S.items.length; i++) out.push(S.items[i].measure.getBoundingClientRect());
+    return out;
+  }
+  function frameItems(rects) {
     for (var i = 0; i < S.items.length; i++) {
       var it = S.items[i];
-      var r = it.measure.getBoundingClientRect();
+      var r = rects[i];
       if (r.bottom < -S.vh * 0.5 || r.top > S.vh * 1.5) {           // 離開畫面：停止運算，但先把狀態定在端點
         var endQ = r.top > S.vh ? 0 : 1;
         if (it.last !== endQ) { it.last = endQ; it.fn(endQ); }
@@ -258,17 +281,29 @@
   }
 
   var ticking = false;
-  function frame() { ticking = false; if (!S.on) return; var y = window.scrollY; frameS1(y); frameItems(); }
+  function frame() {
+    ticking = false; if (!S.on) return;
+    if (S.dirty) { S.dirty = false; layoutS1(); S.geo.forEach(function (f) { f(); }); S.items.forEach(function (it) { it.last = -1; }); }
+    var top = s1 ? s1.wrap.getBoundingClientRect().top : 0, rects = readItems();
+    frameS1(top); frameItems(rects);
+  }
   function request() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  // 視窗高度用「網址列收起時的最大高度」（100lvh）量一次就固定。
+  // iOS 往上滑時網址列會跑出來、觸發 resize 並改變 innerHeight；如果跟著重排，捲動區的總高度會在手指滑動中變來變去，
+  // 捲動位置被推動 → 網址列又伸縮 → 又重排，畫面就卡住。所以只有寬度改變（轉向）才重排。
+  var probe = null;
+  function stableVh() {
+    if (!probe) { probe = el("div"); probe.setAttribute("aria-hidden", "true"); probe.style.cssText = "position:absolute;left:0;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none"; document.body.appendChild(probe); S.restore.push(function () { if (probe && probe.parentNode) probe.parentNode.removeChild(probe); probe = null; }); }
+    return Math.max(probe.offsetHeight || 0, window.innerHeight);
+  }
   function measure() {
-    var nw = root.clientWidth, nh = window.innerHeight;
-    // iOS 網址列伸縮只改高度一點點：小於 120px 的高度變化不重排，避免捲動時跳動
-    if (S.vw && nw === S.vw && Math.abs(nh - S.vh) < 120) return false;
-    S.vw = nw; S.vh = nh; return true;
+    var nw = root.clientWidth;
+    if (S.vw && nw === S.vw) return false;
+    S.vw = nw; S.vh = stableVh(); return true;
   }
   function relayout(force) {
     if (!S.on) return;
-    if (measure() || force) { layoutS1(); S.items.forEach(function (it) { it.last = -1; }); }
+    if (measure() || force) S.dirty = true;   // 重排延到下一個畫格統一做
     request();
   }
 
@@ -276,6 +311,7 @@
     S.on = false;
     root.classList.remove("pb-on");
     S.items.forEach(function (it) { it.fn(1); });
+    if (s1) { vidOn = null; replay(s1.wrap); }
     document.querySelectorAll(".cv-posters figure, .ig-mosaic li, .news-card, .sig-photo img, .home-intro, .sig .seo, .split-info > div, .order-band").forEach(function (e) { e.style.transform = ""; e.style.opacity = ""; e.style.transformOrigin = ""; });
     S.restore.forEach(function (f) { try { f(); } catch (e) {} });
     S.restore = []; S.items = []; s1 = null;
@@ -283,8 +319,8 @@
 
   function init() {
     try {
-      measure();
       buildS1();
+      measure();
       buildSections();
       root.classList.add("pb-on");
       S.on = true;
@@ -295,7 +331,10 @@
       window.addEventListener("orientationchange", function () { setTimeout(function () { relayout(true); }, 250); });
       document.addEventListener("toggle", function () { relayout(true); }, true);   // 問答展開後重算
       window.addEventListener("load", function () { relayout(true); });
-      if (window.ResizeObserver && s1) new ResizeObserver(function () { relayout(true); }).observe(s1.hero);
+      if (window.ResizeObserver && s1) {   // 主視覺尺寸真的變了才重排
+        var lastHero = s1.hero.offsetWidth + "x" + s1.hero.offsetHeight;
+        new ResizeObserver(function (es) { var c = es[0].contentRect, k2 = Math.round(c.width) + "x" + Math.round(c.height); if (k2 !== lastHero) { lastHero = k2; relayout(true); } }).observe(s1.hero);
+      }
       if (mq) {
         var onChange = function (e) { if (e.matches) teardown(); };
         if (mq.addEventListener) mq.addEventListener("change", onChange); else if (mq.addListener) mq.addListener(onChange);
