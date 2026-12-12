@@ -942,3 +942,8 @@ body.home .ig-board h2, body.home .ig-handle { padding-left: 1.15rem; padding-ri
 body.home .ig-mosaic { border-radius: 0; }
 /* 捲動後出現的頁首也改成滿版，捲動時兩側不再露出米色邊（頁首裡的選單仍保留原本內距） */
 body.home .site-header { width: 100%; }
+
+.story-photo { margin: 0; }
+.story-photo img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.story-photo-single { margin: 1.1rem 0 1.3rem; max-width: 24rem; }
+.story-photo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 1.1rem 0 1.3rem; align-items: start; }

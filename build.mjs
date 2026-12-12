@@ -1577,26 +1577,47 @@ const MICHELIN_COLLAB = {
 
 function storyPage() {
   const path = "/story/";
+  const photo = (name, alt) => {
+    const file = toWebp(`brand/story/${name}.jpg`, `images/story-${name}.webp`, 800);
+    return sizedImg(path, file, alt, ` loading="lazy"`);
+  };
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 品牌故事</p>
   <h1>品牌故事</h1>
   <div class="prose">
-    <p>健人餐廚的第一間店，2019 年 12 月在高雄開幕。</p>
-    <p>這是一個為爸爸做的品牌。官方 Instagram 是 <a href="${data.brand.instagram}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a>，英文寫成 fitness meal for my father。三立新聞網（2020-08-01）寫，創辦人貝滋把品牌說成「一個為了爸爸的品牌」。</p>
-    <p>三立報導寫，貝滋的父親因胃癌過世。好視新聞網（2026-01-16）寫，主理人的父母都因癌症過世，爸爸做過救難，常常沒有時間好好吃飯。兩篇在家人的細節上不完全相同，原文附在下面。</p>
+    <p>健人餐廚是一個為了爸爸的品牌。第一間店，2019 年 12 月在高雄開幕。官方 Instagram 是 <a href="${data.brand.instagram}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a>，英文寫成 fitness meal for my father。</p>
+    <h2>爸爸的樣子</h2>
+    <figure class="story-photo story-photo-single">${photo("founder", "創辦人貝滋坐在綠色植物前")}</figure>
+    <p>創辦人貝滋是彰化人，來高雄念大學。她大學時就創過業，賣過服飾；畢業後做行銷企劃和設計。在開健人餐廚以前，她沒有做過餐飲。</p>
+    <p>她的爸爸樂於助人，參加過不少民間救援活動，也很愛登山。貝滋大二那年，爸爸跟團挑戰百岳縱走，剩最後一天時胃痛到無法走路，被直升機載下山，送醫後確定是胃癌初期。</p>
+    <p>爸爸沒有因此消沉。他開始運動、登山，也參加民間的海上救難，一件一件完成自己的心願，就這樣和病相處了十年。</p>
+    <div class="story-photo-pair">
+      <figure class="story-photo">${photo("father-hiking", "雪山東峰的標示牌前，兩個人戴著帽子合照")}</figure>
+      <figure class="story-photo">${photo("father-rescue", "穿著救生衣、雙手交叉站在海邊的爸爸")}</figure>
+    </div>
+    <p>2019 年 4 月，爸爸還參加了大甲媽祖繞境。7 月，病情突然惡化，才發現已經是第四期，住院化療。後來一度出院回家，卻因為身體虛弱跌倒，送醫發現是腦中風，9 月底就離開了。從住院到離開，只有短短兩個月。</p>
+    <p>貝滋從小就不太會撒嬌，在她心裡，爸爸是嚴父，嘴上總說「不行」，心卻很軟。當年她從彰化到高雄念書，爸爸擔心女孩子一個人在外地不安全，交代一定要住宿舍。她沒抽到宿舍，鼓起勇氣告訴家人，爸爸嚴厲地問她：「你是不是騙我？」後來媽媽才私下告訴她，爸爸其實不放心，早就悄悄幫她找好了房子。</p>
+    <p>上了大學，課業忙，她大多住在高雄，三、四個月才回家一次；出了社會，回家更少。她說，原本想著「我們還年輕，不會這麼快分離」，以為爸媽還有很長的時間可以陪伴，卻沒有好好把握。</p>
+    <h2>為什麼做健人餐廚</h2>
+    <p>爸爸離開以後，貝滋決定把難過化成力量，延續爸爸樂於助人的精神，做一個品牌。</p>
+    <p>她看到很多爸爸為了養家，不太在乎自己的吃飯，不定時吃，常覺得有吃就好。她想讓這些爸爸記得好好吃飯，也想讓一家人都吃得健康、營養。和家人討論之後，她找朋友一起合夥創業。</p>
+    <p>店名「健人餐廚」，是給三種人：健康的人、健身的人、健忘的人。</p>
     <p>標語是：<span class="nowrap">「${escapeHtml(data.brand.slogan)}」</span></p>
+    <div class="story-photo-pair">
+      <figure class="story-photo">${photo("kitchen", "貝滋在廚房裡切生菜")}</figure>
+      <figure class="story-photo">${photo("food", "裝在紙盒裡的雞肉、花椰菜、水煮蛋與玉米")}</figure>
+    </div>
+    <p>從料理、菜單到包裝，都是貝滋親手設計，後來被稱為「最美便當」。</p>
+    <figure class="story-photo story-photo-single">${photo("store", "店門口排了很多客人的健人餐廚")}</figure>
+    <p>第一間店開幕以後，貝滋常常鼓勵客人，勇敢向家人說出愛。講完這段故事，她最後還是提醒大家：「定時吃飯！」</p>
+    <h2>現在</h2>
     <p>高雄現在有 8 間店。新竹市有竹科店、馬偕店、巨城店。竹北的成功店，就是原來的嘉豐店。餐盒以舒肥和炙烤為主，招牌是炙烤蜜香雞腿。</p>
-    <h2>媒體報導</h2>
-    <ul>
-      <li><a href="https://www.setn.com/news/789857" target="_blank" rel="noopener noreferrer">三立新聞網（2020-08-01）</a></li>
-      <li><a href="https://newsday.tw/news/478139" target="_blank" rel="noopener noreferrer">好視新聞網（2026-01-16）</a></li>
-    </ul>
   </div>`;
   writePage(
     path,
     layout({
       title: "品牌故事｜2019 高雄創立｜健人餐廚",
-      description: "健人餐廚 2019 年在高雄創立。官方 Instagram 是 @fitnessmeal.formyfather。高雄、新竹、竹北都有店，餐盒以舒肥和炙烤為主。",
+      description: "健人餐廚是一個為了爸爸的品牌，2019 年在高雄創立。官方 Instagram 是 @fitnessmeal.formyfather。高雄、新竹、竹北都有店，餐盒以舒肥和炙烤為主。",
       path,
       body,
       graph: [
@@ -1608,11 +1629,15 @@ function storyPage() {
           url: canonical(path),
           inLanguage: "zh-Hant",
           about: { "@id": `${canonical("/")}#organization` },
+          citation: [
+            { "@type": "NewsArticle", url: "https://www.setn.com/news/789857", datePublished: "2020-08-01" },
+            { "@type": "NewsArticle", url: "https://newsday.tw/news/478139", datePublished: "2026-01-16" },
+          ],
         },
         crumbs([{ name: "首頁", path: "/" }, { name: "品牌故事", path }]),
       ],
     }),
-    "2026-12-11",
+    "2026-12-12",
   );
 }
 
