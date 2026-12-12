@@ -928,3 +928,16 @@ body.home .ig-mosaic img { border-radius: 0; box-shadow: none; object-fit: cover
 .wheel-list li.is-active a, .wheel-list li.is-active button {
   text-shadow: 0 1px 2px rgba(40, 12, 2, 0.55);
 }
+
+/* 首頁：hero 下方區塊改成和 hero 一樣滿版（Willy：下面不滿版，兩邊留白邊）
+   - 拿掉 #main 與頁尾兩側的米色邊，寬度改成整個畫面寬，和 hero 左右切齊
+   - 門市影片、下方兩張餐盒海報、IG 圖牆左右貼齊畫面邊緣；海報滿版時拿掉中間與上下的縫，IG 圖牆拿掉外框圓角
+   - 文字段落、卡片、按鈕保留原本的內距 */
+body.home #main,
+body.home .site-footer { width: 100%; }
+body.home .cv-posters { gap: 0; padding: 0; }
+body.home .ig-board { padding-left: 0; padding-right: 0; }
+body.home .ig-board h2, body.home .ig-handle { padding-left: 1.15rem; padding-right: 1.15rem; }
+body.home .ig-mosaic { border-radius: 0; }
+/* 捲動後出現的頁首也改成滿版，捲動時兩側不再露出米色邊（頁首裡的選單仍保留原本內距） */
+body.home .site-header { width: 100%; }
