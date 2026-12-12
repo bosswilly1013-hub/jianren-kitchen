@@ -321,6 +321,7 @@ blockquote { font-family: var(--serif); font-size: 1.35rem; margin: 0.6rem 0; }
   width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--paper-deep); color: var(--terra-deep);
 }
 .frame-menu, .frame-square { aspect-ratio: 1; }
+.frame-store { display: block; width: auto; max-width: 100%; height: auto; max-height: 34rem; aspect-ratio: auto; margin: 0 auto 1rem; object-fit: contain; }
 div.ph { display: grid; place-items: center; text-align: center; font-family: var(--serif); padding: 0.8rem; }
 .menu-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.1rem; }
 .dish { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.9rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }

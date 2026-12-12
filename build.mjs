@@ -275,11 +275,12 @@ function findImage(slot) {
 const imageLog = [];
 const pages = [];
 
-function useImage(slot, label, fromPath, variant = "") {
+function useImage(slot, label, fromPath, variant = "", photoAlt = label) {
   const found = findImage(slot);
   const classes = [
     "frame",
     variant === "hero" ? "frame-hero" : "",
+    variant === "store" ? "frame-store" : "",
     variant === "menu" ? "frame-menu" : "",
     variant === "square" ? "frame-square" : "",
   ]
@@ -295,7 +296,7 @@ function useImage(slot, label, fromPath, variant = "") {
   mkdirSync(dirname(dest), { recursive: true });
   copyFileSync(found, dest);
   imageLog.push({ slot, kind: "photo", file: publicPath, label });
-  return sizedImg(fromPath, publicPath, label, ` class="${classes}"`);
+  return sizedImg(fromPath, publicPath, photoAlt, ` class="${classes}"`);
 }
 
 function jsonScript(graph) {
@@ -1209,7 +1210,7 @@ function storePage(store) {
     : "這次沒有查到一份各來源一致的每週時間，所以不列。";
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / ${escapeHtml(store.short)}</p>
-  ${useImage(`stores/${SLUG[store.short]}`, displayName(store), path, "hero")}
+  ${useImage(`stores/${SLUG[store.short]}`, displayName(store), path, "store", `${displayName(store)}門面`)}
   <p class="kicker">${escapeHtml(cityKey(store) === "新竹" ? (store.address.includes("竹北") ? "竹北" : "新竹") : district(store))}</p>
   <h1>${escapeHtml(displayName(store))}</h1>
   ${
