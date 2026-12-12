@@ -805,9 +805,10 @@ body.home .drop-panel { background: #f8f3ec; }
 .drop[open] > ul { display: block; }
 
 /* Logo 縮小（頁首，所有頁面） */
-.brand-mark, .brand-mark img { width: 25px; }
-.brand-name { font-size: 0.94rem; }
-@media (max-width: 720px) { .brand img { height: 31px; } }
+.brand { min-height: 44px; }
+.brand-mark, .brand-mark img { width: 20px; }
+.brand-name { font-size: 0.75rem; }
+@media (max-width: 720px) { .brand img { height: 25px; } }
 
 /* 首頁縮短：收緊間距、降低過高的圖片、卡片排緊一點（不刪內容） */
 body.home .split-hero-store { min-height: 0; }
