@@ -1,0 +1,97 @@
+@import url("./Type/menu.css");
+
+/* 健人餐廚・右側導覽。以首頁主視覺寬度換算字級和間距。 */
+.ken-hero {
+  container-type: inline-size;
+  position: relative;
+}
+.ken-nav {
+  --glass-alpha: .20;
+  --secondary-alpha: .60; /* 透明度 40% */
+  position: absolute;
+  top: 28.1736%;
+  right: 3.72%;
+  width: 24.36%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4.81cqw;
+  font-family: 'Menu08', 'Noto Serif TC', serif;
+  font-weight: 800;
+  font-synthesis: none;
+  white-space: nowrap;
+  z-index: 1;
+}
+.ken-nav .ken-link {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 9.465cqw;
+  padding: 0;
+  color: #fffef9;
+  font: inherit;
+  font-size: 3.72382cqw; /* 1289px 寬時約 48px */
+  line-height: 1;
+  text-decoration: none;
+  border: none;
+  background: transparent;
+  touch-action: manipulation;
+}
+.ken-link .ken-label {
+  display: block;
+  letter-spacing: .105em;
+  padding-left: .105em;
+  opacity: 1;
+  text-shadow: 0 .15cqw .38cqw #49130054, 0 .23cqw 1.08cqw #5c170036;
+}
+.ken-link:not(.ken-primary) .ken-label {
+  transform: translateX(1cqw);
+  opacity: var(--secondary-alpha);
+}
+.ken-nav .ken-primary {
+  isolation: isolate;
+  border-radius: 99cqw;
+  background-color: rgb(122 47 9 / var(--glass-alpha));
+  box-shadow: 0 .90cqw 1.62cqw #6715002f, 0 .25cqw .6cqw #801b0017,
+    inset 0 .16cqw .40cqw #fff6cf58, inset .16cqw .08cqw 1cqw #fff4b738,
+    inset 0 -.64cqw 1.2cqw #ffc67466, inset 0 -.15cqw .3cqw #ffe6a758;
+  -webkit-backdrop-filter: blur(.93cqw) saturate(1.08);
+  backdrop-filter: blur(.93cqw) saturate(1.08);
+  font-size: 4.732cqw;
+  padding-left: 1.1cqw;
+  gap: 1.72cqw;
+}
+.ken-primary::before {
+  content: "";
+  position:absolute;
+  inset:0;
+  padding:.21cqw;
+  border-radius:inherit;
+  background:linear-gradient(149deg,#ffe5a34d 3%,#fffdea 12%,#ffefbc87 24%,#fff0d35e 35%,#ffedb133 73%,#fff9da 89%,#ffe9c534 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  pointer-events:none;
+}
+.ken-primary .ken-label {letter-spacing:.145em;padding-left:.145em}
+.ken-primary .ken-arrow {
+  width:5.05cqw;
+  height:5.05cqw;
+  background:#fff8e8;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  flex-shrink:0;
+  color:#bd440b;
+  pointer-events:none;
+}
+.ken-arrow svg {width:2.6cqw;height:2.6cqw;display:block}
+.ken-link:focus-visible {outline: 2px solid white;outline-offset:3px}
+.ken-link::after {
+  content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);
+  transform:translateY(-50%);
+}

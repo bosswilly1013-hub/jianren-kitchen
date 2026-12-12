@@ -1,0 +1,10 @@
+/* 首頁右側選單新版的搭配設定（設計師套件 navigation.css 本身不改）。
+   套件尺寸以主視覺寬度換算（cqw），預覽比例 1289×1221。手機直式主視覺比例幾乎相同，直接照套件。
+   桌機主視覺很寬很扁（約 1440×576），若照寬度換算選單會超出主視覺，
+   所以把換算基準改成「主視覺高度 × 1289/1221」，讓選單和參考圖一樣佔主視覺高度的比例、貼在右側。 */
+.ken-hero { container-type: size; }
+.ken-fit { position: absolute; top: 0; right: 0; bottom: 0; width: min(100%, calc(100cqh * 1289 / 1221)); container-type: inline-size; z-index: 3; pointer-events: none; }
+.ken-fit > .ken-nav { pointer-events: auto; }
+/* 沿用原本分店按鈕的樣式重設，避免 button 預設外觀 */
+.ken-nav button.ken-link { appearance: none; -webkit-appearance: none; cursor: pointer; }
+html:not(.js) .ken-nav .wheel-store { display: none; }

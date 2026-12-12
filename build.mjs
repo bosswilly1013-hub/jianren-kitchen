@@ -686,7 +686,11 @@ ${hero}
 
   // 首頁主視覺：靠右的垂直滾輪選單（只有使用者操作才會動，不會自動換）
   var hero = document.querySelector(".hero2");
-  if (hero) {
+  if (hero && !hero.querySelector(".wheel-list")) {
+    // 右側選單改成固定四項（菜單／分店／品牌故事／加盟）：分店按鈕一樣打開分店清單
+    var kb = hero.querySelector(".ken-nav .wheel-store");
+    if (kb) kb.addEventListener("click", function (e) { e.preventDefault(); window.__openStores && window.__openStores(kb); });
+  } else if (hero) {
     var list = hero.querySelector(".wheel-list");
     var items = [].slice.call(list.children);
     var reduce = document.documentElement.classList.contains("reduce-motion");
@@ -1020,7 +1024,7 @@ function homePage(articles, options = {}) {
       <a class="pill pill-order" href="#order">Order / 立即訂購</a>
     </li>`;
   const heroHtml = `
-  <section class="hero2" aria-label="健·人餐廚">
+  <section class="hero2 ken-hero" aria-label="健·人餐廚">
     <video class="hero2-media" autoplay muted loop playsinline webkit-playsinline preload="metadata" width="1280" height="720" poster="${rel(path, "/assets/video/hero-poster.webp")}" aria-label="健·人餐廚品牌影片：橘紅色牆面上的光影">
       <source src="${rel(path, "/assets/video/hero.webm")}" type="video/webm">
       <source src="${rel(path, "/assets/video/hero.mp4")}" type="video/mp4">
@@ -1035,9 +1039,21 @@ function homePage(articles, options = {}) {
     </div>
 order">線上訂餐</a>
 #order">線上訂餐</a>
-    <nav class="wheel" aria-label="首頁選單">
-      <ul class="wheel-list">${wheelItems(path)}</ul>
+    <div class="ken-fit">
+    <nav class="ken-nav" aria-label="首頁選單">
+      <a class="ken-link ken-primary" href="${siteHref(path, "/menu/")}">
+        <span class="ken-label">菜單</span>
+        <span class="ken-arrow" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M29 16H3M14 5 3 16l11 11"/>
+          </svg>
+        </span>
+      </a>
+      <button type="button" class="ken-link wheel-store" aria-haspopup="true" aria-expanded="false" aria-controls="store-panel"><span class="ken-label">分店</span></button>
+      <a class="ken-link" href="${siteHref(path, "/story/")}"><span class="ken-label">品牌故事</span></a>
+      <a class="ken-link" href="${siteHref(path, "/franchise/")}"><span class="ken-label">加盟</span></a>
     </nav>
+    </div>
   </section>`;
   const body = `
   <div class="home-shell">
@@ -1127,9 +1143,13 @@ order">線上訂餐</a>
         ? {
             robots: "noindex, nofollow",
             canonicalPath: "/",
-            head: `<link rel="stylesheet" href="${rel(path, "/assets/popup.css")}">\n<script src="${rel(path, "/assets/popup.js")}" defer><\/script>\n`,
+            head: `<link rel="stylesheet" href="${rel(path, "/assets/navigation.css")}">
+<link rel="stylesheet" href="${rel(path, "/assets/nav-fit.css")}">
+<link rel="stylesheet" href="${rel(path, "/assets/popup.css")}">\n<script src="${rel(path, "/assets/popup.js")}" defer><\/script>\n`,
           }
-        : {}),
+        : {
+            head: `<link rel="stylesheet" href="${rel(path, "/assets/navigation.css")}">\n<link rel="stylesheet" href="${rel(path, "/assets/nav-fit.css")}">\n`,
+          }),
       graph: lab ? [] : [
         websiteNode(),
         orgNode(),
@@ -2330,6 +2350,9 @@ function main() {
   // 立體翻頁書試做頁（noindex、不進 sitemap、不被連結）：同一份首頁內容，加上 assets/popup.css 與 assets/popup.js
   homePage(articles, { lab: true });
   for (const file of ["popup.css", "popup.js"]) copyFileSync(join(root, "assets", file), join(dist, "assets", file));
+  // 首頁右側選單新版（設計師套件）：navigation.css 與 Type 字型資料夾放同一層，附授權說明
+  for (const file of ["navigation.css", "nav-fit.css"]) copyFileSync(join(root, "assets", file), join(dist, "assets", file));
+  cpSync(join(root, "assets/Type"), join(dist, "assets/Type"), { recursive: true });
   for (const store of data.stores) storePage(store);
   menuPage();
   groupOrderPage();

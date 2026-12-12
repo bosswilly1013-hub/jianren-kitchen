@@ -1,0 +1,12 @@
+/* 復古明體 | Kaisei Tokumin | 菜單 分店 品牌故事 加盟 */
+@font-face{font-family:'Menu08';font-weight:800;font-display:block;src:url("./kaisei-tokumin-115-800-normal.woff2") format('woff2');unicode-range:U+52a0}
+@font-face{font-family:'Menu08';font-weight:800;font-display:block;src:url("./kaisei-tokumin-90-800-normal.woff2") format('woff2');unicode-range:U+76df}
+@font-face{font-family:'Menu08';font-weight:800;font-display:block;src:url("./kaisei-tokumin-101-800-normal.woff2") format('woff2');unicode-range:U+6545}
+@font-face{font-family:'Menu08';font-weight:800;font-display:block;src:url("./kaisei-tokumin-46-800-normal.woff2") format('woff2');unicode-range:U+55ae}
+@font-face{font-family:'Menu08';font-weight:800;font-display:block;src:url("./kaisei-tokumin-117-800-normal.woff2") format('woff2');unicode-range:U+5206,U+4e8b}
+@font-face{font-family:'Menu08';font-weight:800;font-display:block;src:url("./kaisei-tokumin-114-800-normal.woff2") format('woff2');unicode-range:U+5e97}
+@font-face{font-family:'Menu08';font-weight:800;font-display:block;src:url("./kaisei-tokumin-103-800-normal.woff2") format('woff2');unicode-range:U+83dc}
+@font-face{font-family:'Menu08';font-weight:800;font-display:block;src:url("./kaisei-tokumin-60-800-normal.woff2") format('woff2');unicode-range:U+724c}
+@font-face{font-family:'Menu08';font-weight:800;font-display:block;src:url("./kaisei-tokumin-116-800-normal.woff2") format('woff2');unicode-range:U+54c1}
+
+.menu-08 { font-family: "Menu08", sans-serif; font-weight: 800; font-synthesis: none; }
