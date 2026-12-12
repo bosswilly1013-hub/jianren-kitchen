@@ -1141,7 +1141,8 @@ order">線上訂餐</a>
             head: `<link rel="stylesheet" href="${rel(path, "/assets/navigation.css")}">\n<link rel="stylesheet" href="${rel(path, "/assets/nav-fit.css")}">\n<link rel="stylesheet" href="${rel(path, "/assets/popup.css")}">\n<script src="${rel(path, "/assets/popup.js")}" defer><\/script>\n`,
           }
         : {
-            head: `<link rel="stylesheet" href="${rel(path, "/assets/navigation.css")}">\n<link rel="stylesheet" href="${rel(path, "/assets/nav-fit.css")}">\n`,
+            // 首頁正式上線立體翻頁書：載入和試做頁相同的 popup.css 與 popup.js
+            head: `<link rel="stylesheet" href="${rel(path, "/assets/navigation.css")}">\n<link rel="stylesheet" href="${rel(path, "/assets/nav-fit.css")}">\n<link rel="stylesheet" href="${rel(path, "/assets/popup.css")}">\n<script src="${rel(path, "/assets/popup.js")}" defer></script>\n`,
           }),
       graph: lab ? [] : [
         websiteNode(),
