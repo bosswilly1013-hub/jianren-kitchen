@@ -731,10 +731,6 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
   font-size: clamp(0.88rem, 3.7vw, 1.05rem); letter-spacing: 0.04em; line-height: 1.6;
 }
 .hero2 .hero-en { margin: 0.1rem 0 0; letter-spacing: 0.03em; font-size: clamp(0.76rem, 3.1vw, 0.92rem); }
-.hero2-order {
-  position: absolute; z-index: 4; top: clamp(1rem, 3vh, 1.8rem); right: clamp(1rem, 3vw, 2.6rem);
-  box-shadow: 0 6px 18px rgba(60, 20, 5, 0.2);
-}
 @media (min-width: 721px) {
   .hero2 .eat-well { font-size: clamp(3.6rem, 6.4vw, 7rem); }
   .hero2 .live-light { font-size: clamp(2.4rem, 3.9vw, 4.2rem); }
@@ -807,3 +803,48 @@ body.home .drop-panel { background: #f8f3ec; }
 
 /* 沒有 JavaScript 時，沿用 details 原生開合 */
 .drop[open] > ul { display: block; }
+
+/* Logo 縮小（頁首，所有頁面） */
+.brand-mark, .brand-mark img { width: 25px; }
+.brand-name { font-size: 0.94rem; }
+@media (max-width: 720px) { .brand img { height: 31px; } }
+
+/* 首頁縮短：收緊間距、降低過高的圖片、卡片排緊一點（不刪內容） */
+body.home .split-hero-store { min-height: 0; }
+body.home .split-hero-store .cv-store { aspect-ratio: auto; height: clamp(220px, 60vw, 320px); }
+body.home .cv-store img { object-position: center 55%; }
+body.home .cv-posters { grid-template-columns: 1fr 1fr; gap: 0.4rem; padding: 0.4rem; }
+body.home .home-intro { padding-top: 0.8rem; }
+body.home .ig-board { padding-top: 0.9rem; padding-bottom: 0.2rem; }
+body.home .ig-handle { margin-bottom: 0.55rem; }
+body.home .ig-mosaic { grid-template-columns: repeat(4, 1fr); gap: 0.45rem; }
+body.home .news-tease { padding-top: 0.2rem; }
+body.home .sig { padding-top: 1rem; padding-bottom: 0.4rem; }
+body.home .sig-lead { margin-bottom: 0.7rem; }
+body.home .sig-grid { gap: 0.55rem; }
+body.home .seo { margin-top: 0.9rem; }
+body.home .split-info { padding-top: 0.9rem; padding-bottom: 0.7rem; gap: 1.1rem; }
+body.home .split-info details summary { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+body.home .latest li { padding: 0.5rem 0; }
+body.home .order-band { padding: 1.1rem 1.2rem 1.1rem; }
+body.home .site-footer { padding: 1.6rem 0 1rem; }
+body.home .foot-logo { width: 104px; margin-bottom: 0.5rem; }
+body.home .fine { margin-top: 1rem; }
+@media (min-width: 801px) {
+  body.home .split-hero-store .cv-store { height: clamp(360px, 36vw, 540px); }
+}
+@media (max-width: 720px) {
+  /* 招牌餐盒：手機改成左邊照片、右邊文字，三張疊起來不會太長 */
+  body.home .sig-grid li {
+    display: grid; grid-template-columns: 42% 1fr; grid-template-rows: auto auto auto 1fr;
+    column-gap: 0.75rem; align-items: start; padding: 0.5rem;
+  }
+  body.home .sig-grid .sig-photo { grid-column: 1; grid-row: 1 / 5; align-self: center; }
+  body.home .sig-grid li > :not(.sig-photo) { grid-column: 2; }
+  body.home .sig-line { margin-bottom: 0.5rem; }
+  body.home .sig-grid .pill { justify-self: start; }
+  body.home .foot { gap: 0.9rem; }
+  body.home .foot > nav[aria-label="分店"] { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.6rem; }
+  body.home .foot > nav[aria-label="分店"] .foot-label { grid-column: 1 / -1; }
+  body.home .foot > nav[aria-label="頁尾"] { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; column-gap: 1.1rem; }
+}

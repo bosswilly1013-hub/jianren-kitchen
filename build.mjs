@@ -993,7 +993,8 @@ function homePage(articles) {
       <h1 class="hero-zh">每一天，更好的餐盒選擇</h1>
       <p class="hero-en">Every day, a better box.</p>
     </div>
-    <a class="pill pill-cream hero2-order" href="#order">線上訂餐</a>
+order">線上訂餐</a>
+#order">線上訂餐</a>
     <nav class="wheel" aria-label="首頁選單">
       <ul class="wheel-list">${wheelItems(path)}</ul>
     </nav>
