@@ -559,6 +559,16 @@ ${hero}
   // 門市影片在這段程式後面才出現，頁面解析完再套用一次
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyMotion);
   if (mq && mq.addEventListener) mq.addEventListener("change", applyMotion);
+  // 低耗電模式等情況會擋住自動播放：使用者第一次觸控、點擊或按鍵時，把停住的影片播起來
+  var kick = function () {
+    if (document.documentElement.classList.contains("reduce-motion")) return;
+    document.querySelectorAll("video.hero2-media, video.store-media").forEach(function (v) {
+      if (v.paused) { v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  };
+  ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, kick, { passive: true, capture: true });
+  });
 
   var navEl = document.querySelector(".nav");
   if (navEl) {

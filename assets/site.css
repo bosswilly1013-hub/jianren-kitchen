@@ -39,6 +39,14 @@
   font-style: normal;
   font-display: swap;
 }
+/* 首頁 hero 滾輪選單專用：Noto Sans TC Black（900），只含滾輪 7 個項目用到的 20 個字 */
+@font-face {
+  font-family: "Noto Sans TC Wheel";
+  src: url("../fonts/NotoSansTC-Black-wheel.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: "Great Vibes";
   src: url("../fonts/GreatVibes-Regular.ttf") format("truetype");
@@ -882,3 +890,5 @@ body.home .ig-mosaic img { border-radius: 0; box-shadow: none; object-fit: cover
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
 }
+/* 滾輪選單字型：改成粗黑體（Willy 參考圖），只套用在滾輪項目 */
+.wheel-list a, .wheel-list button { font-family: "Noto Sans TC Wheel", "Noto Sans TC", "PingFang TC", "Heiti TC", var(--sans); font-weight: 900; }
