@@ -1,10 +1,106 @@
-/* 首頁右側選單新版的搭配設定（設計師套件 navigation.css 本身不改）。
-   套件尺寸以主視覺寬度換算（cqw），預覽比例 1289×1221。手機直式主視覺比例幾乎相同，直接照套件。
-   桌機主視覺很寬很扁（約 1440×576），若照寬度換算選單會超出主視覺，
-   所以把換算基準改成「主視覺高度 × 1289/1221」，讓選單和參考圖一樣佔主視覺高度的比例、貼在右側。 */
+/* 首頁右側「滾輪選單」換成設計師套件的外觀（navigation.css 本身不改）。
+   捲動、滑動、吸附、點擊行為都沿用原本的滾輪程式；這裡只改樣子：
+   停在泡泡位置的那一項＝套件的「菜單」泡泡（霧面玻璃、左箭頭、完全不透明），其他項＝套件下方的半透明奶油色字。
+   尺寸以 --u 換算：--u = 設計稿寬度 1%，設計稿比例 1289×1221。手機直式用主視覺寬度；桌機主視覺很扁，改用主視覺高度 × 1289/1221。 */
 .ken-hero { container-type: size; }
-.ken-fit { position: absolute; top: 0; right: 0; bottom: 0; width: min(100%, calc(100cqh * 1289 / 1221)); container-type: inline-size; z-index: 3; pointer-events: none; }
-.ken-fit > .ken-nav { pointer-events: auto; }
-/* 沿用原本分店按鈕的樣式重設，避免 button 預設外觀 */
-.ken-nav button.ken-link { appearance: none; -webkit-appearance: none; cursor: pointer; }
-html:not(.js) .ken-nav .wheel-store { display: none; }
+.ken-fit {
+  --u: min(1cqw, 1.0557cqh);
+  position: absolute; top: 0; right: 0; bottom: 0; width: 32%; min-width: calc(32 * var(--u));
+  z-index: 3; pointer-events: none;
+}
+.ken-fit > .wheel { pointer-events: auto; }
+
+/* 滾輪範圍：上下頂滿主視覺，左右對齊套件的選單欄（右邊距 3.72%，欄寬 24.36%） */
+.ken-hero .ken-wheel {
+  position: absolute; z-index: 3;
+  top: 0; bottom: 0;
+  right: calc(3.72 * var(--u));
+  width: calc(24.36 * var(--u));
+  --pitch: calc(14.275 * var(--u));   /* 套件項目高 9.465 + 間距 4.81 */
+  /* 讓「停在中間的那一項」落在套件泡泡的位置：泡泡中心在主視覺高度的 28.1736% + 9.465u/2 */
+  --slot: calc(28.1736cqh + 4.7325 * var(--u));
+  height: auto;   /* 上下頂滿主視覺，下面的項目（加盟…）才看得到，整個右側都能滑 */
+}
+.ken-hero .ken-wheel .wheel-list {
+  -webkit-mask-image: none; mask-image: none;
+  font-family: 'Menu08', 'Noto Serif TC', serif;
+  font-weight: 800; font-synthesis: none;
+}
+.ken-hero .ken-wheel .wheel-list li {
+  justify-content: center; padding-right: 0;
+  opacity: 1; filter: none; transform: none;
+  white-space: nowrap;
+}
+.ken-hero .ken-wheel .wheel-list a,
+.ken-hero .ken-wheel .wheel-list button {
+  position: relative; z-index: 1;
+  color: #fffef9; font-family: inherit; font-weight: 800;
+  font-size: calc(3.72382 * var(--u));
+  line-height: 1; letter-spacing: .105em;
+  padding: 0 0 0 .105em; min-height: 0;
+  text-shadow: 0 calc(.15 * var(--u)) calc(.38 * var(--u)) #49130054, 0 calc(.23 * var(--u)) calc(1.08 * var(--u)) #5c170036;
+  opacity: var(--secondary-alpha, .60);
+  transform: translateX(calc(1 * var(--u)));
+  transition: opacity .18s ease, font-size .18s ease, transform .18s ease;
+}
+/* 停在泡泡裡的那一項 */
+.ken-hero .ken-wheel .wheel-list li.is-active a,
+.ken-hero .ken-wheel .wheel-list li.is-active button {
+  opacity: 1;
+  font-size: calc(4.732 * var(--u));
+  letter-spacing: .145em; padding-left: .145em;
+  transform: translateX(calc(-3.33 * var(--u)));
+}
+/* 四個字的項目（品牌故事、最新消息、常見問題）停在泡泡裡時，字縮小一點，才不會壓到右邊的箭頭 */
+.ken-hero .ken-wheel .wheel-list li:nth-child(3).is-active a,
+.ken-hero .ken-wheel .wheel-list li:nth-child(5).is-active a,
+.ken-hero .ken-wheel .wheel-list li:nth-child(6).is-active a {
+  font-size: calc(3.1 * var(--u));
+  letter-spacing: .08em; padding-left: .08em;
+  transform: translateX(calc(-3.3 * var(--u)));
+}
+
+/* 泡泡：固定在停靠位置，項目從它裡面捲過去（看起來就像泡泡跟著目前這一項） */
+.ken-hero .ken-bubble {
+  position: absolute; left: 0; right: 0;
+  top: calc(var(--slot) - 4.7325 * var(--u));
+  height: calc(9.465 * var(--u));
+  box-sizing: border-box;
+  border-radius: 99px;
+  pointer-events: none;
+  isolation: isolate;
+  background-color: rgb(122 47 9 / var(--glass-alpha, .20));
+  box-shadow: 0 calc(.90 * var(--u)) calc(1.62 * var(--u)) #6715002f, 0 calc(.25 * var(--u)) calc(.6 * var(--u)) #801b0017,
+    inset 0 calc(.16 * var(--u)) calc(.40 * var(--u)) #fff6cf58, inset calc(.16 * var(--u)) calc(.08 * var(--u)) calc(1 * var(--u)) #fff4b738,
+    inset 0 calc(-.64 * var(--u)) calc(1.2 * var(--u)) #ffc67466, inset 0 calc(-.15 * var(--u)) calc(.3 * var(--u)) #ffe6a758;
+  -webkit-backdrop-filter: blur(calc(.93 * var(--u))) saturate(1.08);
+  backdrop-filter: blur(calc(.93 * var(--u))) saturate(1.08);
+}
+.ken-hero .ken-bubble::before {
+  content: ""; position: absolute; inset: 0;
+  padding: calc(.21 * var(--u));
+  border-radius: inherit;
+  background: linear-gradient(149deg,#ffe5a34d 3%,#fffdea 12%,#ffefbc87 24%,#fff0d35e 35%,#ffedb133 73%,#fff9da 89%,#ffe9c534 96%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.ken-hero .ken-bubble .ken-arrow {
+  position: absolute; top: 50%;
+  right: calc(1.95 * var(--u));
+  width: calc(5.05 * var(--u)); height: calc(5.05 * var(--u));
+  margin-top: calc(-2.525 * var(--u));
+  background: #fff8e8; color: #bd440b;
+  display: grid; place-items: center; border-radius: 50%;
+}
+.ken-hero .ken-bubble .ken-arrow svg { width: calc(2.6 * var(--u)); height: calc(2.6 * var(--u)); display: block; }
+
+/* 減少動態／沒有 JavaScript：原本就是一般直排清單，維持可讀 */
+.reduce-motion .ken-hero .ken-wheel, html:not(.js) .ken-hero .ken-wheel { height: auto; top: calc(var(--slot) - 4.7325 * var(--u)); bottom: auto; }
+.reduce-motion .ken-hero .ken-bubble, html:not(.js) .ken-hero .ken-bubble { display: none; }
+.reduce-motion .ken-hero .ken-wheel .wheel-list li, html:not(.js) .ken-hero .ken-wheel .wheel-list li { height: auto; min-height: calc(9 * var(--u)); }
+.reduce-motion .ken-hero .ken-wheel .wheel-list a, html:not(.js) .ken-hero .ken-wheel .wheel-list a { opacity: 1; transform: none; }
+/* 滾輪程式讀這個值，決定哪一項停在泡泡裡 */
+.ken-hero .ken-wheel .wheel-list { --slot: calc(28.1736cqh + 4.7325 * var(--u)); }

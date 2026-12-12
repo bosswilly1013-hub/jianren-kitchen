@@ -686,25 +686,23 @@ ${hero}
 
   // 首頁主視覺：靠右的垂直滾輪選單（只有使用者操作才會動，不會自動換）
   var hero = document.querySelector(".hero2");
-  if (hero && !hero.querySelector(".wheel-list")) {
-    // 右側選單改成固定四項（菜單／分店／品牌故事／加盟）：分店按鈕一樣打開分店清單
-    var kb = hero.querySelector(".ken-nav .wheel-store");
-    if (kb) kb.addEventListener("click", function (e) { e.preventDefault(); window.__openStores && window.__openStores(kb); });
-  } else if (hero) {
+  if (hero) {
     var list = hero.querySelector(".wheel-list");
     var items = [].slice.call(list.children);
     var reduce = document.documentElement.classList.contains("reduce-motion");
-    var n = items.length, target = 2, steady = null;
+    var n = items.length, target = 0, steady = null;   // 一開始停在第一項「菜單」（泡泡樣式的起始畫面）
     var pitch = function () { return items[0].offsetHeight || 48; };
-    var pad = function () { list.style.paddingTop = list.style.paddingBottom = Math.max(0, (list.clientHeight - pitch()) / 2) + "px"; };
-    var centerOf = function (i) { return items[i].offsetTop + items[i].offsetHeight / 2 - list.clientHeight / 2; };
+      // 停靠位置：新樣式把「停在中間的那一項」移到上方的泡泡位置（--slot）；沒有設定時就是原本的正中間
+      var slot = function () { var bb = hero.querySelector(".ken-bubble"); if (!bb || !bb.offsetHeight) return list.clientHeight / 2; var br = bb.getBoundingClientRect(); return br.top + br.height / 2 - list.getBoundingClientRect().top; };
+    var pad = function () { list.style.paddingTop = Math.max(0, slot() - pitch() / 2) + "px"; list.style.paddingBottom = Math.max(0, list.clientHeight - slot() - pitch() / 2) + "px"; };
+    var centerOf = function (i) { return items[i].offsetTop + items[i].offsetHeight / 2 - slot(); };
     var nearest = function () {
-      var c = list.scrollTop + list.clientHeight / 2, best = 0, bd = 1e9;
+      var c = list.scrollTop + slot(), best = 0, bd = 1e9;
       items.forEach(function (li, i) { var d = Math.abs(li.offsetTop + li.offsetHeight / 2 - c); if (d < bd) { bd = d; best = i; } });
       return best;
     };
     var paint = function () {
-      var c = list.scrollTop + list.clientHeight / 2, h = pitch();
+      var c = list.scrollTop + slot(), h = pitch();
       items.forEach(function (li, i) {
         var d = Math.abs(li.offsetTop + li.offsetHeight / 2 - c) / h;
         li.style.setProperty("--d", reduce ? "0" : d.toFixed(3));
@@ -1040,18 +1038,15 @@ function homePage(articles, options = {}) {
 order">線上訂餐</a>
 #order">線上訂餐</a>
     <div class="ken-fit">
-    <nav class="ken-nav" aria-label="首頁選單">
-      <a class="ken-link ken-primary" href="${siteHref(path, "/menu/")}">
-        <span class="ken-label">菜單</span>
-        <span class="ken-arrow" aria-hidden="true">
+    <nav class="wheel ken-wheel" aria-label="首頁選單">
+      <div class="ken-bubble" aria-hidden="true">
+        <span class="ken-arrow">
           <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <path d="M29 16H3M14 5 3 16l11 11"/>
           </svg>
         </span>
-      </a>
-      <button type="button" class="ken-link wheel-store" aria-haspopup="true" aria-expanded="false" aria-controls="store-panel"><span class="ken-label">分店</span></button>
-      <a class="ken-link" href="${siteHref(path, "/story/")}"><span class="ken-label">品牌故事</span></a>
-      <a class="ken-link" href="${siteHref(path, "/franchise/")}"><span class="ken-label">加盟</span></a>
+      </div>
+      <ul class="wheel-list">${wheelItems(path)}</ul>
     </nav>
     </div>
   </section>`;
@@ -1143,9 +1138,7 @@ order">線上訂餐</a>
         ? {
             robots: "noindex, nofollow",
             canonicalPath: "/",
-            head: `<link rel="stylesheet" href="${rel(path, "/assets/navigation.css")}">
-<link rel="stylesheet" href="${rel(path, "/assets/nav-fit.css")}">
-<link rel="stylesheet" href="${rel(path, "/assets/popup.css")}">\n<script src="${rel(path, "/assets/popup.js")}" defer><\/script>\n`,
+            head: `<link rel="stylesheet" href="${rel(path, "/assets/navigation.css")}">\n<link rel="stylesheet" href="${rel(path, "/assets/nav-fit.css")}">\n<link rel="stylesheet" href="${rel(path, "/assets/popup.css")}">\n<script src="${rel(path, "/assets/popup.js")}" defer><\/script>\n`,
           }
         : {
             head: `<link rel="stylesheet" href="${rel(path, "/assets/navigation.css")}">\n<link rel="stylesheet" href="${rel(path, "/assets/nav-fit.css")}">\n`,
