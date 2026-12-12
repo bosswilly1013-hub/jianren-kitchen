@@ -982,11 +982,12 @@ function homePage(articles) {
     </li>`;
   const heroHtml = `
   <section class="hero2" aria-label="健·人餐廚">
-    <video class="hero2-media" autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster="${rel(path, "/assets/video/hero-poster.webp")}" aria-label="健·人餐廚品牌影片：橘紅色牆面上的光影，左下角是笑臉 logo 與「健·人餐廚」">
+    <video class="hero2-media" autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster="${rel(path, "/assets/video/hero-poster.webp")}" aria-label="健·人餐廚品牌影片：橘紅色牆面上的光影">
       <source src="${rel(path, "/assets/video/hero.webm")}" type="video/webm">
       <source src="${rel(path, "/assets/video/hero.mp4")}" type="video/mp4">
     </video>
-    <img class="hero2-poster" src="${rel(path, "/assets/video/hero-poster.webp")}" width="1280" height="720" alt="健·人餐廚品牌影片畫面：橘紅色牆面上的光影，左下角是笑臉 logo 與「健·人餐廚」">
+    <img class="hero2-poster" src="${rel(path, "/assets/video/hero-poster.webp")}" width="1280" height="720" alt="健·人餐廚品牌影片畫面：橘紅色牆面上的光影">
+    <img class="hero2-logo" src="${rel(path, "/images/logo-hero-white.png")}" width="399" height="350" alt="健·人餐廚">
     <div class="hero2-copy">
       <p class="eat-well">EAT<br>WELL.</p>
       <p class="live-light">Live Light.</p>
@@ -2129,7 +2130,7 @@ function main() {
 
   cpSync(join(root, "brand/fonts"), join(dist, "fonts"), { recursive: true });
   mkdirSync(join(dist, "images"), { recursive: true });
-  for (const file of ["logo-smile-white.png", "logo-mark-white.png", "logo-smile-terra.png", "logo-smile-mark-terra.png", "favicon-32.png", "apple-touch-icon.png"]) {
+  for (const file of ["logo-hero-white.png", "logo-smile-white.png", "logo-mark-white.png", "logo-smile-terra.png", "logo-smile-mark-terra.png", "favicon-32.png", "apple-touch-icon.png"]) {
     copyFileSync(join(root, "brand", file), join(dist, "images", file));
   }
   copyFileSync(join(root, "webp-cache/images/og.webp"), join(dist, "images/og.webp"));

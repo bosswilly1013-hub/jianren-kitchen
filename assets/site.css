@@ -714,31 +714,37 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 .hero2-poster { display: none; }
 .reduce-motion .hero2-media { display: none; }
 .reduce-motion .hero2-poster { display: block; }
+.hero2-logo {
+  position: absolute; z-index: 2; top: clamp(1rem, 4.5vw, 1.6rem); left: clamp(1.3rem, 7.5vw, 7rem);
+  width: clamp(64px, 19.2vw, 80px); height: auto; display: block;
+  filter: drop-shadow(0 1px 10px rgba(90, 30, 8, 0.25));
+}
 .hero2-copy {
-  position: absolute; z-index: 2; top: clamp(1.2rem, 5vw, 2rem); left: clamp(1.3rem, 7.5vw, 7rem);
+  position: absolute; z-index: 2; bottom: clamp(1rem, 4.5vw, 1.6rem); left: clamp(1.3rem, 7.5vw, 7rem);
   max-width: 62%; text-shadow: 0 1px 14px rgba(90, 30, 8, 0.28);
 }
 .hero2 .eat-well {
   font-family: "Playfair Display", var(--serif); font-weight: 500; margin: 0; color: #fff;
-  font-size: clamp(1.75rem, 9.4vw, 2.5rem); letter-spacing: 0.02em; line-height: 0.98;
+  font-size: clamp(1.3rem, 6.9vw, 1.85rem); letter-spacing: 0.02em; line-height: 0.98;
 }
 .hero2 .live-light {
   font-family: var(--script); margin: 0.1em 0 0.7em 0.1em; line-height: 1; color: #fff;
-  font-size: clamp(1.1rem, 5.5vw, 1.65rem);
+  font-size: clamp(0.85rem, 4vw, 1.2rem);
 }
 .hero2 h1.hero-zh {
   margin: 0; font-family: var(--sans); font-weight: 400; color: #fff;
-  font-size: clamp(0.7rem, 2.6vw, 0.8rem); letter-spacing: 0.04em; line-height: 1.6;
+  font-size: 0.66rem; letter-spacing: 0.04em; line-height: 1.55;
 }
-.hero2 .hero-en { margin: 0.1rem 0 0; letter-spacing: 0.03em; font-size: clamp(0.66rem, 2.2vw, 0.72rem); }
+.hero2 .hero-en { margin: 0.05rem 0 0; letter-spacing: 0.03em; font-size: 0.64rem; }
 @media (min-width: 721px) {
   .hero2 { height: clamp(460px, 40vw, 580px); }
   .hero2-media, .hero2-poster { object-position: 25% 100%; }
-  .hero2-copy { top: clamp(2rem, 4.5vw, 3.6rem); }
-  .hero2 .eat-well { font-size: clamp(2.35rem, 4.15vw, 4.55rem); }
-  .hero2 .live-light { font-size: clamp(1.55rem, 2.55vw, 2.75rem); }
-  .hero2 h1.hero-zh { font-size: clamp(0.8rem, 0.95vw, 0.95rem); }
-  .hero2 .hero-en { font-size: clamp(0.72rem, 0.8vw, 0.82rem); }
+  .hero2-logo { top: clamp(1.8rem, 3.6vw, 3rem); width: clamp(96px, 9.6vw, 140px); }
+  .hero2-copy { top: auto; bottom: clamp(1.8rem, 3.6vw, 3rem); }
+  .hero2 .eat-well { font-size: clamp(1.75rem, 3.05vw, 3.35rem); }
+  .hero2 .live-light { font-size: clamp(1.15rem, 1.85vw, 2rem); }
+  .hero2 h1.hero-zh { font-size: clamp(0.7rem, 0.78vw, 0.8rem); }
+  .hero2 .hero-en { font-size: clamp(0.64rem, 0.7vw, 0.72rem); }
 }
 /* 滾輪選單 */
 .wheel {
