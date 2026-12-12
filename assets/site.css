@@ -892,3 +892,25 @@ body.home .ig-mosaic img { border-radius: 0; box-shadow: none; object-fit: cover
 }
 /* 滾輪選單字型：改成粗黑體（Willy 參考圖），只套用在滾輪項目 */
 .wheel-list a, .wheel-list button { font-family: "Noto Sans TC Wheel", "Noto Sans TC", "PingFang TC", "Heiti TC", var(--sans); font-weight: 900; }
+
+/* 滾輪選單：每個項目都清楚銳利（Willy：右邊的字很糊）
+   - 拿掉模糊 filter、transform: scale（iPhone Safari 會把放大的字點陣化而變糊）與 text-shadow
+   - 中心放大改用 font-size，倍率與原本 scale 相同：1 + 0.32 × max(0, 1 − d)
+   - 非中心項目不透明度提高到至少 0.9；中心項目維持 900 粗黑體 */
+.wheel-list { --wheel-fs: clamp(1rem, 4.3vw, 1.15rem); }
+@media (min-width: 721px) { .wheel-list { --wheel-fs: 1.25rem; } }
+.wheel-list li {
+  opacity: max(0.9, calc(1 - var(--d) * 0.1));
+  filter: none;
+  transform: none;
+}
+.wheel-list a, .wheel-list button,
+.wheel-list li.is-active a, .wheel-list li.is-active button {
+  font-weight: 900;
+  text-shadow: none;
+}
+.wheel-list a, .wheel-list button {
+  font-size: calc(var(--wheel-fs) * (1 + 0.32 * max(0, 1 - var(--d))));
+}
+.reduce-motion .wheel-list li, html:not(.js) .wheel-list li { opacity: 1; filter: none; transform: none; }
+.reduce-motion .wheel-list a, .reduce-motion .wheel-list button, html:not(.js) .wheel-list a { font-size: var(--wheel-fs); }
