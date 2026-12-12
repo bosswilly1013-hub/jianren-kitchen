@@ -866,3 +866,19 @@ body.home .cv-store video.store-media { display: block; width: 100%; height: aut
 body.home .cv-store img.store-poster { display: none; width: 100%; height: auto; max-width: none; }
 .reduce-motion body.home .cv-store video.store-media { display: none; }
 .reduce-motion body.home .cv-store img.store-poster { display: block; }
+
+/* 首頁 IG 圖牆：8 張緊貼成一整塊，沒有空隙；各張不留圓角與陰影，只在整塊外框保留圓角 */
+body.home .ig-mosaic { gap: 0; border-radius: 12px; overflow: hidden; }
+body.home .ig-mosaic img { border-radius: 0; box-shadow: none; object-fit: cover; }
+/* 滾輪選單：沒選到的項目調亮、減少模糊 */
+.wheel-list li {
+  opacity: max(0.6, calc(1 - var(--d) * 0.18));
+  filter: blur(min(1px, calc(var(--d) * 0.45px)));
+}
+.wheel-list a, .wheel-list button { text-shadow: 0 1px 3px rgba(50, 16, 4, 0.45), 0 0 12px rgba(50, 16, 4, 0.3); }
+.reduce-motion .wheel-list li, html:not(.js) .wheel-list li { opacity: 1; filter: none; }
+/* 滾輪上下邊緣的淡出範圍縮小，外圈項目不會被邊緣遮罩洗淡 */
+.wheel-list {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
+}
