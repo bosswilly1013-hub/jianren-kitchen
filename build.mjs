@@ -357,10 +357,15 @@ print(dest.stat().st_size)
   return `/${destRel}`;
 }
 
+const LAB_PATH = "/lab/popup/";
+function homeLike(path) {
+  return path === "/" || path === LAB_PATH;
+}
+
 function siteHref(path, href) {
   if (href.startsWith("/#")) {
     const hash = href.slice(1);
-    return path === "/" ? hash : `${rel(path, "/")}${hash}`;
+    return homeLike(path) ? hash : `${rel(path, "/")}${hash}`;
   }
   return rel(path, href);
 }
@@ -488,7 +493,7 @@ function mapSrc(store) {
   return `https://maps.google.com/maps?q=${q}&amp;hl=zh-TW&amp;z=16&amp;output=embed`;
 }
 
-function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow" }) {
+function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "" }) {
   const html = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -498,14 +503,14 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <meta name="google-site-verification" content="BfN7MFr3SOLTbbuqpTs_oPPQtChJSly6Liy0TU7u2Xg">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${canonical(path)}">
-<link rel="alternate" hreflang="zh-Hant" href="${canonical(path)}">
+<link rel="canonical" href="${canonical(canonicalPath)}">
+<link rel="alternate" hreflang="zh-Hant" href="${canonical(canonicalPath)}">
 <meta name="robots" content="${escapeHtml(robots)}">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="健人餐廚">
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
-<meta property="og:url" content="${canonical(path)}">
+<meta property="og:url" content="${canonical(canonicalPath)}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#EBE8E4">
@@ -516,8 +521,8 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <link rel="stylesheet" href="${rel(path, "/assets/site.css")}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
-</head>
-<body class="${path === "/" ? "home" : ""}">
+${head}</head>
+<body class="${homeLike(path) ? "home" : ""}">
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">
@@ -968,8 +973,9 @@ function faqLd(path, items) {
   };
 }
 
-function homePage(articles) {
-  const path = "/";
+function homePage(articles, options = {}) {
+  const lab = Boolean(options.lab);
+  const path = lab ? LAB_PATH : "/";
   const description =
     "今天想找高雄健康餐？健人餐廚的健康餐盒有炙烤蜜香雞腿餐盒、舒肥嫩雞胸餐盒。查看高雄健康餐盒的菜單，或從高雄 8 間門市找一間。";
   const coverStore = toWebp("brand/cover/storefront.jpg", "images/cover-storefront.webp", 1200);
@@ -1117,7 +1123,14 @@ order">線上訂餐</a>
       body,
       bleed: true,
       hero: heroHtml,
-      graph: [
+      ...(lab
+        ? {
+            robots: "noindex, nofollow",
+            canonicalPath: "/",
+            head: `<link rel="stylesheet" href="${rel(path, "/assets/popup.css")}">\n<script src="${rel(path, "/assets/popup.js")}" defer><\/script>\n`,
+          }
+        : {}),
+      graph: lab ? [] : [
         websiteNode(),
         orgNode(),
         faqLd(path, homeFaqItems()),
@@ -1136,6 +1149,7 @@ order">線上訂餐</a>
       ],
     }),
     "2026-12-11",
+    { sitemap: !lab },
   );
 }
 
@@ -2313,6 +2327,9 @@ function main() {
 
   const articles = loadArticles();
   homePage(articles);
+  // 立體翻頁書試做頁（noindex、不進 sitemap、不被連結）：同一份首頁內容，加上 assets/popup.css 與 assets/popup.js
+  homePage(articles, { lab: true });
+  for (const file of ["popup.css", "popup.js"]) copyFileSync(join(root, "assets", file), join(dist, "assets", file));
   for (const store of data.stores) storePage(store);
   menuPage();
   groupOrderPage();

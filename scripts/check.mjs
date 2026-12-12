@@ -296,7 +296,8 @@ const exclusive = [
   "高雄公司午餐外送",
 ];
 for (const phrase of exclusive) {
-  const hits = htmlFiles.filter((file) => readFileSync(file, "utf8").includes(phrase));
+  // lab/ 試做頁是首頁的 noindex 複本（canonical 指向首頁），不算重複關鍵字頁
+  const hits = htmlFiles.filter((file) => !file.includes(join("dist", "lab")) && readFileSync(file, "utf8").includes(phrase));
   if (hits.length !== 1) {
     fail(`「${phrase}」應只出現在 1 個頁面，實際 ${hits.length}：${hits.map((file) => file.slice(dist.length)).join(", ")}`);
   }
