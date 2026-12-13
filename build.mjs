@@ -1594,10 +1594,10 @@ function faqPage() {
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 問答</p>
   <h1>常見問題</h1>
-  <div class="prose">
+  <div class="reading faq-list">
   ${faqs
     .map(
-      (item) => `<section>
+      (item) => `<section class="faq-item">
       <h2>${escapeHtml(item.q)}</h2>
       ${item.a
         .split("\n")
@@ -1607,7 +1607,7 @@ function faqPage() {
     )
     .join("\n")}
   </div>
-  <div class="prose">
+  <div class="reading faq-more">
     <h2>延伸閱讀</h2>
     <ul>
       <li><a href="${rel(path, "/guide/kaohsiung-healthy-bento-guide/")}">高雄的健康餐盒怎麼選</a></li>
@@ -1726,7 +1726,7 @@ function storyPage() {
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 品牌故事</p>
   <h1>品牌故事</h1>
-  <div class="prose">
+  <div class="reading story-read">
     <p>健人餐廚是一個為了爸爸的品牌。第一間店，2019 年 12 月在高雄開幕。官方 Instagram 是 <a href="${data.brand.instagram}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a>，英文寫成 fitness meal for my father。</p>
     <h2>爸爸的樣子</h2>
     <figure class="story-photo story-photo-single">${photo("founder", "創辦人貝滋坐在綠色植物前")}</figure>
@@ -1832,6 +1832,64 @@ function newsPage() {
   );
 }
 
+// 部落客「虎麗笑嗨嗨」寫健人餐廚的文章：只做外部引用（標題、日期、來源、一兩句摘要），連到原文。第一張是鮭魚（奶油檸香紙包鮭）那篇。
+const HULI_POSTS = [
+  {
+    title: "健人餐廚 巨蛋店(高雄)輕奢餐盒便當!海鮮控必吃奶油檸香紙包鮭,超下飯的醬燒塔香魷魚",
+    date: "2023-03-20",
+    url: "https://hoolee.tw/jianren/",
+    note: "介紹巨蛋店搬到左營富民路後的新門市，虎麗笑嗨嗨說她私心推薦「奶油檸香紙包鮭」，紙包把鮭魚和奶油檸香醬汁的風味鎖住。",
+  },
+  {
+    title: "健人餐廚 文自店(高雄)左營外帶餐盒推薦!新主食香煎嫩鴨胸和油蔥嫩雞腿,首次推出即食個人小火鍋",
+    date: "2025-01-06",
+    url: "https://hoolee.tw/fitnessmeal-wenzi/",
+    note: "介紹左營文自店，寫到新主食香煎嫩鴨胸、油蔥嫩雞腿，以及首次推出的即食個人小火鍋。",
+  },
+  {
+    title: "健人餐廚 巨蛋店(高雄)美美的風味便當!新推出私房老滷牛筋,還有依需求搭配客製化餐盒",
+    date: "2024-02-19",
+    url: "https://hoolee.tw/fitness-meal/",
+    note: "介紹巨蛋店的風味餐盒，推薦炙烤嫩雞腿、泰式炒打拋和新推出的私房老滷牛筋，也寫到可依需求搭配的客製化餐盒。",
+  },
+  {
+    title: "健人餐廚(高雄)八間分店!輕奢限定鮭魚卵牛翼板滑蛋,啵啵啵厚切牛排超療癒",
+    date: "2022-03-14",
+    url: "https://hoolee.tw/fitnessmeal/",
+    note: "介紹巨蛋店和當時的八間分店，推薦季節限定的「鮭魚卵牛翼板 滑蛋健康餐盒」。",
+  },
+  {
+    title: "健人餐廚 鳳山店(高雄)最美便當店!肉食推薦炙烤雞腿健康餐盒,還有雙倍肉量舒肥牛排",
+    date: "2021-04-26",
+    url: "https://hoolee.tw/fitnessmeal-fengshan/",
+    note: "介紹捷運鳳山站旁的鳳山店，推薦炙烤雞腿和雙倍肉量舒肥牛排健康餐盒。",
+  },
+  {
+    title: "健人餐廚 四維店(高雄)最美健康便當!八年級女孩思念父親開的店,低負擔炙燒雞腿餐盒",
+    date: "2020-07-07",
+    url: "https://hoolee.tw/fitness-meal-lunch-box/",
+    note: "介紹當時新開幕的四維店，寫到創辦人貝滋為了因癌症離開的爸爸開店，並推薦炙烤雞腿健康餐盒。",
+  },
+];
+
+function huliCitations(indexPath) {
+  const cards = HULI_POSTS.map(
+    (post) => `<li class="cite-card">
+          <p class="cite-meta"><span class="cite-source">虎麗笑嗨嗨</span> · <time datetime="${post.date}">${post.date}</time></p>
+          <h3 class="cite-title"><a href="${post.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.title)}</a></h3>
+          <p class="cite-note">${escapeHtml(post.note)}<span class="cite-by">（摘要自虎麗笑嗨嗨原文）</span></p>
+          <p class="cite-link"><a href="${post.url}" target="_blank" rel="noopener noreferrer">閱讀原文<span class="sr-only">（另開新視窗）</span> ↗</a></p>
+        </li>`,
+  ).join("\n");
+  return `<section class="reading cite-section" aria-labelledby="huli-title">
+          <h2 id="huli-title">部落客文章：虎麗笑嗨嗨</h2>
+          <p class="cite-intro">美食部落客「虎麗笑嗨嗨」寫過的健人餐廚文章，點標題會開新視窗到原文。</p>
+          <ol class="cite-list">
+        ${cards}
+          </ol>
+        </section>`;
+}
+
 function articlesPages(articles) {
   const indexPath = "/articles/";
   const list = articles
@@ -1853,6 +1911,7 @@ function articlesPages(articles) {
       body: `<p class="crumb"><a href="${rel(indexPath, "/")}">首頁</a> / 文章</p>
         <h1>文章</h1>
         <ul class="article-list">${list || "<li>還沒有文章。</li>"}</ul>
+        ${huliCitations(indexPath)}
         <p>另外有<a href="${rel(indexPath, "/guide/")}">訂餐指南</a>：健康餐盒怎麼選、怎麼訂。</p>`,
       graph: [
         {
