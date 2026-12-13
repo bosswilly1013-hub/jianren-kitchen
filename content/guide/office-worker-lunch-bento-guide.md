@@ -35,7 +35,7 @@ slug: office-worker-lunch-bento-guide
 - [澄清店](/stores/chengqing/)：簡介寫接受醫院周邊團體訂購、企業午餐外送，歡迎提前來電。
 - [文自店](/stores/wenzi/)：簡介寫接受企業午餐訂購。
 
-沒有查到全品牌共用的團體訂餐網址。請聯絡該店的 LINE 或電話。
+企業、團體訂餐請聯絡門市的 LINE 或電話。
 
 ## 訂之前先問清楚
 

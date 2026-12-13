@@ -1,11 +1,11 @@
 ---
 title: 健康餐盒怎麼訂？LINE、外送平台、電話的差別
-description: 健人餐廚沒有品牌共用的線上點餐網址，訂餐入口在各店。整理 LINE、Foodpanda、Uber Eats 和電話，各自適合什麼情況。
+description: 健人餐廚的訂餐入口在各店。整理 LINE、Foodpanda、Uber Eats 和電話，各自適合什麼情況。
 date: 2026-12-12
 slug: how-to-order-healthy-bento
 ---
 
-先說清楚：沒有查到健人餐廚品牌共用的線上點餐網址，也沒有品牌 LINE 總帳號。訂餐的入口在各店，所以要先決定去哪一間。
+健人餐廚的訂餐入口在各店，所以要先決定去哪一間。
 
 ## 有哪些入口
 

@@ -172,20 +172,23 @@ if (!wenzi.includes("特殊")) fail("文自店沒有標出特殊營業時間");
 
 const faq = readFileSync(join(dist, "faq/index.html"), "utf8");
 for (const q of [
-  "高雄哪裡買得到健人餐廚",
-  "有沒有外送",
-  "各店營業時間",
-  "怎麼訂購企業餐盒",
-  "高雄哪裡買得到健身餐盒",
-  "減脂期可以吃什麼便當",
-  "可以外送嗎",
-  "高雄有幾間分店",
+  "健康餐、健康餐盒在哪裡買得到",
+  "健康餐可以外送嗎",
+  "公司或團體可以訂企業餐盒、會議便當嗎",
+  "健康餐盒怎麼線上訂？可以用 LINE 訂嗎",
+  "健康餐店的營業時間怎麼看",
+  "想吃清爽一點、澱粉少一點的健康便當",
+  "健康餐是什麼？健康餐盒裡通常有什麼",
+  "健康餐盒有標熱量嗎",
+  "有素食的健康餐嗎",
+  "增肌的人可以點什麼",
+  "招牌是什麼",
 ]) {
   if (!faq.includes(q)) fail(`問答缺少：${q}`);
 }
 if (!faq.includes("FAQPage")) fail("問答缺少 FAQPage");
 if (faq.includes("這個網站只做高雄") || faq.includes("沒有收進這個網站")) fail("問答仍寫新竹店未收錄");
-if (!faq.includes("嘉豐")) fail("問答沒說明嘉豐與成功是同一間");
+if (faq.includes("待確認") || faq.includes("這次查") || faq.includes("沒有查到")) fail("問答出現內部用語");
 
 const menu = readFileSync(join(dist, "menu/index.html"), "utf8");
 if (!menu.includes('"Menu"')) fail("菜單缺少 Menu 標記");

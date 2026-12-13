@@ -45,6 +45,6 @@ slug: kaohsiung-healthy-bento-guide
 
 ## 怎麼訂
 
-高雄 8 間都有 Foodpanda 和 Uber Eats，各店也有自己的 LINE 官方帳號。連結放在各店頁。沒有查到品牌共用的線上點餐網址。各種入口的差別，看[健康餐盒怎麼訂](/guide/how-to-order-healthy-bento/)。價格請看菜單頁的菜單圖。
+高雄 8 間都有 Foodpanda 和 Uber Eats，各店也有自己的 LINE 官方帳號。連結放在各店頁。各種入口的差別，看[健康餐盒怎麼訂](/guide/how-to-order-healthy-bento/)。價格請看菜單頁的菜單圖。
 
 上班族午餐、多人訂餐，看[上班族健康便當怎麼訂](/guide/office-worker-lunch-bento-guide/)。其他常見問題在[問答頁](/faq/)。
