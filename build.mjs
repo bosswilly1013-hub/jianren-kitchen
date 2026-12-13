@@ -809,6 +809,7 @@ ${hero}
 ${bleed ? body : `<div class="wrap page">${body}</div>`}
 </main>
 ${footer(path)}
+<script src="${rel(path, "/assets/bgm.js")}" data-src="${rel(path, "/assets/audio/bgm.mp3")}"><\/script>
 </body>
 </html>
 `;
@@ -2439,6 +2440,9 @@ function main() {
   copyFileSync(join(root, "assets/site.css"), join(dist, "assets/site.css"));
   cpSync(join(root, "assets/video"), join(dist, "assets/video"), { recursive: true });
   copyFileSync(join(root, "assets/favicon.svg"), join(dist, "favicon.svg"));
+  // 全站背景音樂
+  cpSync(join(root, "assets/audio"), join(dist, "assets/audio"), { recursive: true });
+  copyFileSync(join(root, "assets/bgm.js"), join(dist, "assets/bgm.js"));
   // Custom domain for GitHub Pages: keep CNAME in the published output on every build.
   if (existsSync(join(root, "CNAME"))) copyFileSync(join(root, "CNAME"), join(dist, "CNAME"));
 
