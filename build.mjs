@@ -1230,10 +1230,10 @@ function storeAnnivHero(store, path) {
 }
 
 // 各店頁最上面：3D 動畫主視覺（影片裡只有牆面、手與紙袋，大字與按鈕全是網頁文字）
-// 每間店一個英文大字（影片裡的大字）。新竹與竹北的字只用新竹自己的地名或地標，不出現高雄。
+// 主視覺大字依縣市：高雄 8 店共用 KAOHSIUNG，新竹與竹北 4 店共用 HSINCHU。影片也依縣市共用兩支。
 const STORE_HERO_WORD = {
-  巨蛋店: "ARENA", 中正店: "XINXING", 四維店: "SIWEI", 澄清店: "SANMIN", 文自店: "WENZI", 榮總店: "VGH",
-  三多店: "SANDUO", 鳳山店: "FENGSHAN", 竹科店: "HSINCHU", 馬偕店: "MACKAY", 巨城店: "BIG CITY", 成功店: "ZHUBEI",
+  巨蛋店: "KAOHSIUNG", 中正店: "KAOHSIUNG", 四維店: "KAOHSIUNG", 澄清店: "KAOHSIUNG", 文自店: "KAOHSIUNG", 榮總店: "KAOHSIUNG",
+  三多店: "KAOHSIUNG", 鳳山店: "KAOHSIUNG", 竹科店: "HSINCHU", 馬偕店: "HSINCHU", 巨城店: "HSINCHU", 成功店: "HSINCHU",
 };
 const STORE_EYEBROW = {
   巨蛋店: "KAOHSIUNG / ZUOYING", 中正店: "KAOHSIUNG / XINXING", 四維店: "KAOHSIUNG / LINGYA", 澄清店: "KAOHSIUNG / SANMIN",
@@ -1243,7 +1243,7 @@ const STORE_EYEBROW = {
 
 // 「LINE 線上點餐」：各店 LINE 線上點餐連結（data/stores.json 的 line_order_url）；沒有的店用該店 LINE 官方帳號 line_url；兩個都沒有的店不放這顆按鈕。
 function storeHeroSection(store, path) {
-  const slug = SLUG[store.short];
+  const slug = cityKey(store) === "新竹" ? "hc" : "kh";
   const word = STORE_HERO_WORD[store.short];
   const eyebrow = STORE_EYEBROW[store.short];
   if (!slug || !word || !eyebrow) throw new Error(`缺少門市主視覺設定：${store.short}`);
