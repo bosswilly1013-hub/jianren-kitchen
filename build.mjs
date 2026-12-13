@@ -2000,6 +2000,7 @@ function articlesPages(articles) {
             inLanguage: "zh-Hant",
             mainEntityOfPage: canonical(path),
             ...(article.cover ? { image: canonical(`/${article.cover}`) } : {}),
+            ...(article.keywords ? { keywords: article.keywords } : {}),
             author: { "@type": "Organization", name: "健人餐廚", url: canonical("/") },
             publisher: { "@id": `${canonical("/")}#organization` },
           },
@@ -2013,6 +2014,35 @@ function articlesPages(articles) {
       }),
       article.date,
     );
+  }
+}
+
+// 2026-12-14：Ça marche 聯名文章網址改成含 michelin 的 slug；舊網址留轉址頁（meta refresh＋canonical 指到新網址，noindex、不進 sitemap）。
+const ARTICLE_REDIRECTS = [["/articles/camarche-collab/", "/articles/michelin-camarche-collab/"]];
+
+function articleRedirects() {
+  for (const [from, to] of ARTICLE_REDIRECTS) {
+    const target = canonical(to);
+    const html = `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文章已移至新網址｜健人餐廚</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="${target}">
+<meta http-equiv="refresh" content="0; url=${target}">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"${target}","name":"健人餐廚 × 米其林指南推薦餐廳 Ça marche 薩瑪聯名"}</script>
+<link rel="stylesheet" href="${rel(from, "/assets/site.css")}">
+</head>
+<body>
+<main class="wrap page">
+<p>這篇文章已經移到新網址：<a href="${rel(from, to)}">健人餐廚 × 米其林指南推薦餐廳 Ça marche 薩瑪聯名</a></p>
+</main>
+</body>
+</html>
+`;
+    writePage(from, html, "2026-12-14", { sitemap: false });
   }
 }
 
@@ -2579,6 +2609,7 @@ function main() {
   faqPage();
   franchisePage();
   articlesPages(articles);
+  articleRedirects();
   const guides = loadGuides();
   guidePages(guides);
   writeSeoFiles(articles, guides);

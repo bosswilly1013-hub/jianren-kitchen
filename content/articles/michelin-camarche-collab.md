@@ -1,20 +1,21 @@
 ---
-title: 健人餐廚 × Ça marche 薩瑪法國小館聯名：把法式講究，裝進日常
-description: 2026 年 10 月，健人餐廚與高雄法式餐廳 Ça marche 薩瑪法國小館聯名，推出「秋海松露紅甘」與「里昂炭香嫩豬」兩款餐盒，高雄門市限定販售。
+title: 健人餐廚 × 米其林指南推薦餐廳 Ça marche 薩瑪聯名
+description: 2026 年 10 月，健人餐廚與米其林指南推薦餐廳 Ça marche 薩瑪法國小館聯名，推出「秋海松露紅甘」與「里昂炭香嫩豬」兩款餐盒，是高雄的健康餐盒選擇，高雄門市限定販售。
 date: 2026-12-14
-slug: camarche-collab
+slug: michelin-camarche-collab
 cover: images/camarche-kv.webp
 cover_alt: 健人餐廚 × Ça marche 聯名主視覺：米其林指南推薦餐廳 Ça marche 聯名企劃，兩盒聯名餐盒，寫著把法式講究，裝進日常，高雄門市限定販售
 pin: first
+keywords: 健人餐廚, 米其林指南推薦餐廳, Ça marche, 薩瑪法國小館, 聯名, 健康餐盒
 ---
 
-2026 年 10 月，健人餐廚和位在高雄的法式餐廳「Ça marche 薩瑪法國小館」推出聯名企劃。聯名主視覺上寫著「米其林指南推薦餐廳 Ça marche 聯名企劃」，以及一句「把法式講究，裝進日常。」這次聯名推出兩款餐盒，只在健人餐廚的高雄門市販售。
+2026 年 10 月，健人餐廚和米其林指南推薦餐廳「Ça marche 薩瑪法國小館」推出聯名企劃，主視覺寫著「把法式講究，裝進日常。」這次聯名推出兩款餐盒，只在健人餐廚的高雄門市販售。
 
 ## Ça marche 薩瑪法國小館是誰
 
-Ça marche 薩瑪法國小館位在高雄市三民區正氣街 14 號（[高雄旅遊網](https://khh.travel/zh-tw/shop/gourmet/775/)）。店家介紹說，「薩瑪」是 Ça marche 的發音，在法國是朋友之間親暱的口頭禪，就像他們希望帶給客人的感受：像朋友之間溫暖的款待。
+Ça marche 薩瑪法國小館是位在高雄市三民區正氣街 14 號的法式餐廳（[高雄旅遊網](https://khh.travel/zh-tw/shop/gourmet/775/)）。店家介紹說，「薩瑪」是 Ça marche 的發音，在法國是朋友之間親暱的口頭禪，就像他們希望帶給客人的感受：像朋友之間溫暖的款待。
 
-米其林方面，[知新聞 2025 年 7 月的專訪](https://www.knews.com.tw/news/A02E81AC523BC3FAA617541BC05E1121)寫到，這間小館自 2022 年開業以來，連續 3 年入選《米其林指南》。整理《臺灣米其林指南 2025》名單的[平心而論](https://whitneyblog.com/michelin-selected-kaohsiung-2025/)，也把 Ça marche 薩瑪法國小館列在 2025 年高雄的米其林入選餐廳裡。這次聯名的主視覺，則稱它為「米其林指南推薦餐廳」。
+[知新聞 2025 年 7 月的專訪](https://www.knews.com.tw/news/A02E81AC523BC3FAA617541BC05E1121)寫到，這間小館自 2022 年開業以來，連續 3 年入選《米其林指南》。整理《臺灣米其林指南 2025》名單的[平心而論](https://whitneyblog.com/michelin-selected-kaohsiung-2025/)，也把 Ça marche 薩瑪法國小館列在 2025 年高雄的入選餐廳裡。
 
 ## 兩款聯名餐盒
 
