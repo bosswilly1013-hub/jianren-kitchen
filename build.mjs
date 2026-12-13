@@ -2394,10 +2394,10 @@ ${q.options
   const body = `
   <div class="wrap page">
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 加盟</p>
-  <h1>高雄地區開放加盟</h1>
-  <p class="fr-lead" id="fr-lead">留下聯絡方式，我們會主動與您聯繫。</p>
   </div>
   <section class="store-bottom fr-block" aria-label="加盟留資料"><div class="store-bottom-inner">
+  <h1>高雄地區開放加盟</h1>
+  <p class="fr-lead" id="fr-lead">留下聯絡方式，我們會主動與您聯繫。</p>
   <form class="fr-form" id="franchise-form" method="post" action="${escapeHtml(FRANCHISE_FORM.action)}" data-fields='${escapeHtml(JSON.stringify(f))}' novalidate>
     <div class="fr-row">
       <label for="fr-name">姓名 <span class="fr-req">必填</span></label>

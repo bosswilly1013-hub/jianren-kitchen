@@ -1144,3 +1144,26 @@ body.home .site-header { width: 100%; }
 .own-list { margin: 0 0 1.2rem; }
 .article-hero { margin: 1.2rem 0 1.6rem; }
 .article-hero img { display: block; width: 100%; height: auto; border-radius: 12px; }
+
+/* 2026-12-14：加盟區塊改成品牌橘（取自 logo 底色 og-orange-logo.jpg，中位數 #ac5225） */
+.fr-block { --brand-orange: #ac5225; background: var(--brand-orange); color: #fff; }
+.fr-block h1, .fr-block .fr-lead, .fr-block .fr-row label, .fr-block .fr-q legend,
+.fr-block .fr-privacy, .fr-block .fr-consent label, .fr-block .fr-thanks, .fr-block .fr-thanks h2, .fr-block .fr-thanks p { color: #fff; }
+.fr-block .fr-req, .fr-block .fr-opt, .fr-block .fr-err { color: #fff; }
+.fr-block .fr-opt { color: rgba(255, 255, 255, 0.92); }
+.fr-block .fr-err:not(:empty) { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.fr-block h1 { margin-top: 0; }
+.fr-block .fr-form input[type="text"], .fr-block .fr-form input[type="tel"], .fr-block .fr-form textarea {
+  background: #fff; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 14px; color: var(--ink);
+}
+.fr-block .fr-opt-item { background: #fff; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 14px; color: var(--ink); }
+.fr-block .fr-opt-item:has(input:checked) { background: var(--cream); border-color: #fff; box-shadow: inset 0 0 0 2px var(--brand-orange); }
+.fr-block .fr-form [aria-invalid="true"], .fr-block .fr-q[aria-invalid="true"] .fr-opt-item { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
+.fr-block .fr-form input:focus-visible, .fr-block .fr-form textarea:focus-visible, .fr-block .fr-form button:focus-visible,
+.fr-block .fr-opt-item:has(input:focus-visible), .fr-block .fr-consent input:focus-visible, .fr-block .fr-thanks a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.fr-block .fr-consent input { accent-color: #fff; }
+.fr-block .fr-privacy { border-top-color: rgba(255, 255, 255, 0.55); }
+.fr-block .fr-submit.sb-fill { background: #fff; border-color: #fff; color: var(--brand-orange); }
+.fr-block .fr-submit.sb-fill:hover, .fr-block .fr-submit.sb-fill:focus-visible { background: var(--cream); border-color: var(--cream); color: var(--brand-orange); }
+.fr-block .fr-thanks .sb-line { background: transparent; border-color: #fff; color: #fff; }
+.fr-block .fr-thanks .sb-line:hover, .fr-block .fr-thanks .sb-line:focus-visible { background: var(--cream); border-color: var(--cream); color: var(--brand-orange); }
