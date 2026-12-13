@@ -1323,6 +1323,43 @@ function storeHeroSection(store, path) {
 </section>`;
 }
 
+
+// 門市頁底部：沿用主視覺卡片的樣式（奶油底、橘色圓角按鈕、圓形地圖圖釘）
+const SB_PIN = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
+function sbPill(href, label, kind, external) {
+  const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : "";
+  return `<a class="sb-btn sb-${kind}" href="${href}"${attrs}>${label}</a>`;
+}
+function storeBottomSection(store, path, seo, desc) {
+  const label = `健人餐廚（${store.short}）`;
+  const address = store.address.replace(/^\d+\s*/, "");
+  const map = `<div class="store-addr sb-addr">
+      <p class="store-addr-text">${escapeHtml(address)}</p>
+      <a class="store-pin" href="${store.google_maps_place_url}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖開啟${escapeHtml(label)}">${SB_PIN}</a>
+    </div>`;
+  const order = [];
+  if (store.line_url) order.push(sbPill(store.line_url, `LINE ${escapeHtml(store.line_id)}`, "fill", true));
+  if (store.foodpanda) order.push(sbPill(store.foodpanda, "Foodpanda", "line", true));
+  if (store.ubereats) order.push(sbPill(store.ubereats, "Uber Eats", "line", true));
+  const orderHtml = order.length
+    ? `<div class="sb-grid">${order.join("")}</div>`
+    : "<p>這次沒查到這間店的 LINE、Foodpanda 或 Uber Eats 連結。</p>";
+  const more = [];
+  if (store.facebook) more.push(sbPill(store.facebook, "Facebook 粉專", "line", true));
+  if (store.google_review_url) more.push(sbPill(store.google_review_url, "留下評論", "line", true));
+  const menuLabel = seo ? `看${escapeHtml(seo.primary)}的菜單` : "看菜單";
+  return `<section class="store-bottom" aria-label="${escapeHtml(store.short)}地圖與訂餐">
+  <div class="store-bottom-inner">
+    ${map}
+    <h2 class="sb-h">怎麼訂</h2>
+    ${orderHtml}
+    ${more.length ? `<div class="sb-grid sb-more">${more.join("")}</div>` : ""}
+    ${desc ? `<div class="sb-desc"><h2>Google 商家簡介</h2><p>${escapeHtml(desc)}</p></div>` : ""}
+    <div class="sb-grid sb-menu">${sbPill(rel(path, "/menu/"), menuLabel, "line", false)}</div>
+  </div>
+</section>`;
+}
+
 function storePage(store) {
   const path = storePath(store);
   const note = hoursNote(store);
@@ -1380,19 +1417,10 @@ function storePage(store) {
   <p>營業時間以門市公告為準。</p>
   <h2>地圖</h2>
   <iframe class="map" title="${escapeHtml(displayName(store))}地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${mapSrc(store)}"></iframe>
-  <p>${extLink(store.google_maps_place_url, "在 Google 地圖開啟")}</p>
-  <h2>怎麼訂</h2>
-  ${orderLinks(store)}
-  ${store.facebook ? `<p>${extLink(store.facebook, "Facebook 粉專")}</p>` : ""}
-  ${
-    store.google_review_url
-      ? `<p>${extLink(store.google_review_url, "留下評論").replace("<a ", '<a class="button" ')}</p>`
-      : ""
-  }
-  ${desc ? `<h2>Google 商家簡介</h2><p>${escapeHtml(desc)}</p>` : ""}
-  <p><a href="${rel(path, "/menu/")}">${seo ? `看${escapeHtml(seo.primary)}的菜單` : "看菜單"}</a></p>`;
+</div>`;
   const body = `${storeHeroSection(store, path)}
-<div class="wrap page">${rest}</div>`;
+<div class="wrap page">${rest}
+  ${storeBottomSection(store, path, seo, desc)}`;
   writePage(
     path,
     layout({
