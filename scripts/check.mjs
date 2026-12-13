@@ -254,7 +254,7 @@ const owners = [
   ["stores/sanduo/index.html", "前鎮區健康餐盒｜健人餐廚三多店・菜單與訂餐", ["前鎮區健康餐盒", "三多二路健康便當"]],
   ["stores/fengshan/index.html", "鳳山健康餐盒｜健人餐廚鳳山店・菜單與訂餐", ["鳳山健康餐盒", "鳳山健康便當", "自由路"]],
   ["menu/index.html", "高雄健身餐盒｜健人餐廚菜單・舒肥雞胸與無飯", ["高雄健身餐盒", "高雄舒肥雞胸餐盒", "高雄無飯便當"]],
-  ["group-order/index.html", "高雄會議便當｜健人餐廚團體訂餐草稿", ["高雄會議便當", "高雄團體便當", "高雄公司午餐外送", "待確認"]],
+  ["group-order/index.html", "企業餐盒、會議便當、團體訂餐｜健人餐廚", ["每一間門市都可以接", "最近的門市"]],
 ];
 for (const [rel, title, phrases] of owners) {
   const html = readFileSync(join(dist, rel), "utf8");

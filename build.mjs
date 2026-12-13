@@ -2475,33 +2475,26 @@ ${questions}
 
 function groupOrderPage() {
   const path = "/group-order/";
-  const byShort = (short) => data.stores.find((store) => store.short === short);
-  const link = (short) => {
-    const store = byShort(short);
-    return `<a href="${rel(path, storePath(store))}">${escapeHtml(store.short)}</a>`;
-  };
+  const storeLinks = (city) =>
+    data.stores
+      .filter((store) => cityKey(store) === city)
+      .map((store) => `<li><a href="${rel(path, storePath(store))}">${escapeHtml(displayName(store))}</a></li>`)
+      .join("");
   const body = `
-  <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 團體訂餐草稿</p>
-  <p class="note">這一頁是草稿，搜尋引擎先不收錄。還沒核對的項目標成待確認，不補上沒有公開資料的範圍或數字。</p>
-  <h1>高雄會議便當</h1>
-  <p>想訂高雄會議便當，或問高雄團體便當、高雄公司午餐外送，先看下面還沒補上的項目。</p>
-  <h2>哪些門市接受</h2>
-  <p class="note"><strong>待確認。</strong>還沒有品牌確認過的完整名單。</p>
-  <p>公開的 Google 商家簡介裡，${link("四維店")}寫到定期訂餐、會議便當；${link("澄清店")}寫到團體訂購、企業午餐外送（簡介原文有「醫院周邊」）；${link("文自店")}寫到企業午餐訂購。其他高雄店、新竹店、竹北店收不收，這裡不補。</p>
-  <h2>外送範圍</h2>
-  <p class="note"><strong>待確認。</strong></p>
-  <h2>最低訂購量</h2>
-  <p class="note"><strong>待確認。</strong></p>
-  <h2>需提前多久</h2>
-  <p class="note"><strong>待確認。</strong></p>
-  <h2>聯絡方式</h2>
-  <p class="note"><strong>待確認。</strong>沒有查到全品牌共用的訂餐電話或表單。各店電話和 LINE 在門市頁，先不要把某一支電話當成團體訂餐專線。</p>
+  <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 團體訂餐</p>
+  <h1>企業餐盒、會議便當、團體訂餐</h1>
+  <p>想訂高雄會議便當、高雄團體便當或高雄公司午餐外送，或是其他公司午餐、會議便當、團體訂餐，健人餐廚每一間門市都可以接。請用 LINE 或電話聯絡離你最近的門市，門市會依人數和需求安排。</p>
+  <h2>高雄門市</h2>
+  <ul>${storeLinks("高雄")}</ul>
+  <h2>新竹、竹北門市</h2>
+  <ul>${storeLinks("新竹")}</ul>
+  <p>各店的 LINE 和電話都在門市頁。</p>
   <p><a href="${rel(path, "/menu/")}">看菜單</a></p>`;
   writePage(
     path,
     layout({
-      title: "高雄會議便當｜健人餐廚團體訂餐草稿",
-      description: "高雄會議便當草稿。高雄團體便當與高雄公司午餐外送要問哪些門市接受、外送範圍、最低訂購量、需提前多久、聯絡方式，都還待確認。",
+      title: "企業餐盒、會議便當、團體訂餐｜健人餐廚",
+      description: "公司午餐、會議便當、團體訂餐，健人餐廚每一間門市都可以接。請用 LINE 或電話聯絡離你最近的門市。",
       path,
       robots: "noindex, follow",
       body,
@@ -2509,14 +2502,14 @@ function groupOrderPage() {
         orgNode(),
         {
           "@type": "WebPage",
-          name: "高雄會議便當",
-          description: "草稿。哪些門市接受、外送範圍、最低訂購量、需提前多久、聯絡方式都待確認。",
+          name: "企業餐盒、會議便當、團體訂餐",
+          description: "健人餐廚每一間門市都可以接企業、團體訂餐。請用 LINE 或電話聯絡離你最近的門市。",
           url: canonical(path),
           isPartOf: { "@id": `${canonical("/")}#website` },
         },
         crumbs([
           { name: "首頁", path: "/" },
-          { name: "團體訂餐草稿", path },
+          { name: "團體訂餐", path },
         ]),
       ],
     }),
