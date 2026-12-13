@@ -531,7 +531,6 @@ ${head}</head>
     <span class="brand-name">健·人餐廚</span>
   </a>
   <nav class="nav" aria-label="主要">${nav(path)}</nav>
-  <a class="order-pill" href="${siteHref(path, "/#order")}">線上訂餐</a>
 </div></header>
 ${hero}
 <script>
@@ -1218,11 +1217,9 @@ function storeAnnivHero(store, path) {
 }
 
 // 橫幅下方第一個動作：各店 LINE 線上點餐。只放有可靠來源的連結；找不到的店不放按鈕。
-const LINE_ORDER_URL = {
-  巨蛋店: "https://liff.line.me/1654440537-1j9dAYAp/Fitnessmeal_JyuDan1/menu",
-};
+// 連結放在 data/stores.json 的 line_order_url；沒有的店用該店 LINE 官方帳號 line_url。
 function storeLineOrderButton(store) {
-  const url = LINE_ORDER_URL[store.short] || store.line_url;
+  const url = store.line_order_url || store.line_url;
   if (!url) return "";
   return `<p class="store-line-order"><a class="store-line-order-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">線上點餐<span class="store-line-order-sub">LINE 線上點餐・${escapeHtml(store.short)}</span></a></p>`;
 }
