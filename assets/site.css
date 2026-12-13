@@ -1124,6 +1124,22 @@ body.home .site-header { width: 100%; }
   .store-bottom-inner { padding: 2.4rem 0 3rem; }
 }
 
+/* 加盟表單：沿用門市頁底部的米色區塊（.store-bottom）、分隔線顏色與膠囊按鈕（.sb-btn） */
+.fr-block .store-bottom-inner { padding-top: 2rem; }
+.fr-block .fr-form, .fr-block .fr-thanks { max-width: none; }
+.fr-block .fr-form input[type="text"], .fr-block .fr-form input[type="tel"], .fr-block .fr-form textarea {
+  background: #fffdf9; border: 1px solid rgba(42, 34, 28, 0.22); border-radius: 14px; padding: 0.65rem 0.9rem;
+}
+.fr-block .fr-opt-item { background: #fffdf9; border: 1px solid rgba(42, 34, 28, 0.22); border-radius: 14px; }
+.fr-block .fr-opt-item:has(input:checked) { background: #f8e3d3; border-color: #c4501f; box-shadow: inset 0 0 0 1px #c4501f; }
+.fr-block .fr-form [aria-invalid="true"], .fr-block .fr-q[aria-invalid="true"] .fr-opt-item { border-color: #c4501f; }
+.fr-block .fr-form input:focus-visible, .fr-block .fr-form textarea:focus-visible, .fr-block .fr-form button:focus-visible, .fr-block .fr-opt-item:has(input:focus-visible) { outline: 2px solid #c4501f; outline-offset: 2px; }
+.fr-block .fr-req, .fr-block .fr-err { color: #c4501f; }
+.fr-block .fr-privacy { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid rgba(42, 34, 28, 0.22); }
+.fr-block .fr-submit { width: 100%; max-width: none; margin-top: 0.4rem; cursor: pointer; font-family: inherit; }
+.fr-block .fr-submit:disabled { opacity: 0.6; cursor: wait; }
+.fr-block .fr-thanks .sb-btn { min-width: 10rem; }
+
 /* 2026-12-14：文章頁自家文章卡片（Ça marche 聯名），樣式同引用卡片 */
 .own-list { margin: 0 0 1.2rem; }
 .article-hero { margin: 1.2rem 0 1.6rem; }

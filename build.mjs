@@ -2392,9 +2392,12 @@ ${q.options
     </fieldset>`,
   ).join("\n");
   const body = `
+  <div class="wrap page">
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 加盟</p>
   <h1>高雄地區開放加盟</h1>
   <p class="fr-lead" id="fr-lead">留下聯絡方式，我們會主動與您聯繫。</p>
+  </div>
+  <section class="store-bottom fr-block" aria-label="加盟留資料"><div class="store-bottom-inner">
   <form class="fr-form" id="franchise-form" method="post" action="${escapeHtml(FRANCHISE_FORM.action)}" data-fields='${escapeHtml(JSON.stringify(f))}' novalidate>
     <div class="fr-row">
       <label for="fr-name">姓名 <span class="fr-req">必填</span></label>
@@ -2426,12 +2429,12 @@ ${questions}
       <p class="fr-err" data-for="fr-consent" role="alert"></p>
     </div>
     <p class="fr-err fr-fail" id="fr-fail" role="alert"></p>
-    <button class="button fr-submit" type="submit"><span>送出</span><span class="btn-arrow"></span></button>
+    <button class="sb-btn sb-fill fr-submit" type="submit">送出</button>
   </form>
   <div class="fr-thanks" id="fr-thanks" role="status" tabindex="-1" hidden>
     <h2>謝謝您</h2>
     <p>已收到您的資料，我們會主動與您聯繫。</p>
-    <p><a href="${rel(path, "/")}">回首頁</a></p>
+    <p><a class="sb-btn sb-line" href="${rel(path, "/")}">回首頁</a></p>
   </div>
   <script>
 (function () {
@@ -2519,13 +2522,15 @@ ${questions}
       });
   });
 })();
-  </script>`;
+  </script>
+  </div></section>`;
   writePage(
     path,
     layout({
       title: "高雄地區開放加盟｜健人餐廚",
       description: "高雄地區開放加盟。留下聯絡方式，我們會主動與您聯繫。",
       path,
+      bleed: true,
       body,
       graph: [
         orgNode(),
