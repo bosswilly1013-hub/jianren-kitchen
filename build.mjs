@@ -494,7 +494,7 @@ function mapSrc(store) {
   return `https://maps.google.com/maps?q=${q}&amp;hl=zh-TW&amp;z=16&amp;output=embed`;
 }
 
-function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "" }) {
+function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "", storeHero = false }) {
   const html = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -523,14 +523,15 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
 ${head}</head>
-<body class="${homeLike(path) ? "home" : ""}">
+<body class="${homeLike(path) ? "home" : ""}${storeHero ? " store-hero-page" : ""}">
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">
     <span class="brand-mark">${sizedImg(path, "/images/logo-smile-mark-terra.png", "")}</span>
     <span class="brand-name">健·人餐廚</span>
   </a>
-  <nav class="nav" aria-label="主要">${nav(path)}</nav>
+  ${storeHero ? `<button type="button" class="hero-menu" aria-label="開啟選單" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>` : ""}
+  <nav class="nav" id="site-nav" aria-label="主要">${nav(path)}</nav>
 </div></header>
 ${hero}
 <script>
@@ -575,6 +576,18 @@ ${hero}
     document.addEventListener(ev, kick, { passive: true, capture: true });
   });
 
+  var heroMenu = document.querySelector(".hero-menu");
+  if (heroMenu) {
+    var siteNav = document.getElementById("site-nav");
+    var setMenu = function (open) {
+      heroMenu.setAttribute("aria-expanded", open ? "true" : "false");
+      heroMenu.setAttribute("aria-label", open ? "關閉選單" : "開啟選單");
+      siteNav.classList.toggle("open", open);
+    };
+    heroMenu.addEventListener("click", function () { setMenu(heroMenu.getAttribute("aria-expanded") !== "true"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+    siteNav.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a")) setMenu(false); });
+  }
   var navEl = document.querySelector(".nav");
   if (navEl) {
     var fade = function () {
@@ -1216,12 +1229,91 @@ function storeAnnivHero(store, path) {
   return `<img class="store-anniv" src="${rel(path, "/images/anniv7-banner.webp")}" width="1800" height="820" alt="${escapeHtml(alt)}" decoding="async" fetchpriority="high">`;
 }
 
-// 橫幅下方第一個動作：各店 LINE 線上點餐。只放有可靠來源的連結；找不到的店不放按鈕。
-// 連結放在 data/stores.json 的 line_order_url；沒有的店用該店 LINE 官方帳號 line_url。
-function storeLineOrderButton(store) {
-  const url = store.line_order_url || store.line_url;
-  if (!url) return "";
-  return `<p class="store-line-order"><a class="store-line-order-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">線上點餐<span class="store-line-order-sub">LINE 線上點餐・${escapeHtml(store.short)}</span></a></p>`;
+// 各店頁最上面：3D 動畫主視覺（影片裡只有牆面、手與紙袋，大字與按鈕全是網頁文字）
+// 每間店一個英文大字（影片裡的大字）。新竹與竹北的字只用新竹自己的地名或地標，不出現高雄。
+const STORE_HERO_WORD = {
+  巨蛋店: "ARENA", 中正店: "XINXING", 四維店: "SIWEI", 澄清店: "SANMIN", 文自店: "WENZI", 榮總店: "VGH",
+  三多店: "SANDUO", 鳳山店: "FENGSHAN", 竹科店: "HSINCHU", 馬偕店: "MACKAY", 巨城店: "BIG CITY", 成功店: "ZHUBEI",
+};
+const STORE_EYEBROW = {
+  巨蛋店: "KAOHSIUNG / ZUOYING", 中正店: "KAOHSIUNG / XINXING", 四維店: "KAOHSIUNG / LINGYA", 澄清店: "KAOHSIUNG / SANMIN",
+  文自店: "KAOHSIUNG / ZUOYING", 榮總店: "KAOHSIUNG / SANMIN", 三多店: "KAOHSIUNG / QIANZHEN", 鳳山店: "KAOHSIUNG / FENGSHAN",
+  竹科店: "HSINCHU / EAST DISTRICT", 馬偕店: "HSINCHU / EAST DISTRICT", 巨城店: "HSINCHU / EAST DISTRICT", 成功店: "HSINCHU COUNTY / ZHUBEI",
+};
+
+// 「LINE 線上點餐」：各店 LINE 線上點餐連結（data/stores.json 的 line_order_url）；沒有的店用該店 LINE 官方帳號 line_url；兩個都沒有的店不放這顆按鈕。
+function storeHeroSection(store, path) {
+  const slug = SLUG[store.short];
+  const word = STORE_HERO_WORD[store.short];
+  const eyebrow = STORE_EYEBROW[store.short];
+  if (!slug || !word || !eyebrow) throw new Error(`缺少門市主視覺設定：${store.short}`);
+  const mp4 = rel(path, `/assets/video/store-hero-${slug}.mp4`);
+  const poster = rel(path, `/assets/video/store-hero-${slug}-poster.webp`);
+  const lineUrl = store.line_order_url || store.line_url;
+  const address = store.address.replace(/^\d+\s*/, "");
+  const label = `健人餐廚（${store.short}）`;
+  const alt = `${label}門市主視覺：橘紅色牆面前的大字 ${word}，一隻手提著印有笑臉的橘色紙袋`;
+  const pin = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
+  const lineBtn = lineUrl
+    ? `<a class="shb shb-line" href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer">LINE 線上點餐</a>`
+    : "";
+  return `<section class="store-hero" aria-label="${escapeHtml(label)}">
+  <div class="store-hero-inner">
+    <div class="store-hero-media">
+      <video class="store-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" width="720" height="886" poster="${poster}" aria-label="${escapeHtml(alt)}">
+        <source src="${mp4}" type="video/mp4">
+      </video>
+      <img class="store-hero-poster" src="${poster}" width="720" height="886" alt="${escapeHtml(alt)}" decoding="async">
+    </div>
+    <div class="store-hero-info">
+      <p class="store-eyebrow"><span class="store-eyebrow-rule" aria-hidden="true"></span><span>${escapeHtml(eyebrow)}</span></p>
+      <h1 class="store-title"><span class="store-brand">健人餐廚</span><span class="store-name">${escapeHtml(store.short)}</span></h1>
+      <div class="store-addr">
+        <p class="store-addr-text">${escapeHtml(address)}</p>
+        <a class="store-pin" href="${escapeHtml(store.google_maps_place_url)}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖開啟${escapeHtml(label)}">${pin}</a>
+      </div>
+      <div class="store-cta${lineBtn ? "" : " store-cta-solo"}">
+        ${lineBtn}
+        <a class="shb shb-menu" href="${rel(path, "/menu/")}">看菜單</a>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var v = document.currentScript.parentNode.querySelector("video.store-hero-video");
+    if (!v) return;
+    var LOOP_FROM = 2.8667; // 進場動畫（約 2.9 秒）只播一次，之後從這裡接回去循環紙袋輕輕擺動的段落
+    var mq = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+    function reduced() { return !!(mq && mq.matches); }
+    function play() {
+      if (reduced()) { v.pause(); return; }
+      v.muted = true; v.defaultMuted = true;
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    }
+    v.loop = false; // 有 JavaScript 時由下面接回循環點；沒有時保留 loop 屬性整支重播
+    function wrap() {
+      if (!reduced() && v.duration && !v.paused && v.currentTime >= v.duration - 0.035) {
+        try { v.currentTime = LOOP_FROM; } catch (e) {}
+      }
+      requestAnimationFrame(wrap);
+    }
+    requestAnimationFrame(wrap);
+    v.addEventListener("ended", function () {
+      if (reduced()) return;
+      try { v.currentTime = LOOP_FROM; } catch (e) {}
+      play();
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && v.paused) play();
+    });
+    ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) {
+      document.addEventListener(ev, function () { if (v.paused) play(); }, { passive: true, capture: true });
+    });
+    if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (reduced()) v.pause(); else play(); });
+    play();
+  })();
+  <\/script>
+</section>`;
 }
 
 function storePage(store) {
@@ -1249,11 +1341,8 @@ function storePage(store) {
       ? `${store.hours_source}：${store.hours_summary}`
       : `Google 地圖（${store.hours_date || store.google_data_captured}）：${store.hours_summary}`
     : "這次沒有查到一份各來源一致的每週時間，所以不列。";
-  const body = `
+  const rest = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / ${escapeHtml(store.short)}</p>
-  <p class="kicker store-kicker">${escapeHtml(cityKey(store) === "新竹" ? (store.address.includes("竹北") ? "竹北" : "新竹") : district(store))}</p>
-  <h1 class="store-title">${escapeHtml(displayName(store))}</h1>
-  ${storeLineOrderButton(store)}
   ${storeAnnivHero(store, path)}
   ${
     seo
@@ -1295,6 +1384,8 @@ function storePage(store) {
   }
   ${desc ? `<h2>Google 商家簡介</h2><p>${escapeHtml(desc)}</p>` : ""}
   <p><a href="${rel(path, "/menu/")}">${seo ? `看${escapeHtml(seo.primary)}的菜單` : "看菜單"}</a></p>`;
+  const body = `${storeHeroSection(store, path)}
+<div class="wrap page">${rest}</div>`;
   writePage(
     path,
     layout({
@@ -1302,6 +1393,8 @@ function storePage(store) {
       description,
       path,
       body,
+      bleed: true,
+      storeHero: true,
       graph: [
         orgNode(),
         restaurantNode(store),

@@ -948,27 +948,96 @@ body.home .site-header { width: 100%; }
 .story-photo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 1.1rem 0 1.3rem; align-items: start; }
 
 
-/* 各店頁：7 週年橫幅（完整顯示、不裁切）＋橫幅下方醒目的 LINE 線上點餐按鈕 */
+/* 各店頁：7 週年橫幅（完整顯示、不裁切） */
 .store-anniv {
   display: block; width: 100%; height: auto; aspect-ratio: 1800 / 820;
   object-fit: contain; background: var(--paper-deep);
 }
-.store-line-order { margin: 0.9rem 0 1.2rem; }
-.store-line-order-btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 0.15rem; width: min(100%, 34rem); margin-inline: auto;
-  min-height: 72px; padding: 0.8rem 1.5rem;
-  background: #b24a28; color: #fff; text-decoration: none;
-  border: 3px solid #8d391c; border-radius: 14px;
-  font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 700; letter-spacing: 0.18em; line-height: 1.2;
-  box-shadow: 0 6px 18px rgba(141, 57, 28, 0.35);
-}
-.store-line-order-sub { font-size: 0.85rem; font-weight: 500; letter-spacing: 0.08em; opacity: 0.95; }
-.store-line-order-btn:hover, .store-line-order-btn:focus-visible { background: #8d391c; color: #fff; }
-@media (max-width: 720px) {
-  .store-line-order { margin: 0.7rem 0 1rem; }
-  .store-line-order-btn { width: 100%; min-height: 68px; }
-}
 
-/* 各店頁頂部：店名縮小到原本約 60%，地區小標維持原大小；「線上點餐」按鈕成為橫幅上方最顯眼的元素 */
-.page h1.store-title { font-size: clamp(1.26rem, 3vw, 2.04rem); margin: 0.15rem 0 0.6rem; }
+/* ===== 各店頁：3D 動畫主視覺＋店家資訊 ===== */
+.store-hero { background: #f2e8db; color: var(--ink); position: relative; }
+.store-hero-inner { display: block; }
+.store-hero-media { position: relative; background: #b5552b; aspect-ratio: 1080 / 1330; overflow: hidden; }
+.store-hero-video, .store-hero-poster { display: block; width: 100%; height: 100%; object-fit: cover; }
+.store-hero-poster { display: none; position: absolute; inset: 0; }
+.reduce-motion .store-hero-video { display: none; }
+.reduce-motion .store-hero-poster { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .store-hero-video { display: none; }
+  .store-hero-poster { display: block; }
+}
+.store-hero-info { padding: 1.3rem 1.5rem 2rem; }
+.store-eyebrow {
+  display: flex; align-items: center; gap: 0.85rem; margin: 0 0 0.9rem;
+  font-size: 0.78rem; letter-spacing: 0.3em; font-weight: 600; color: var(--ink);
+}
+.store-eyebrow-rule { width: 3.2rem; height: 3px; background: #c4501f; flex: none; }
+.page h1.store-title, h1.store-title {
+  font-family: var(--serif); font-weight: 700; margin: 0 0 1rem; line-height: 1.05; color: var(--ink);
+}
+.store-brand { display: block; font-size: 0.9rem; letter-spacing: 0.32em; font-weight: 600; color: var(--muted); margin-bottom: 0.45rem; }
+.store-name { display: block; font-size: clamp(2.9rem, 13vw, 4.2rem); letter-spacing: 0.04em; }
+.store-addr { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1.3rem; }
+.store-addr-text { margin: 0; font-size: 1.02rem; line-height: 1.5; color: var(--ink); }
+.store-pin {
+  flex: none; width: 3rem; height: 3rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--ink); border: 1.5px solid rgba(42, 34, 28, 0.4); background: rgba(255, 255, 255, 0.45);
+  text-decoration: none;
+}
+.store-pin:hover, .store-pin:focus-visible { background: var(--ink); color: #fff; }
+.store-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; padding-top: 1.3rem; border-top: 1px solid rgba(42, 34, 28, 0.22); }
+.store-cta-solo { grid-template-columns: 1fr; }
+.shb {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0.6rem 0.8rem;
+  border-radius: 999px; text-decoration: none; font-size: 1.02rem; font-weight: 700; letter-spacing: 0.08em; text-align: center;
+  border: 2px solid #c4501f; box-sizing: border-box;
+}
+.shb-line, .store-cta-solo .shb-menu { background: #c4501f; color: #fff; }
+.shb-menu { background: transparent; color: #c4501f; }
+.shb-line:hover, .shb-line:focus-visible, .store-cta-solo .shb-menu:hover, .store-cta-solo .shb-menu:focus-visible { background: #8d391c; border-color: #8d391c; color: #fff; }
+.shb-menu:hover, .shb-menu:focus-visible { background: #c4501f; color: #fff; }
+
+.hero-menu { display: none; }
+
+/* 手機與平板：頁首疊在主視覺上（白色 logo 與選單鈕），選單按下後才展開 */
+@media (max-width: 899px) {
+  html.js body.store-hero-page .site-header { position: absolute; top: 0; left: 0; right: 0; background: transparent; }
+  html.js body.store-hero-page .bar {
+    position: relative; grid-template-columns: 1fr auto; grid-template-areas: "logo menu"; padding: 0.55rem 0 0;
+  }
+  html.js body.store-hero-page .brand { grid-area: logo; color: #fff; gap: 0.55rem; }
+  html.js body.store-hero-page .brand-mark, html.js body.store-hero-page .brand-mark img { width: 30px; }
+  html.js body.store-hero-page .brand-mark img { filter: brightness(0) invert(1); }
+  html.js body.store-hero-page .brand-name { font-size: 1rem; letter-spacing: 0.2em; }
+  html.js body.store-hero-page .hero-menu {
+    grid-area: menu; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px;
+    width: 48px; height: 48px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  }
+  html.js body.store-hero-page .hero-menu span { display: block; width: 28px; height: 2px; background: #fff; border-radius: 2px; transition: transform 0.2s ease, opacity 0.2s ease; }
+  html.js body.store-hero-page .hero-menu[aria-expanded="true"] span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  html.js body.store-hero-page .hero-menu[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  html.js body.store-hero-page .hero-menu[aria-expanded="true"] span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+  html.js body.store-hero-page .nav {
+    display: none; grid-area: auto; position: absolute; top: calc(100% + 0.2rem); left: 0; right: 0; z-index: 40;
+    flex-direction: column; align-items: stretch; justify-content: flex-start; overflow: visible; padding: 0.35rem 0.5rem;
+    background: #f4efe6; border-radius: 14px; box-shadow: 0 12px 30px rgba(42, 34, 28, 0.28);
+    -webkit-mask-image: none; mask-image: none;
+  }
+  html.js body.store-hero-page .nav.open { display: flex; }
+  html.js body.store-hero-page .nav > :first-child { margin-left: 0; }
+  html.js body.store-hero-page .nav > a, html.js body.store-hero-page .drop summary { justify-content: flex-start; padding: 0 0.8rem; font-size: 1rem; }
+}
+/* 電腦：左邊店家資訊，右邊 3D 動畫；頁首維持原本的置頂選單 */
+@media (min-width: 900px) {
+  .store-hero-inner {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 33rem); align-items: center;
+    gap: clamp(2rem, 6vw, 6rem); width: min(100% - 3rem, var(--max)); margin-inline: auto; padding: 2.2rem 0 0;
+  }
+  .store-hero-media { grid-column: 2; grid-row: 1; border-radius: 22px 22px 0 0; }
+  .store-hero-info { grid-column: 1; grid-row: 1; padding: 0 0 3rem; max-width: 32rem; }
+  .store-name { font-size: clamp(4rem, 6.4vw, 5.6rem); }
+  .store-brand { font-size: 1rem; }
+  .store-addr-text { font-size: 1.12rem; }
+  .shb { min-height: 3.8rem; font-size: 1.08rem; }
+}
