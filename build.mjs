@@ -1251,8 +1251,8 @@ function storePage(store) {
     : "這次沒有查到一份各來源一致的每週時間，所以不列。";
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / ${escapeHtml(store.short)}</p>
-  <p class="kicker">${escapeHtml(cityKey(store) === "新竹" ? (store.address.includes("竹北") ? "竹北" : "新竹") : district(store))}</p>
-  <h1>${escapeHtml(displayName(store))}</h1>
+  <p class="kicker store-kicker">${escapeHtml(cityKey(store) === "新竹" ? (store.address.includes("竹北") ? "竹北" : "新竹") : district(store))}</p>
+  <h1 class="store-title">${escapeHtml(displayName(store))}</h1>
   ${storeLineOrderButton(store)}
   ${storeAnnivHero(store, path)}
   ${

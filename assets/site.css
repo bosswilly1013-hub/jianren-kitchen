@@ -969,3 +969,6 @@ body.home .site-header { width: 100%; }
   .store-line-order { margin: 0.7rem 0 1rem; }
   .store-line-order-btn { width: 100%; min-height: 68px; }
 }
+
+/* 各店頁頂部：店名縮小到原本約 60%，地區小標維持原大小；「線上點餐」按鈕成為橫幅上方最顯眼的元素 */
+.page h1.store-title { font-size: clamp(1.26rem, 3vw, 2.04rem); margin: 0.15rem 0 0.6rem; }
