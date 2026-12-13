@@ -513,11 +513,15 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${canonical(canonicalPath)}">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${canonical("/images/og-orange-v2.jpg")}">
 <meta name="theme-color" content="#EBE8E4">
 <link rel="icon" href="${rel(path, "/images/favicon-32.png")}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="${rel(path, "/images/apple-touch-icon.png")}">
-<meta property="og:image" content="${canonical("/images/og.webp")}">
+<meta property="og:image" content="${canonical("/images/og-orange-v2.jpg")}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="健·人餐廚 白色笑臉標誌，橘紅色牆面背景">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="${rel(path, "/assets/site.css")}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
@@ -2452,6 +2456,7 @@ function main() {
     copyFileSync(join(root, "brand", file), join(dist, "images", file));
   }
   copyFileSync(join(root, "webp-cache/images/og.webp"), join(dist, "images/og.webp"));
+  for (const file of ["og-orange-v2.jpg", "og-orange-v2-square.jpg"]) copyFileSync(join(root, "images", file), join(dist, "images", file));
   copyFileSync(join(root, "brand/events/anniv7-banner.webp"), join(dist, "images/anniv7-banner.webp"));
 
   const articles = loadArticles();
