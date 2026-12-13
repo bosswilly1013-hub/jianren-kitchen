@@ -1838,36 +1838,42 @@ const HULI_POSTS = [
     title: "健人餐廚 巨蛋店(高雄)輕奢餐盒便當!海鮮控必吃奶油檸香紙包鮭,超下飯的醬燒塔香魷魚",
     date: "2023-03-20",
     url: "https://hoolee.tw/jianren/",
+    photo: "jianren",
     note: "介紹巨蛋店搬到左營富民路後的新門市，虎麗笑嗨嗨說她私心推薦「奶油檸香紙包鮭」，紙包把鮭魚和奶油檸香醬汁的風味鎖住。",
   },
   {
     title: "健人餐廚 文自店(高雄)左營外帶餐盒推薦!新主食香煎嫩鴨胸和油蔥嫩雞腿,首次推出即食個人小火鍋",
     date: "2025-01-06",
     url: "https://hoolee.tw/fitnessmeal-wenzi/",
+    photo: "fitnessmeal-wenzi",
     note: "介紹左營文自店，寫到新主食香煎嫩鴨胸、油蔥嫩雞腿，以及首次推出的即食個人小火鍋。",
   },
   {
     title: "健人餐廚 巨蛋店(高雄)美美的風味便當!新推出私房老滷牛筋,還有依需求搭配客製化餐盒",
     date: "2024-02-19",
     url: "https://hoolee.tw/fitness-meal/",
+    photo: "fitness-meal",
     note: "介紹巨蛋店的風味餐盒，推薦炙烤嫩雞腿、泰式炒打拋和新推出的私房老滷牛筋，也寫到可依需求搭配的客製化餐盒。",
   },
   {
     title: "健人餐廚(高雄)八間分店!輕奢限定鮭魚卵牛翼板滑蛋,啵啵啵厚切牛排超療癒",
     date: "2022-03-14",
     url: "https://hoolee.tw/fitnessmeal/",
+    photo: "fitnessmeal",
     note: "介紹巨蛋店和當時的八間分店，推薦季節限定的「鮭魚卵牛翼板 滑蛋健康餐盒」。",
   },
   {
     title: "健人餐廚 鳳山店(高雄)最美便當店!肉食推薦炙烤雞腿健康餐盒,還有雙倍肉量舒肥牛排",
     date: "2021-04-26",
     url: "https://hoolee.tw/fitnessmeal-fengshan/",
+    photo: "fitnessmeal-fengshan",
     note: "介紹捷運鳳山站旁的鳳山店，推薦炙烤雞腿和雙倍肉量舒肥牛排健康餐盒。",
   },
   {
     title: "健人餐廚 四維店(高雄)最美健康便當!八年級女孩思念父親開的店,低負擔炙燒雞腿餐盒",
     date: "2020-07-07",
     url: "https://hoolee.tw/fitness-meal-lunch-box/",
+    photo: "fitness-meal-lunch-box",
     note: "介紹當時新開幕的四維店，寫到創辦人貝滋為了因癌症離開的爸爸開店，並推薦炙烤雞腿健康餐盒。",
   },
 ];
@@ -1875,6 +1881,7 @@ const HULI_POSTS = [
 function huliCitations(indexPath) {
   const cards = HULI_POSTS.map(
     (post) => `<li class="cite-card">
+          <figure class="cite-photo"><a href="${post.url}" target="_blank" rel="noopener noreferrer">${sizedImg(indexPath, toWebp(`brand/articles-ext/huli-${post.photo}.jpg`, `images/huli-${post.photo}.webp`, 800), post.title, ` loading="lazy" decoding="async"`)}</a><figcaption class="cite-credit">圖／虎麗笑嗨嗨</figcaption></figure>
           <p class="cite-meta"><span class="cite-source">虎麗笑嗨嗨</span> · <time datetime="${post.date}">${post.date}</time></p>
           <h3 class="cite-title"><a href="${post.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.title)}</a></h3>
           <p class="cite-note">${escapeHtml(post.note)}<span class="cite-by">（摘要自虎麗笑嗨嗨原文）</span></p>

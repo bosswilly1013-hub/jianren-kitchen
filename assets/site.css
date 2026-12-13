@@ -264,7 +264,7 @@ blockquote { font-family: var(--serif); font-size: 1.35rem; margin: 0.6rem 0; }
 .num { font-family: var(--display); letter-spacing: 0.16em; font-size: 0.8rem; margin: 0.75rem 0 0; }
 .dish-name { font-family: var(--serif); font-size: 1.45rem; letter-spacing: 0.08em; margin: 0.15rem 0 0; }
 .produce-break { margin: 2.5rem auto 0; width: min(100%, 520px); }
-.produce-break img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.produce-break img { width: 100%; }
 .torn { clip-path: polygon(0 2%, 8% 0, 18% 1.6%, 32% 0, 46% 1.8%, 60% 0, 74% 1.5%, 88% 0, 100% 2%, 100% 97%, 90% 100%, 76% 98%, 60% 100%, 44% 98%, 28% 100%, 12% 98%, 0 100%); }
 .more { letter-spacing: 0.16em; font-size: 0.78rem; text-transform: uppercase; text-underline-offset: 0.28em; }
 
@@ -1092,3 +1092,8 @@ body.home .site-header { width: 100%; }
 .cite-by { color: var(--muted); font-size: 0.88rem; }
 .cite-link { margin: 0; font-size: 0.95rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.cite-photo { margin: 0 0 0.8rem; }
+.cite-photo a { display: block; }
+.cite-photo img { display: block; width: 100%; height: auto; border-radius: 10px; background: var(--paper-deep, #efe6d8); }
+.cite-credit { margin-top: 0.3rem; font-size: 0.78rem; color: var(--muted); letter-spacing: 0.04em; text-align: right; }
