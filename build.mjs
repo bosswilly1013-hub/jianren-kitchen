@@ -2,9 +2,12 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const root = dirname(fileURLToPath(import.meta.url));
 // Preview builds write to another folder: DIST_DIR=preview-out node build.mjs
+// CSS 版本碼：樣式一改，網址就變，避免瀏覽器沿用舊的 site.css（快取 10 分鐘）
+const cssVer = createHash("sha1").update(readFileSync(join(root, "assets/site.css"))).digest("hex").slice(0, 8);
 const dist = process.env.DIST_DIR ? join(root, process.env.DIST_DIR) : join(root, "dist");
 const config = JSON.parse(readFileSync(join(root, "site.config.json"), "utf8"));
 const data = JSON.parse(readFileSync(join(root, "data/stores.json"), "utf8"));
@@ -540,7 +543,7 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="健·人餐廚 白色笑臉標誌，橘紅色牆面背景">
 <script>document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="${rel(path, "/assets/site.css")}">
+<link rel="stylesheet" href="${rel(path, "/assets/site.css")}?v=${cssVer}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
 ${head}</head>
@@ -2050,7 +2053,7 @@ function articleRedirects() {
 <link rel="canonical" href="${target}">
 <meta http-equiv="refresh" content="0; url=${target}">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"${target}","name":"健人餐廚 × 米其林指南推薦餐廳 Ça marche 薩瑪聯名"}</script>
-<link rel="stylesheet" href="${rel(from, "/assets/site.css")}">
+<link rel="stylesheet" href="${rel(from, "/assets/site.css")}?v=${cssVer}">
 </head>
 <body>
 <main class="wrap page">
