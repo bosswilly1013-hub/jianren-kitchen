@@ -411,6 +411,7 @@ function nav(path) {
   };
   const onStore = path.startsWith("/stores") ? ' aria-current="true"' : "";
   return [
+    item("/", "首頁"),
     item("/menu/", "菜單"),
     `<details class="drop">
       <summary${onStore}>分店</summary>
@@ -1210,6 +1211,22 @@ const KH_SEARCH = {
   },
 };
 
+// 各店頁最上面：7 週年活動橫幅（完整顯示，不裁切）
+function storeAnnivHero(store, path) {
+  const alt = `健·人餐廚（${store.short}）歡慶 7 週年，抽日本來回機票`;
+  return `<img class="store-anniv" src="${rel(path, "/images/anniv7-banner.webp")}" width="1800" height="820" alt="${escapeHtml(alt)}" decoding="async" fetchpriority="high">`;
+}
+
+// 橫幅下方第一個動作：各店 LINE 線上點餐。只放有可靠來源的連結；找不到的店不放按鈕。
+const LINE_ORDER_URL = {
+  巨蛋店: "https://liff.line.me/1654440537-1j9dAYAp/Fitnessmeal_JyuDan1/menu",
+};
+function storeLineOrderButton(store) {
+  const url = LINE_ORDER_URL[store.short] || store.line_url;
+  if (!url) return "";
+  return `<p class="store-line-order"><a class="store-line-order-btn" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">線上點餐<span class="store-line-order-sub">LINE 線上點餐・${escapeHtml(store.short)}</span></a></p>`;
+}
+
 function storePage(store) {
   const path = storePath(store);
   const note = hoursNote(store);
@@ -1237,7 +1254,8 @@ function storePage(store) {
     : "這次沒有查到一份各來源一致的每週時間，所以不列。";
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / ${escapeHtml(store.short)}</p>
-  ${useImage(`stores/${SLUG[store.short]}`, displayName(store), path, "hero")}
+  ${storeAnnivHero(store, path)}
+  ${storeLineOrderButton(store)}
   <p class="kicker">${escapeHtml(cityKey(store) === "新竹" ? (store.address.includes("竹北") ? "竹北" : "新竹") : district(store))}</p>
   <h1>${escapeHtml(displayName(store))}</h1>
   ${
@@ -2338,6 +2356,7 @@ function main() {
     copyFileSync(join(root, "brand", file), join(dist, "images", file));
   }
   copyFileSync(join(root, "webp-cache/images/og.webp"), join(dist, "images/og.webp"));
+  copyFileSync(join(root, "brand/events/anniv7-banner.webp"), join(dist, "images/anniv7-banner.webp"));
 
   const articles = loadArticles();
   homePage(articles);

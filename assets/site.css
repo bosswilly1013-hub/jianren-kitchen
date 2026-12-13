@@ -946,3 +946,26 @@ body.home .site-header { width: 100%; }
 .story-photo img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .story-photo-single { margin: 1.1rem 0 1.3rem; max-width: 24rem; }
 .story-photo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin: 1.1rem 0 1.3rem; align-items: start; }
+
+
+/* 各店頁：7 週年橫幅（完整顯示、不裁切）＋橫幅下方醒目的 LINE 線上點餐按鈕 */
+.store-anniv {
+  display: block; width: 100%; height: auto; aspect-ratio: 1800 / 820;
+  object-fit: contain; background: var(--paper-deep);
+}
+.store-line-order { margin: 0.9rem 0 1.2rem; }
+.store-line-order-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.15rem; width: min(100%, 34rem); margin-inline: auto;
+  min-height: 72px; padding: 0.8rem 1.5rem;
+  background: #b24a28; color: #fff; text-decoration: none;
+  border: 3px solid #8d391c; border-radius: 14px;
+  font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 700; letter-spacing: 0.18em; line-height: 1.2;
+  box-shadow: 0 6px 18px rgba(141, 57, 28, 0.35);
+}
+.store-line-order-sub { font-size: 0.85rem; font-weight: 500; letter-spacing: 0.08em; opacity: 0.95; }
+.store-line-order-btn:hover, .store-line-order-btn:focus-visible { background: #8d391c; color: #fff; }
+@media (max-width: 720px) {
+  .store-line-order { margin: 0.7rem 0 1rem; }
+  .store-line-order-btn { width: 100%; min-height: 68px; }
+}
