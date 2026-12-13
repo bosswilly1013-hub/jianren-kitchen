@@ -92,8 +92,16 @@ const news = readFileSync(join(dist, "news/index.html"), "utf8");
 for (const bit of ["這次換我們抽你去日本", "每盒即送一張抽獎卷", "仙桃素", "武拳拳擊", "event-7th.webp"]) {
   if (!news.includes(bit)) fail(`最新消息缺少 ${bit}`);
 }
-if (news.includes("米其林") || readFileSync(join(dist, "story/index.html"), "utf8").includes("米其林")) {
-  fail("米其林聯名不該公開");
+// 米其林只能出現在品牌故事和最新消息各一行「米其林聯名」，而且一定要寫清楚是 Ça marche 薩瑪、不是健人餐廚。
+for (const [name, html] of [["最新消息", news], ["品牌故事", readFileSync(join(dist, "story/index.html"), "utf8")]]) {
+  const lines = html.match(/<p class="michelin-line">[\s\S]*?<\/p>/g) || [];
+  if (lines.length !== 1) fail(name + "要有一行米其林聯名，實際 " + lines.length);
+  const line = lines[0] || "";
+  for (const bit of ["米其林聯名", "Ça marche", "不是健人餐廚", "/articles/michelin-camarche-collab/"]) {
+    if (!line.includes(bit)) fail(name + "的米其林聯名那行缺少 " + bit);
+  }
+  const rest = html.replace(/<p class="michelin-line">[\s\S]*?<\/p>/g, "");
+  if (rest.includes("米其林")) fail(name + "的米其林聯名那行以外不該出現米其林");
 }
 const story = readFileSync(join(dist, "story/index.html"), "utf8");
 for (const bit of ["2019", "fitnessmeal.formyfather", "一個為了爸爸的品牌", "舒肥", "炙烤"]) {
@@ -168,7 +176,7 @@ const wenzi = readFileSync(join(dist, "stores/wenzi/index.html"), "utf8");
 if (!wenzi.includes("12/13") && !wenzi.includes("12 月 13")) {
   if (!wenzi.includes("週日")) fail("文自店沒有寫到週日");
 }
-if (!wenzi.includes("特殊")) fail("文自店沒有標出特殊營業時間");
+if (!wenzi.includes('<th scope="row">週日</th><td>11:00–13:00、17:00–19:00</td>')) fail("文自店週日要照 Google 商家寫營業時間");
 
 const faq = readFileSync(join(dist, "faq/index.html"), "utf8");
 for (const q of [
@@ -188,7 +196,19 @@ for (const q of [
 }
 if (!faq.includes("FAQPage")) fail("問答缺少 FAQPage");
 if (faq.includes("這個網站只做高雄") || faq.includes("沒有收進這個網站")) fail("問答仍寫新竹店未收錄");
-if (faq.includes("待確認") || faq.includes("這次查") || faq.includes("沒有查到")) fail("問答出現內部用語");
+// 內部用語：全站每一頁（含 llms.txt）都不能出現
+const internalWords = /待確認|需要確認|要確認|再確認|沒查到|沒有查到|查不到|查到|這次查|這次沒|這次的|擷取|草稿|另抓|公開簡介/;
+for (const file of files.filter((f) => /\.(html|txt)$/.test(f))) {
+  const hit = readFileSync(file, "utf8").match(internalWords);
+  if (hit) fail("出現內部用語「" + hit[0] + "」：" + file.slice(dist.length));
+}
+// 首頁 FAQ 要和 /faq/ 同一份：問題、順序、FAQPage 都一致，團體訂餐要連到 /group-order/
+const faqQuestions = (html) => [...html.matchAll(/"@type":"Question","name":"([^"]+)"/g)].map((m) => m[1]);
+if (JSON.stringify(faqQuestions(home)) !== JSON.stringify(faqQuestions(faq)) || faqQuestions(faq).length !== 11) fail("首頁 FAQ 和 /faq/ 不一致");
+for (const [name, html] of [["首頁", home], ["問答", faq]]) {
+  if (!/<p class="faq-link"><a href="[^"]*group-order\/">/.test(html)) fail(name + "的企業餐盒答案沒有連到 /group-order/");
+  if (/四維、澄清、文自/.test(html)) fail(name + "還把企業訂餐限定在 3 間店");
+}
 
 const menu = readFileSync(join(dist, "menu/index.html"), "utf8");
 if (!menu.includes('"Menu"')) fail("菜單缺少 Menu 標記");
@@ -245,7 +265,7 @@ for (const loc of locs) {
 
 const owners = [
   ["index.html", "高雄健康餐｜健人餐廚・健康餐盒菜單與高雄 8 間門市", ["高雄健康餐", "健康餐盒", "高雄健康餐盒", "炙烤蜜香雞腿餐盒", "舒肥嫩雞胸餐盒"]],
-  ["stores/judan/index.html", "高雄巨蛋健康餐盒｜健人餐廚巨蛋店・菜單與訂餐", ["高雄巨蛋健康餐盒", "左營巨蛋健康便當", "富民路"]],
+  ["stores/judan/index.html", "高雄巨蛋健康餐盒｜健人餐廚巨蛋店・富民路，可外帶、外送", ["高雄巨蛋健康餐盒", "左營巨蛋健康便當", "富民路"]],
   ["stores/wenzi/index.html", "左營健康餐盒｜健人餐廚文自店・菜單與訂餐", ["左營健康餐盒", "左營區健康便當", "重化街"]],
   ["stores/zhongzheng/index.html", "新興區健康餐盒｜健人餐廚中正店・菜單與訂餐", ["新興區健康餐盒", "高雄新興區健康便當", "復興一路"]],
   ["stores/siwei/index.html", "苓雅區健康餐盒｜健人餐廚四維店・菜單與訂餐", ["苓雅區健康餐盒", "四維二路健康便當"]],
@@ -266,11 +286,13 @@ for (const [rel, title, phrases] of owners) {
 if (!home.includes("今天想找高雄健康餐？健人餐廚的健康餐盒有")) fail("首頁導語不對");
 if (home.includes("高雄健康便當")) fail("首頁不該主打搜尋量很低的高雄健康便當");
 const draft = readFileSync(join(dist, "group-order/index.html"), "utf8");
-if (!draft.includes('name="robots" content="noindex, follow"')) fail("團體訂餐草稿應 noindex");
-if (sitemap.includes("group-order")) fail("團體訂餐草稿不該進 sitemap");
+if (draft.includes("noindex")) fail("團體訂餐頁不該 noindex");
+if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
 for (const file of htmlFiles) {
-  if (file.endsWith(`${join("group-order", "index.html")}`)) continue;
-  if (readFileSync(file, "utf8").includes("group-order")) fail(`草稿頁不該被連結：${file}`);
+  if (file.endsWith(`${join("group-order", "index.html")}`) || file.includes(join("dist", "lab"))) continue;
+  const pageHtml = readFileSync(file, "utf8");
+  if (pageHtml.includes("noindex")) continue;
+  if (!pageHtml.includes('group-order/">團體訂餐</a>')) fail(`頁尾沒有團體訂餐連結：${file}`);
 }
 const exclusive = [
   "高雄健康餐",

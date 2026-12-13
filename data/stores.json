@@ -14,7 +14,7 @@
     "own_ordering_site": "查不到公開網址。公開貼文提到有「線上系統點餐」和 LINE 線上預訂，但入口都是各店 LINE 官方帳號。",
     "kaohsiung_store_count": 8,
     "hsinchu_store_count": 4,
-    "other_stores_publicly_listed": "新竹市有竹科店、馬偕店、巨城店。竹北成功店與嘉豐店是同一間：Uber Eats 店名是成功店，介紹仍寫嘉豐店，地址都是成功一街26號。",
+    "other_stores_publicly_listed": "新竹市有竹科店、馬偕店、巨城店。竹北成功店是從嘉豐店搬過去的：Uber Eats 店名是成功店，地址是成功一街26號。",
     "foodpanda_chain": "https://www.foodpanda.com.tw/chain/cr0am/jian-ren-can-chu"
   },
   "brand_facts": [
@@ -67,11 +67,11 @@
         "週三": "11:00–13:00、17:00–19:00",
         "週四": "11:00–13:00、17:00–19:00",
         "週五": "11:00–13:00、17:00–19:00",
-        "週六": "休息（Google 標為特殊營業時間）",
+        "週六": "休息",
         "週日": "11:00–13:00、17:00–19:00"
       },
       "hours_summary": "每天 11:00–13:00、17:00–19:00；週六公休",
-      "hours_note": "部落格虎麗笑嗨嗨（2024-02）也寫「週六公休」。",
+      "hours_note": "",
       "rating": 4.4,
       "reviews": 673,
       "place_id": "ChIJZ_LEL-AFbjQR-QpawtbdJA4",
@@ -92,7 +92,10 @@
       "google_review_url": "https://search.google.com/local/writereview?placeid=ChIJZ_LEL-AFbjQR-QpawtbdJA4",
       "google_data_captured": "2026-12-10",
       "google_maps_place_url": "https://www.google.com/maps/place/?q=place_id:ChIJZ_LEL-AFbjQR-QpawtbdJA4",
-      "line_order_url": "https://liff.line.me/1654440537-1j9dAYAp/Fitnessmeal_JyuDan1/menu"
+      "line_order_url": "https://liff.line.me/1654440537-1j9dAYAp/Fitnessmeal_JyuDan1/menu",
+      "special_closures": [
+        "2026-12-25"
+      ]
     },
     {
       "short": "中正店",
@@ -105,11 +108,11 @@
         "週三": "11:00–13:00、17:00–19:00",
         "週四": "11:00–13:00、17:00–19:00",
         "週五": "11:00–13:00、17:00–19:00",
-        "週六": "休息（Google 標為特殊營業時間）",
+        "週六": "休息",
         "週日": "11:00–13:00、17:00–19:00"
       },
       "hours_summary": "每天 11:00–13:00、17:00–19:00；週六公休",
-      "hours_note": "Google 店名開頭多一個點「健.人餐廚」，可能是刻意加的，官網建議用「健人餐廚（中正店）」，要跟 Willy 確認。",
+      "hours_note": "",
       "rating": 4.4,
       "reviews": 693,
       "place_id": "ChIJX0fjXHgFbjQR1CwUtKQkMQI",
@@ -143,11 +146,11 @@
         "週三": "11:00–13:00、16:30–19:00",
         "週四": "11:00–13:00、16:30–19:00",
         "週五": "11:00–13:00、16:30–19:00",
-        "週六": "休息（Google 標為特殊營業時間）",
+        "週六": "休息",
         "週日": "11:00–13:00、16:30–19:00"
       },
       "hours_summary": "每天 11:00–13:00、16:30–19:00；週六公休",
-      "hours_note": "晚上 16:30 開始，比其他店早半小時。",
+      "hours_note": "",
       "rating": 4.5,
       "reviews": 537,
       "place_id": "ChIJeSnvQYsFbjQR1vepS_jr6OQ",
@@ -181,11 +184,11 @@
         "週三": "11:00–13:00、17:00–19:00",
         "週四": "11:00–13:00、17:00–19:00",
         "週五": "11:00–13:00、17:00–19:00",
-        "週六": "休息（Google 標為特殊營業時間）",
+        "週六": "休息",
         "週日": "11:00–13:00、17:00–19:00"
       },
       "hours_summary": "每天 11:00–13:00、17:00–19:00；週六公休",
-      "hours_note": "搜尋結果中有一份舊的 Google Maps 英文頁顯示週六也營業，跟今天擷取的不同，以今天為準。",
+      "hours_note": "",
       "rating": 4.4,
       "reviews": 599,
       "place_id": "ChIJo7OllKEbbjQRGdes3mTV7Uc",
@@ -220,10 +223,10 @@
         "週四": "11:00–13:00、17:00–19:00",
         "週五": "11:00–13:00、17:00–19:00",
         "週六": "11:00–13:00、17:00–19:00",
-        "週日": "休息（Google 標為特殊營業時間）"
+        "週日": "11:00–13:00、17:00–19:00"
       },
-      "hours_summary": "週一至週六 11:00–13:00、17:00–19:00；週日 Google 地圖標為休息（特殊營業時間），平常週日是否營業待確認",
-      "hours_note": "Google 地圖把週日標成特殊營業時間（休息）；部落格虎麗笑嗨嗨（2025-01）寫週一至週日都營業。平常週日是否休息，需要確認。",
+      "hours_summary": "每天 11:00–13:00、17:00–19:00",
+      "hours_note": "",
       "rating": 4.5,
       "reviews": 281,
       "place_id": "ChIJ7WxT4GMFbjQR_A3j9Uycigw",
@@ -243,7 +246,12 @@
       "google_maps_cid_url": "https://www.google.com/maps?cid=903706529597951484",
       "google_review_url": "https://search.google.com/local/writereview?placeid=ChIJ7WxT4GMFbjQR_A3j9Uycigw",
       "google_data_captured": "2026-12-10",
-      "google_maps_place_url": "https://www.google.com/maps/place/?q=place_id:ChIJ7WxT4GMFbjQR_A3j9Uycigw"
+      "google_maps_place_url": "https://www.google.com/maps/place/?q=place_id:ChIJ7WxT4GMFbjQR_A3j9Uycigw",
+      "special_closures": [
+        "2026-12-20",
+        "2026-12-25",
+        "2026-12-26"
+      ]
     },
     {
       "short": "榮總店",
@@ -256,7 +264,7 @@
         "週三": "11:00–13:00、17:00–19:00",
         "週四": "11:00–13:00、17:00–19:00",
         "週五": "11:00–13:00、17:00–19:00",
-        "週六": "休息（Google 標為特殊營業時間）",
+        "週六": "休息",
         "週日": "11:00–13:00、17:00–19:00"
       },
       "hours_summary": "每天 11:00–13:00、17:00–19:00；週六公休",
@@ -336,7 +344,7 @@
         "週日": "休息"
       },
       "hours_summary": "週一至週五 11:00–13:30、17:00–19:00；週六、週日公休",
-      "hours_note": "第三方訂位網站 AutoReserve 寫週日有營業，跟 Google 不同；Foodpanda 也只列週一至週五接單。",
+      "hours_note": "",
       "rating": 4.1,
       "reviews": 179,
       "place_id": "ChIJ75rP_cIbbjQRuUyf07N-WEc",
@@ -386,7 +394,8 @@
       ],
       "place_id": "ChIJq_xBqXA3aDQR3LPAOUHrAa0",
       "facebook": "https://www.facebook.com/p/%E5%81%A5%E4%BA%BA%E9%A4%90%E5%BB%9A-%E5%81%A5%E5%BA%B7%E9%A4%90%E7%AB%B9%E7%A7%91%E5%BA%97-100068747945262/",
-      "hours_date": "2026-12-12"
+      "hours_date": "2026-12-12",
+      "hours_note": ""
     },
     {
       "short": "馬偕店",
@@ -395,7 +404,7 @@
       "phone": "03-575-1518",
       "google_maps_place_url": "https://www.google.com/maps/place/?q=place_id:ChIJgyKHKuc3aDQR2cpV84u-E_U",
       "google_data_captured": "2026-12-11",
-      "sources_note": "2026-12-12 從 Google 地圖商家頁讀取座標與每週營業時間；地址與愛食記、波波黛莉一致。沒查到外送連結、各店 LINE。",
+      "sources_note": "2026-12-12 從 Google 地圖商家頁讀取座標與每週營業時間；地址與愛食記、波波黛莉一致。沒有外送連結、各店 LINE。",
       "coords": [
         24.7996064,
         120.9902616
@@ -412,7 +421,9 @@
       },
       "hours_summary": "週一至週六 11:00–13:30、16:30–19:00；週日休息",
       "hours_source": "Google 地圖",
-      "hours_date": "2026-12-12"
+      "hours_date": "2026-12-12",
+      "hours_note": "",
+      "ubereats": "https://www.ubereats.com/tw/store/%E5%81%A5%E4%BA%BA%E9%A4%90%E5%BB%9A-%E9%A6%AC%E5%81%95%E5%BA%97/ZJH2LGuxXLOzzY6DogyJJg"
     },
     {
       "short": "巨城店",
@@ -422,7 +433,7 @@
       "ubereats": "https://www.ubereats.com/tw/store/%E5%81%A5%E4%BA%BA%E9%A4%90%E5%BB%9A-%E5%B7%A8%E5%9F%8E%E5%BA%97/-o5LtIziVsiJ-Ch64AEnog",
       "google_maps_place_url": "https://www.google.com/maps/place/?q=place_id:ChIJBVL2OfE1aDQR0Kx9nhpUNkk",
       "google_data_captured": "2026-12-11",
-      "sources_note": "2026-12-12 從 Google 地圖商家頁讀取座標與每週營業時間；地址與 Uber Eats 一致。沒查到 Foodpanda、各店 LINE。",
+      "sources_note": "2026-12-12 從 Google 地圖商家頁讀取座標與每週營業時間；地址與 Uber Eats 一致。沒有 Foodpanda、各店 LINE。",
       "coords": [
         24.8103925,
         120.9767336
@@ -439,12 +450,12 @@
       },
       "hours_summary": "週一至週五 11:00–13:00、16:30–19:30；週六 11:00–13:00、16:30–19:00；週日休息",
       "hours_source": "Google 地圖",
-      "hours_date": "2026-12-12"
+      "hours_date": "2026-12-12",
+      "hours_note": ""
     },
     {
       "short": "成功店",
       "google_name": "健人餐廚（成功店） ~原 健人餐廚嘉豐店",
-      "also_known_as": "嘉豐店",
       "address": "302044 新竹縣竹北市成功一街26號",
       "phone": "03-668-5770",
       "place_id": "ChIJFQu-d8A3aDQR3naGg7MA6KI",
@@ -469,7 +480,9 @@
       "hours_summary": "週一至週六 11:00–13:30、17:00–19:30；週日休息",
       "facebook": "https://www.facebook.com/profile.php?id=100064274642652",
       "hours_source": "Google 地圖",
-      "hours_date": "2026-12-12"
+      "hours_date": "2026-12-12",
+      "hours_note": "",
+      "relocated_from": "嘉豐店"
     }
   ],
   "menu_foodpanda": [
