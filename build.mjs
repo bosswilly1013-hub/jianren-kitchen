@@ -1249,6 +1249,8 @@ function storeHeroSection(store, path) {
   if (!slug || !word || !eyebrow) throw new Error(`缺少門市主視覺設定：${store.short}`);
   const mp4 = rel(path, `/assets/video/store-hero-${slug}.mp4`);
   const poster = rel(path, `/assets/video/store-hero-${slug}-poster.webp`);
+  // 影片開始前顯示進場第一格（沒有紙袋），不會先閃出最後的樣子；靜態海報（減少動態用）是進場完成後的畫面
+  const first = rel(path, `/assets/video/store-hero-${slug}-first.webp`);
   const lineUrl = store.line_order_url || store.line_url;
   const address = store.address.replace(/^\d+\s*/, "");
   const label = `健人餐廚（${store.short}）`;
@@ -1260,7 +1262,7 @@ function storeHeroSection(store, path) {
   return `<section class="store-hero" aria-label="${escapeHtml(label)}">
   <div class="store-hero-inner">
     <div class="store-hero-media">
-      <video class="store-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" width="720" height="886" poster="${poster}" aria-label="${escapeHtml(alt)}">
+      <video class="store-hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" width="720" height="886" poster="${first}" aria-label="${escapeHtml(alt)}">
         <source src="${mp4}" type="video/mp4">
       </video>
       <img class="store-hero-poster" src="${poster}" width="720" height="886" alt="${escapeHtml(alt)}" decoding="async">
