@@ -1732,7 +1732,9 @@ function loadArticles() {
       const { meta, body } = parseFrontMatter(raw, file);
       return { ...meta, file, body, isHtml: file.endsWith(".html") };
     })
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => b.date.localeCompare(a.date))
+    // 2026-12-14：依 Willy 指示，Ça marche 聯名文章固定排在最上面（pin: first）。
+    .sort((a, b) => (b.pin === "first") - (a.pin === "first"));
 }
 
 const MICHELIN_COLLAB = {
@@ -1921,7 +1923,25 @@ function huliCitations(indexPath) {
 
 function articlesPages(articles) {
   const indexPath = "/articles/";
+  const cardOf = (article) => {
+    const path = `/articles/${article.slug}/`;
+    const cover = toWebp("brand/articles/camarche-kv.jpg", article.cover, 1200);
+    return `<li class="cite-card own-card">
+          <figure class="cite-photo"><a href="${rel(indexPath, path)}">${sizedImg(indexPath, cover, article.cover_alt || article.title, ` decoding="async"`)}</a></figure>
+          <p class="cite-meta"><span class="cite-source">健人餐廚</span> · <time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time></p>
+          <h3 class="cite-title"><a href="${rel(indexPath, path)}">${escapeHtml(article.title)}</a></h3>
+          <p class="cite-note">${escapeHtml(article.description)}</p>
+          <p class="cite-link"><a href="${rel(indexPath, path)}">閱讀文章 →</a></p>
+        </li>`;
+  };
+  const featured = articles.filter((article) => article.cover);
+  const featuredHtml = featured.length
+    ? `<ol class="cite-list own-list">
+        ${featured.map(cardOf).join("\n")}
+        </ol>`
+    : "";
   const list = articles
+    .filter((article) => !article.cover)
     .map((article) => {
       const path = `/articles/${article.slug}/`;
       return `<li>
@@ -1939,7 +1959,8 @@ function articlesPages(articles) {
       path: indexPath,
       body: `<p class="crumb"><a href="${rel(indexPath, "/")}">首頁</a> / 文章</p>
         <h1>文章</h1>
-        <ul class="article-list">${list || "<li>還沒有文章。</li>"}</ul>
+        ${featuredHtml}
+        <ul class="article-list">${list}</ul>
         ${huliCitations(indexPath)}
         <p>另外有<a href="${rel(indexPath, "/guide/")}">訂餐指南</a>：健康餐盒怎麼選、怎麼訂。</p>`,
       graph: [
@@ -1967,6 +1988,7 @@ function articlesPages(articles) {
           <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / <a href="${rel(path, "/articles/")}">文章</a></p>
           <p class="kicker"><time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time></p>
           <h1>${escapeHtml(article.title)}</h1>
+          ${article.cover ? `<figure class="article-hero">${sizedImg(path, toWebp("brand/articles/camarche-kv.jpg", article.cover, 1200), article.cover_alt || article.title, ` decoding="async"`)}</figure>` : ""}
           ${bodyHtml}
         </article>`,
         graph: [
@@ -1977,6 +1999,7 @@ function articlesPages(articles) {
             datePublished: article.date,
             inLanguage: "zh-Hant",
             mainEntityOfPage: canonical(path),
+            ...(article.cover ? { image: canonical(`/${article.cover}`) } : {}),
             author: { "@type": "Organization", name: "健人餐廚", url: canonical("/") },
             publisher: { "@id": `${canonical("/")}#organization` },
           },
