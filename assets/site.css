@@ -326,6 +326,12 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
 .dish { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.9rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .prose { max-width: 40rem; }
 .prose ul { padding-left: 1.15rem; }
+/* 文章裡的多欄表：沿用 .hours 的底線與對齊，欄寬依內容；外層只捲表格，內文仍維持閱讀寬度 */
+.prose .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.8rem 0 1.4rem; width: min(72rem, calc(100vw - 2.5rem)); max-width: none; }
+.prose table { width: max-content; min-width: 100%; border-collapse: collapse; margin: 0; }
+.prose th, .prose td { text-align: left; padding: 0.45rem 1rem 0.45rem 0; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+.prose th:last-child, .prose td:last-child { padding-right: 0; }
+.prose thead th { font-weight: 600; }
 .crumb { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.08em; }
 .crumb a { text-decoration: none; }
 .article-list { list-style: none; padding: 0; }
