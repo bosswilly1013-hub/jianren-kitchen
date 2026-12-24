@@ -47,6 +47,7 @@ const required = [
   "news/index.html",
   "articles/index.html",
   "articles/kaohsiung-8-stores/index.html",
+  "articles/kaohsiung-healthy-meal-recommendation/index.html",
   "sitemap.xml",
   "robots.txt",
   "llms.txt",
@@ -308,6 +309,28 @@ if (home.includes("高雄健康便當")) fail("首頁不該主打搜尋量很低
 const draft = readFileSync(join(dist, "group-order/index.html"), "utf8");
 if (draft.includes("noindex")) fail("團體訂餐頁不該 noindex");
 if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
+{
+  const rec = readFileSync(join(dist, "articles/kaohsiung-healthy-meal-recommendation/index.html"), "utf8");
+  for (const bit of [
+    "<title>高雄健康餐推薦｜6 家健康餐盒，照區域慢慢挑｜健人餐廚</title>",
+    "<h1>高雄健康餐推薦：6 家健康餐盒，照區域慢慢挑</h1>",
+    "FAQPage",
+    "camarche-kv.webp",
+    "camarche-amberjack.webp",
+    "camarche-pork.webp",
+    'class="shop-cards"',
+    'class="article-pair"',
+    "og:image",
+    "images/camarche-kv.webp",
+  ]) {
+    if (!rec.includes(bit)) fail(`健康餐推薦文章缺少 ${bit}`);
+  }
+  if (!sitemap.includes("/articles/kaohsiung-healthy-meal-recommendation/")) fail("sitemap 缺少健康餐推薦文章");
+  if (!readFileSync(join(dist, "articles/index.html"), "utf8").includes("kaohsiung-healthy-meal-recommendation")) fail("文章列表缺少健康餐推薦");
+  for (const file of ["images/camarche-kv.webp", "images/camarche-amberjack.webp", "images/camarche-pork.webp"]) {
+    if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
+  }
+}
 for (const file of htmlFiles) {
   if (file.endsWith(`${join("group-order", "index.html")}`) || file.includes(join("dist", "lab"))) continue;
   const pageHtml = readFileSync(file, "utf8");
@@ -339,10 +362,18 @@ const exclusive = [
   "高雄團體便當",
   "高雄公司午餐外送",
 ];
+const exclusiveAllowedExtra = {
+  高雄健康餐: [
+    join("articles", "index.html"),
+    join("articles", "kaohsiung-healthy-meal-recommendation", "index.html"),
+  ],
+};
 for (const phrase of exclusive) {
   // lab/ 試做頁是首頁的 noindex 複本（canonical 指向首頁），不算重複關鍵字頁
   const hits = htmlFiles.filter((file) => !file.includes(join("dist", "lab")) && readFileSync(file, "utf8").includes(phrase));
-  if (hits.length !== 1) {
+  const extras = exclusiveAllowedExtra[phrase] || [];
+  const owners = hits.filter((file) => extras.every((rel) => !file.endsWith(rel)));
+  if (owners.length !== 1) {
     fail(`「${phrase}」應只出現在 1 個頁面，實際 ${hits.length}：${hits.map((file) => file.slice(dist.length)).join(", ")}`);
   }
 }

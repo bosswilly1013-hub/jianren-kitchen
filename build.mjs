@@ -514,7 +514,7 @@ function mapSrc(store) {
   return `https://maps.google.com/maps?q=${q}&amp;hl=zh-TW&amp;z=16&amp;output=embed`;
 }
 
-function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "", storeHero = false }) {
+function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "", storeHero = false, ogImage = "/images/og-orange-v2.jpg", ogImageAlt = "健·人餐廚 白色笑臉標誌，橘紅色牆面背景", ogImageWidth = "1200", ogImageHeight = "630", ogType = "website" }) {
   const html = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -532,16 +532,16 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${canonical(canonicalPath)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${escapeHtml(ogType)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${canonical("/images/og-orange-v2.jpg")}">
+<meta name="twitter:image" content="${canonical(ogImage)}">
 <meta name="theme-color" content="#EBE8E4">
 <link rel="icon" href="${rel(path, "/images/favicon-32.png")}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="${rel(path, "/images/apple-touch-icon.png")}">
-<meta property="og:image" content="${canonical("/images/og-orange-v2.jpg")}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="健·人餐廚 白色笑臉標誌，橘紅色牆面背景">
+<meta property="og:image" content="${canonical(ogImage)}">
+<meta property="og:image:width" content="${escapeHtml(String(ogImageWidth))}">
+<meta property="og:image:height" content="${escapeHtml(String(ogImageHeight))}">
+<meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="${rel(path, "/assets/site.css")}?v=${cssVer}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
@@ -1722,11 +1722,68 @@ function inline(text, fromPath) {
   return html;
 }
 
+const ARTICLE_IMAGES = {
+  "/images/camarche-kv.webp": { src: "brand/articles/camarche-kv.jpg", dest: "images/camarche-kv.webp", maxWidth: 1200 },
+  "/images/camarche-amberjack.webp": { src: "brand/ig/07_p_DeytJPyse8-.jpg", dest: "images/camarche-amberjack.webp", maxWidth: 1200 },
+  "/images/camarche-pork.webp": { src: "brand/ig/09_p_DeyusnzsYkY.jpg", dest: "images/camarche-pork.webp", maxWidth: 1200 },
+};
+
+function articleImageKey(src) {
+  if (!src) return "";
+  return src.startsWith("/") ? src : `/${src}`;
+}
+
+function resolveArticleImage(src) {
+  const key = articleImageKey(src);
+  const mapped = ARTICLE_IMAGES[key];
+  if (!mapped) throw new Error(`未知文章圖片：${src}`);
+  return toWebp(mapped.src, mapped.dest, mapped.maxWidth);
+}
+
+function articleCoverPublicPath(article) {
+  if (!article.cover) return "";
+  return resolveArticleImage(article.cover);
+}
+
+function parseMarkdownImage(line) {
+  const match = line.trim().match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+  if (!match) return null;
+  return { alt: match[1], src: match[2], caption: match[3] || "" };
+}
+
+function isMarkdownCaption(line) {
+  const text = line.trim();
+  if (!text) return false;
+  if (parseMarkdownImage(text)) return false;
+  if (text.startsWith("#") || text.startsWith("- ") || /^\d+\.\s+/.test(text) || text.startsWith(":::")) return false;
+  return !/[。！？]$/.test(text);
+}
+
+function articleFigureHtml(fromPath, image, caption) {
+  const publicPath = resolveArticleImage(image.src);
+  const img = sizedImg(fromPath, publicPath, image.alt, ` loading="lazy" decoding="async"`);
+  const cap = caption ? `<figcaption>${inline(caption, fromPath)}</figcaption>` : "";
+  return `<figure class="article-figure">${img}${cap}</figure>`;
+}
+
+function shopCardHtml(item, fromPath) {
+  const dash = item.indexOf(" — ");
+  if (dash === -1) return `<li>${inline(item, fromPath)}</li>`;
+  const left = item.slice(0, dash);
+  const note = item.slice(dash + 3);
+  const pipe = left.lastIndexOf("｜");
+  if (pipe === -1) return `<li>${inline(item, fromPath)}</li>`;
+  const name = left.slice(0, pipe);
+  const area = left.slice(pipe + 1);
+  return `<li class="shop-card"><p class="shop-name">${inline(name, fromPath)}</p><p class="shop-area">${inline(area, fromPath)}</p><p class="shop-note">${inline(note, fromPath)}</p></li>`;
+}
+
 function renderMarkdown(markdown, fromPath) {
   const lines = markdown.replaceAll("\r\n", "\n").split("\n");
   let html = "";
   let paragraph = [];
   let list = [];
+  let listKind = "ul";
   const flushParagraph = () => {
     if (!paragraph.length) return;
     html += `<p>${inline(paragraph.join(" "), fromPath)}</p>\n`;
@@ -1734,10 +1791,54 @@ function renderMarkdown(markdown, fromPath) {
   };
   const flushList = () => {
     if (!list.length) return;
-    html += `<ul>\n${list.map((item) => `<li>${inline(item, fromPath)}</li>`).join("\n")}\n</ul>\n`;
+    const shopCards = listKind === "ul" && list.every((item) => item.includes("｜") && item.includes(" — "));
+    if (shopCards) {
+      html += `<ul class="shop-cards">\n${list.map((item) => shopCardHtml(item, fromPath)).join("\n")}\n</ul>\n`;
+    } else {
+      const tag = listKind === "ol" ? "ol" : "ul";
+      html += `<${tag}>\n${list.map((item) => `<li>${inline(item, fromPath)}</li>`).join("\n")}\n</${tag}>\n`;
+    }
     list = [];
+    listKind = "ul";
   };
-  for (const line of lines) {
+  const takeCaption = (index, preset) => {
+    if (preset) return { caption: preset, next: index };
+    let cursor = index;
+    while (cursor < lines.length && lines[cursor].trim() === "") cursor += 1;
+    if (cursor < lines.length && isMarkdownCaption(lines[cursor])) {
+      return { caption: lines[cursor].trim(), next: cursor + 1 };
+    }
+    return { caption: "", next: index };
+  };
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (trimmed === ":::pair") {
+      flushParagraph();
+      flushList();
+      const figures = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== ":::") {
+        const image = parseMarkdownImage(lines[i]);
+        if (image) {
+          const taken = takeCaption(i + 1, image.caption);
+          figures.push(articleFigureHtml(fromPath, image, taken.caption));
+          i = taken.next - 1;
+        }
+        i += 1;
+      }
+      html += `<div class="article-pair">\n${figures.join("\n")}\n</div>\n`;
+      continue;
+    }
+    const image = parseMarkdownImage(line);
+    if (image) {
+      flushParagraph();
+      flushList();
+      const taken = takeCaption(i + 1, image.caption);
+      html += `${articleFigureHtml(fromPath, image, taken.caption)}\n`;
+      i = taken.next - 1;
+      continue;
+    }
     if (line.startsWith("### ")) {
       flushParagraph();
       flushList();
@@ -1748,18 +1849,49 @@ function renderMarkdown(markdown, fromPath) {
       html += `<h2>${inline(line.slice(3), fromPath)}</h2>\n`;
     } else if (line.startsWith("- ")) {
       flushParagraph();
+      if (list.length && listKind !== "ul") flushList();
+      listKind = "ul";
       list.push(line.slice(2));
-    } else if (line.trim() === "") {
+    } else if (/^\d+\.\s+/.test(line)) {
+      flushParagraph();
+      if (list.length && listKind !== "ol") flushList();
+      listKind = "ol";
+      list.push(line.replace(/^\d+\.\s+/, ""));
+    } else if (trimmed === "") {
       flushParagraph();
       flushList();
     } else {
       flushList();
-      paragraph.push(line.trim());
+      paragraph.push(trimmed);
     }
   }
   flushParagraph();
   flushList();
   return html;
+}
+
+function articleFaqs(markdown) {
+  const start = markdown.search(/^## 常見問題\s*$/m);
+  if (start === -1) return [];
+  const rest = markdown.slice(start).replace(/^## 常見問題\s*/, "");
+  const section = rest.split(/^## /m)[0];
+  const faqs = [];
+  const blocks = section.split(/^### /m).slice(1);
+  for (const block of blocks) {
+    const lines = block.split("\n");
+    const q = lines[0].trim();
+    const answerLines = [];
+    for (const line of lines.slice(1)) {
+      if (!line.trim()) {
+        if (answerLines.length) break;
+        continue;
+      }
+      answerLines.push(line.trim());
+    }
+    const a = answerLines.join("");
+    if (q && a) faqs.push({ q, a });
+  }
+  return faqs;
 }
 
 function loadArticles() {
@@ -1969,7 +2101,7 @@ function articlesPages(articles) {
   const indexPath = "/articles/";
   const cardOf = (article) => {
     const path = `/articles/${article.slug}/`;
-    const cover = toWebp("brand/articles/camarche-kv.jpg", article.cover, 1200);
+    const cover = articleCoverPublicPath(article);
     return `<li class="cite-card own-card">
           <figure class="cite-photo"><a href="${rel(indexPath, path)}">${sizedImg(indexPath, cover, article.cover_alt || article.title, ` decoding="async"`)}</a></figure>
           <p class="cite-meta"><span class="cite-source">健人餐廚</span> · <time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time></p>
@@ -2022,32 +2154,46 @@ function articlesPages(articles) {
   for (const article of articles) {
     const path = `/articles/${article.slug}/`;
     const bodyHtml = article.isHtml ? article.body : renderMarkdown(article.body, path);
+    const faqs = article.isHtml ? [] : articleFaqs(article.body);
+    const coverPublic = article.cover ? articleCoverPublicPath(article) : "";
+    const coverFile = coverPublic ? join(dist, coverPublic.replace(/^\//, "")) : "";
+    const coverSize = coverFile && existsSync(coverFile) ? imageSize(coverFile) : null;
     writePage(
       path,
       layout({
         title: `${article.title}｜健人餐廚`,
         description: article.description,
         path,
+        ogType: "article",
+        ...(coverPublic
+          ? {
+              ogImage: coverPublic,
+              ogImageAlt: article.cover_alt || article.title,
+              ogImageWidth: coverSize?.w || 1200,
+              ogImageHeight: coverSize?.h || 630,
+            }
+          : {}),
         body: `<article class="prose">
           <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / <a href="${rel(path, "/articles/")}">文章</a></p>
           <p class="kicker"><time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time></p>
-          <h1>${escapeHtml(article.title)}</h1>
-          ${article.cover ? `<figure class="article-hero">${sizedImg(path, toWebp("brand/articles/camarche-kv.jpg", article.cover, 1200), article.cover_alt || article.title, ` decoding="async"`)}</figure>` : ""}
+          <h1>${escapeHtml(article.h1 || article.title)}</h1>
+          ${coverPublic ? `<figure class="article-hero">${sizedImg(path, coverPublic, article.cover_alt || article.title, ` decoding="async"`)}</figure>` : ""}
           ${bodyHtml}
         </article>`,
         graph: [
           {
             "@type": "Article",
-            headline: article.title,
+            headline: article.h1 || article.title,
             description: article.description,
             datePublished: article.date,
             inLanguage: "zh-Hant",
             mainEntityOfPage: canonical(path),
-            ...(article.cover ? { image: canonical(`/${article.cover}`) } : {}),
+            ...(coverPublic ? { image: canonical(coverPublic) } : {}),
             ...(article.keywords ? { keywords: article.keywords } : {}),
             author: { "@type": "Organization", name: "健人餐廚", url: canonical("/") },
             publisher: { "@id": `${canonical("/")}#organization` },
           },
+          ...(faqs.length ? [faqLd(path, faqs)] : []),
           orgNode(),
           crumbs([
             { name: "首頁", path: "/" },
