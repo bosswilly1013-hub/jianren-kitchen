@@ -883,7 +883,7 @@ function restaurantNode(store) {
       store.ubereats,
     ].filter(Boolean),
     description: [
-      `${displayName(store)}在${localityPhrase(store)}，賣健身餐盒，可外帶。`,
+      `${displayName(store)}在${localityPhrase(store)}，賣健康餐盒，可外帶。`,
       orderChannels(store).length ? `外送平台有 ${orderChannels(store).join("、")}。` : "",
       `地址 ${store.address}，電話 ${store.phone}。`,
       store.hours_summary
@@ -933,7 +933,7 @@ function orgNode() {
     sameAs: [data.brand.instagram, data.brand.linktree, data.brand.foodpanda_chain].filter(Boolean),
     subOrganization: data.stores.map((store) => ({ "@id": `${canonical(storePath(store))}#restaurant` })),
     description:
-      "健人餐廚，2019 年創立，賣健身餐盒、高蛋白便當和低脂便當。高雄 8 間（左營、三民、苓雅、前鎮、新興、鳳山），新竹市有竹科、馬偕、巨城，竹北成功店是從嘉豐店搬過去的。招牌是炙烤蜜香雞腿，也有舒肥雞胸。",
+      "健人餐廚，2019 年創立，賣健康餐盒、健康餐和高蛋白便當。高雄 8 間（左營、三民、苓雅、前鎮、新興、鳳山），新竹市有竹科、馬偕、巨城，竹北成功店是從嘉豐店搬過去的。招牌是炙烤蜜香雞腿，也有舒肥雞胸。",
   };
 }
 
@@ -1068,7 +1068,7 @@ function homePage(articles, options = {}) {
     <div class="hero2-copy">
       <p class="eat-well">EAT<br>WELL.</p>
       <p class="live-light">Live Light.</p>
-      <h1 class="hero-zh">每一天，更好的餐盒選擇</h1>
+      <h1 class="hero-zh">高雄健康餐盒，每一天更好的選擇</h1>
       <p class="hero-en">Every day, a better box.</p>
     </div>
 order">線上訂餐</a>
@@ -1165,7 +1165,7 @@ order">線上訂餐</a>
   writePage(
     path,
     layout({
-      title: "高雄健康餐｜健人餐廚・健康餐盒菜單與高雄 8 間門市",
+      title: "高雄健康餐、健康餐盒｜健人餐廚",
       description,
       path,
       body,
@@ -1245,6 +1245,33 @@ const KH_SEARCH = {
     title: "鳳山健康餐盒｜健人餐廚鳳山店・菜單與訂餐",
     primary: "鳳山健康餐盒",
     intro: "鳳山健康餐盒可以到健人餐廚鳳山店，店在鳳山區自由路 6 號（鎮西里）。鳳山健康便當也是向這間店訂。",
+  },
+};
+
+const HC_SEARCH = {
+  竹科店: {
+    title: "新竹健康餐盒｜健人餐廚竹科店・光復路一段",
+    description: "在新竹找健康餐盒？健人餐廚竹科店在新竹市東區光復路一段 389 號，電話 03-579-5228。可外帶，也能用 Uber Eats 訂。營業時間以門市公告為準。",
+    primary: "新竹竹科健康餐盒",
+    intro: "新竹健康餐盒可以到健人餐廚竹科店。地址在新竹市東區光復路一段 389 號。新竹竹科健康餐盒指的就是這間店。",
+  },
+  馬偕店: {
+    title: "新竹健康餐盒｜健人餐廚馬偕店・光復路二段",
+    description: "在新竹找健康餐盒？健人餐廚馬偕店在新竹市東區光復路二段 263 號，電話 03-575-1518。可外帶，也能用 Uber Eats 訂。營業時間以門市公告為準。",
+    primary: "新竹馬偕健康餐盒",
+    intro: "新竹健康餐盒可以到健人餐廚馬偕店。地址在新竹市東區光復路二段 263 號。新竹馬偕健康餐盒指的就是這間店。",
+  },
+  巨城店: {
+    title: "新竹健康餐盒｜健人餐廚巨城店・民生路",
+    description: "在新竹找健康餐盒？健人餐廚巨城店在新竹市東區民生路 131 號，電話 03-535-6025。可外帶，也能用 Uber Eats 訂。營業時間以門市公告為準。",
+    primary: "新竹巨城健康餐盒",
+    intro: "新竹健康餐盒可以到健人餐廚巨城店。地址在新竹市東區民生路 131 號。新竹巨城健康餐盒指的就是這間店。",
+  },
+  成功店: {
+    title: "竹北健康餐盒｜健人餐廚成功店・成功一街",
+    description: "在竹北找健康餐盒？健人餐廚成功店在新竹縣竹北市成功一街 26 號，電話 03-668-5770。成功店是從嘉豐店搬過來的。可外帶，也能用 Uber Eats 訂。營業時間以門市公告為準。",
+    primary: "竹北健康餐盒",
+    intro: "竹北健康餐盒可以到健人餐廚成功店。地址在新竹縣竹北市成功一街 26 號。成功店是從嘉豐店搬過來的。",
   },
 };
 
@@ -1386,17 +1413,13 @@ function storePage(store) {
   const desc = publicDesc(store);
   const near = landmarks(store);
   const channels = orderChannels(store);
-  const seo = cityKey(store) === "高雄" ? KH_SEARCH[store.short] : null;
-  if (cityKey(store) === "高雄" && !seo) throw new Error(`缺少高雄搜尋文案：${store.short}`);
-  const description = seo && seo.description
+  const seo = KH_SEARCH[store.short] || HC_SEARCH[store.short] || null;
+  if (!seo) throw new Error(`缺少搜尋文案：${store.short}`);
+  const description = seo.description
     ? seo.description
-    : seo
-    ? `${seo.primary}：${displayName(store)}，${store.address}，電話 ${store.phone}。${store.hours_summary}。${
+    : `${seo.primary}：${displayName(store)}，${store.address}，電話 ${store.phone}。${store.hours_summary}。${
         channels.length ? `可看菜單，或用 ${channels.join("、")} 訂。` : ""
-      }營業時間以門市公告為準。`
-    : `${displayName(store)}在${localityPhrase(store)}，地址 ${store.address}，電話 ${store.phone}。健身餐盒、舒肥雞胸可外帶。${
-        channels.length ? `外送可用 ${channels.join("、")}。` : ""
-      }${store.hours_summary ? `${store.hours_summary}。` : ""}`;
+      }營業時間以門市公告為準。`;
   const rows = store.hours
     ? DAYS.map(
         (day) => `<tr><th scope="row">${day}</th><td>${escapeHtml(hourLabel(store.hours[day]))}</td></tr>`,
@@ -1442,7 +1465,7 @@ function storePage(store) {
   writePage(
     path,
     layout({
-      title: seo ? seo.title : `${displayName(store)}｜${localityPhrase(store)}健身餐盒、外送`,
+      title: seo.title,
       description,
       path,
       body,
@@ -1536,7 +1559,8 @@ function menuPage() {
   const menuBoard = toWebp("brand/menu/menu-board.jpg", "images/menu-board.webp", 1791);
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 菜單</p>
-  <h1>菜單</h1>
+  <h1>健康餐盒菜單</h1>
+  <p>這份健康餐菜單列出健人餐廚的健康餐盒與單點。招牌是炙烤蜜香雞腿餐盒；想吃清爽一點，可以看舒肥嫩雞胸。高雄舒肥雞胸餐盒是有飯的舒肥嫩雞胸餐盒；舒肥嫩雞胸餐盒（無飯）沒有飯，對應高雄無飯便當。配菜每天更換。</p>
   <figure class="menu-board">
     <a href="${rel(path, menuBoard)}" target="_blank" rel="noopener">${sizedImg(path, menuBoard, "健·人餐廚菜單：首選餐盒、餐盒、蔬食餐盒、單點品項與飲品")}</a>
     <figcaption>點圖片可以看大圖。</figcaption>
@@ -1566,8 +1590,8 @@ function menuPage() {
   writePage(
     path,
     layout({
-      title: "高雄健身餐盒｜健人餐廚菜單・舒肥雞胸與無飯",
-      description: "健人餐廚的高雄健身餐盒菜單。舒肥嫩雞胸餐盒是有飯的高雄舒肥雞胸餐盒；舒肥嫩雞胸餐盒（無飯）沒有飯，對應高雄無飯便當。名稱整理自高雄各店 Foodpanda（2026-12-10）。",
+      title: "健康餐盒菜單｜健人餐廚・健康餐與舒肥雞胸",
+      description: "健人餐廚健康餐菜單：炙烤蜜香雞腿、舒肥嫩雞胸、無飯舒肥雞胸等健康餐盒。配菜每天更換，可從高雄、新竹與竹北門市挑選後訂餐。",
       path,
       body,
       graph: [orgNode(), menuLd, crumbs([{ name: "首頁", path: "/" }, { name: "菜單", path }])],
@@ -1975,7 +1999,7 @@ function articlesPages(articles) {
     indexPath,
     layout({
       title: "健人餐廚文章｜門市介紹、聯名企劃、部落客報導",
-      description: "健人餐廚的短文。新的一篇只要加一個 Markdown 或 HTML 檔。",
+      description: "健人餐廚的文章：門市介紹、聯名企劃、健康餐盒與訂餐相關短文，以及部落客報導摘要。",
       path: indexPath,
       body: `<p class="crumb"><a href="${rel(indexPath, "/")}">首頁</a> / 文章</p>
         <h1>文章</h1>
@@ -2256,7 +2280,7 @@ ${ordering}
 ## 頁面
 
 - [首頁](${canonical("/")})：高雄健康餐、健康餐盒菜單、高雄 8 間門市
-- [菜單](${canonical("/menu/")})：高雄健身餐盒、舒肥雞胸與無飯
+- [菜單](${canonical("/menu/")})：健康餐盒菜單、舒肥雞胸與無飯
 - [品牌故事](${canonical("/story/")})：2019 年在高雄創立，以及目前的店
 - [最新消息](${canonical("/news/")})：2019–2026 歡慶 7 週年
 - [問答](${canonical("/faq/")})：健身餐盒在哪裡買、減脂便當、外送、分店數
@@ -2394,12 +2418,40 @@ ${q.options
       <p class="fr-err" id="fr-${q.key}-err" data-for="fr-${q.key}" role="alert"></p>
     </fieldset>`,
   ).join("\n");
+  const faqs = franchiseFaqEntries();
+  const faqHtml = faqs
+    .map(
+      (item) => `<section class="faq-item">
+      <h2>${escapeHtml(item.q)}</h2>
+      ${faqAnswerHtml(item, path)}
+    </section>`,
+    )
+    .join("\n");
   const body = `
-  <div class="wrap page">
+  <div class="wrap page fr-intro">
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 加盟</p>
+  <h1>健人餐廚加盟</h1>
+  <p>想了解健人餐廚加盟、健康餐盒加盟，或把餐飲加盟創業當成下一步，可以先在這頁留下資料。目前開放的是高雄地區的加盟洽詢。我們會主動與您聯繫。</p>
+  <div class="reading">
+    <h2>品牌簡介</h2>
+    <p>健人餐廚是一個為了爸爸的品牌，2019 年在高雄創立。店名給三種人：健康的人、健身的人、健忘的人。標語是「${escapeHtml(data.brand.slogan)}」</p>
+    <p>品牌做的是健康餐盒，主打少油、少鹽，招牌是炙烤蜜香雞腿，也有舒肥雞胸。餐盒以舒肥和炙烤為主。高雄現在有 8 間店：巨蛋、中正、四維、澄清、文自、榮總、三多、鳳山。新竹市有竹科店、馬偕店、巨城店。竹北的成功店，是從原來的嘉豐店搬過去的。</p>
+    <p>各店也接企業、團體、會議便當。更多品牌由來，可以看<a href="${rel(path, "/story/")}">品牌故事</a>；餐點名稱在<a href="${rel(path, "/menu/")}">健康餐盒菜單</a>。</p>
+    <h2>加盟洽詢流程</h2>
+    <ol class="fr-steps">
+      <li>留資料：在下方表單填寫姓名、手機，以及預計可投入資金、開店時程、店面、餐飲經驗和經營方式。</li>
+      <li>專人聯繫：我們收到資料後，會主動與您聯繫。</li>
+      <li>條件與商圈評估：依您留下的區域、資金準備和開店條件，一起看是否適合再往下談。</li>
+      <li>深入了解：若雙方都想繼續，再安排更完整的說明。</li>
+    </ol>
+    <h2>總部這邊可以先說明的事</h2>
+    <p>這一頁能先公開的，是品牌目前的樣子：健康餐盒菜單、高雄與新竹、竹北的門市，以及各店既有的外帶、外送和團體訂餐方式。合作條件、開店準備和後續怎麼配合，本頁不寫成固定方案，會在專人聯繫時依您的狀況說明。</p>
+    <h2>適合先來了解的人</h2>
+    <p>如果您認同健康飲食，也想把日常健康餐盒做好，可以先留下資料。表單會請您選擇預計可投入資金，區間是 50 萬以下、50–100 萬、100–200 萬、200 萬以上，用來了解目前的準備程度。有沒有自己開過店、能不能全職親自顧店，都可以照實際狀況填。細節仍以聯繫時的說明為準。</p>
+  </div>
   </div>
   <section class="store-bottom fr-block" aria-label="加盟留資料"><div class="store-bottom-inner">
-  <h1>高雄地區開放加盟</h1>
+  <h2>留下加盟資料</h2>
   <p class="fr-lead" id="fr-lead">留下聯絡方式，我們會主動與您聯繫。</p>
   <form class="fr-form" id="franchise-form" method="post" action="${escapeHtml(FRANCHISE_FORM.action)}" data-fields='${escapeHtml(JSON.stringify(f))}' novalidate>
     <div class="fr-row">
@@ -2526,12 +2578,18 @@ ${questions}
   });
 })();
   </script>
-  </div></section>`;
+  </div></section>
+  <div class="wrap page fr-faq">
+    <h2>加盟常見問題</h2>
+    <div class="reading faq-list">
+    ${faqHtml}
+    </div>
+  </div>`;
   writePage(
     path,
     layout({
-      title: "高雄地區開放加盟｜健人餐廚",
-      description: "高雄地區開放加盟。留下聯絡方式，我們會主動與您聯繫。",
+      title: "健人餐廚加盟｜健康餐盒加盟、餐飲加盟創業",
+      description: "想了解健人餐廚加盟、健康餐盒加盟或餐飲加盟創業，可先留下聯絡方式。目前開放高雄地區洽詢，我們會主動聯繫。",
       path,
       bleed: true,
       body,
@@ -2539,16 +2597,46 @@ ${questions}
         orgNode(),
         {
           "@type": "WebPage",
-          name: "高雄地區開放加盟",
-          description: "高雄地區開放加盟。留下聯絡方式，我們會主動與您聯繫。",
+          name: "健人餐廚加盟",
+          description: "想了解健人餐廚加盟、健康餐盒加盟或餐飲加盟創業，可先留下聯絡方式。目前開放高雄地區洽詢，我們會主動聯繫。",
           url: canonical(path),
           isPartOf: { "@id": `${canonical("/")}#website` },
         },
+        faqLd(path, faqs),
         crumbs([{ name: "首頁", path: "/" }, { name: "加盟", path }]),
       ],
     }),
-    "2026-12-14",
+    "2026-12-24",
   );
+}
+
+function franchiseFaqEntries() {
+  return [
+    {
+      q: "健人餐廚加盟怎麼開始？",
+      a: "先在本頁留下聯絡方式，以及預計可投入資金、開店時程、店面、餐飲經驗和經營方式。我們收到後會主動聯繫，再一起看條件與商圈，決定要不要深入了解。",
+    },
+    {
+      q: "健康餐盒加盟要準備哪些資料？",
+      a: "表單必填姓名、手機，以及五題單選：預計可投入資金、預計多久開店、店面、餐飲經驗、經營方式。LINE ID、想開店的區域和備註可以選填。留下的資料只用於加盟聯繫。",
+    },
+    {
+      q: "餐飲加盟創業一定要有餐飲經驗嗎？",
+      a: "表單裡的餐飲經驗有三個選項：自己開過店、在餐飲業工作過、沒有。沒有餐飲經驗也可以先留下資料，後續由專人依您的狀況說明。",
+    },
+    {
+      q: "預計可投入資金怎麼填？",
+      a: "請依目前準備程度，從表單上的四個區間選一個：50 萬以下、50–100 萬、100–200 萬、200 萬以上。這題是用來了解準備程度，實際合作條件以專人聯繫時的說明為準。",
+    },
+    {
+      q: "加盟費用會在網站上列出嗎？",
+      a: "本頁不列出費用數字。請先留下資料，由專人聯繫後再說明。",
+    },
+    {
+      q: "現在可以洽詢哪些地區？",
+      a: "目前開放的是高雄地區的加盟洽詢。想開店的區域可以寫在表單裡，方便我們聯繫時一起看。",
+    },
+  ];
 }
 
 function groupOrderPage() {
@@ -2558,40 +2646,83 @@ function groupOrderPage() {
       .filter((store) => cityKey(store) === city)
       .map((store) => `<li><a href="${rel(path, storePath(store))}">${escapeHtml(displayName(store))}</a></li>`)
       .join("");
+  const faqs = groupOrderFaqEntries();
+  const faqHtml = faqs
+    .map(
+      (item) => `<section class="faq-item">
+      <h2>${escapeHtml(item.q)}</h2>
+      ${faqAnswerHtml(item, path)}
+    </section>`,
+    )
+    .join("\n");
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 團體訂餐</p>
-  <h1>企業餐盒、會議便當、團體訂餐</h1>
-  <p>想訂高雄會議便當、高雄團體便當或高雄公司午餐外送，或是其他公司午餐、會議便當、團體訂餐，健人餐廚每一間門市都可以接。請用 LINE 或電話聯絡離你最近的門市，門市會依人數和需求安排。</p>
+  <h1>高雄會議便當、企業餐盒、團體訂餐</h1>
+  <p>想訂高雄會議便當、找會議便當推薦，或安排企業餐盒、團體訂餐，健人餐廚每一間門市都可以接。高雄團體便當、高雄公司午餐外送也請洽最近的門市。人數、品項和送達方式依人數與地區客製評估，歡迎私訊各門市 LINE 或來電洽詢。</p>
+  <h2>怎麼訂高雄會議便當</h2>
+  <p>先看<a href="${rel(path, "/menu/")}">健康餐盒菜單</a>，再從下面選離公司或會場最近的門市。各店的 LINE 和電話都在門市頁。門市會依人數和需求安排。</p>
+  <h2>企業餐盒與團體訂餐</h2>
+  <p>公司午餐、教育訓練、部門聚餐這類企業餐盒，也可以由最近的門市承接。本頁沒有固定的最少份數、提前天數或套餐價格；實際安排依人數與地區客製評估。</p>
   <h2>高雄門市</h2>
   <ul>${storeLinks("高雄")}</ul>
   <h2>新竹、竹北門市</h2>
   <ul>${storeLinks("新竹")}</ul>
   <p>各店的 LINE 和電話都在門市頁。</p>
-  <p><a href="${rel(path, "/menu/")}">看菜單</a></p>`;
+  <p><a href="${rel(path, "/menu/")}">看菜單</a></p>
+  <h2>團體訂餐常見問題</h2>
+  <div class="reading faq-list">
+  ${faqHtml}
+  </div>`;
   writePage(
     path,
     layout({
-      title: "企業餐盒、會議便當、團體訂餐｜健人餐廚",
-      description: "公司午餐、會議便當、團體訂餐，健人餐廚每一間門市都可以接。請用 LINE 或電話聯絡離你最近的門市。",
+      title: "高雄會議便當、會議便當推薦｜企業餐盒｜健人餐廚",
+      description: "高雄會議便當、企業餐盒、團體訂餐，健人餐廚每一間門市都可以接。依人數與地區客製評估，請用 LINE 或電話聯絡最近的門市。",
       path,
       body,
       graph: [
         orgNode(),
         {
           "@type": "WebPage",
-          name: "企業餐盒、會議便當、團體訂餐",
+          name: "高雄會議便當、企業餐盒、團體訂餐",
           description: "健人餐廚每一間門市都可以接企業、團體訂餐。請用 LINE 或電話聯絡離你最近的門市。",
           url: canonical(path),
           isPartOf: { "@id": `${canonical("/")}#website` },
         },
+        faqLd(path, faqs),
         crumbs([
           { name: "首頁", path: "/" },
           { name: "團體訂餐", path },
         ]),
       ],
     }),
-    "2026-12-14",
+    "2026-12-24",
   );
+}
+
+function groupOrderFaqEntries() {
+  return [
+    {
+      q: "高雄會議便當怎麼訂？",
+      a: "健人餐廚每一間門市都可以接會議便當。請用 LINE 或電話聯絡離你最近的門市，說明人數、日期和送達地點。門市會依人數和需求安排。",
+    },
+    {
+      q: "會議便當推薦要看什麼？",
+      a: "可以先看健康餐盒菜單，挑大家都能接受的主菜，例如炙烤蜜香雞腿或舒肥雞胸。配菜每天更換，不能指定。實際品項以門市當天能供應的為準。",
+    },
+    {
+      q: "企業餐盒最少要訂幾份？",
+      a: "本頁沒有寫固定的最少份數。依人數與地區客製評估，歡迎私訊各門市 LINE 或來電洽詢。",
+    },
+    {
+      q: "會議便當要提前多久訂？",
+      a: "本頁沒有寫固定的提前天數。請先聯絡最近的門市，依人數與地區安排。",
+    },
+    {
+      q: "新竹、竹北可以訂企業餐盒或會議便當嗎？",
+      a: "可以。新竹市的竹科店、馬偕店、巨城店，以及竹北成功店，也都可以接團體訂餐。請從門市頁找到電話或外送連結後洽詢。",
+    },
+  ];
 }
 
 function main() {

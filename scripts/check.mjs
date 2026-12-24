@@ -125,9 +125,11 @@ if (home.includes("只做高雄")) fail("首頁仍寫只做高雄");
 // 2026-12-11：加盟留資料頁
 {
   const fr = readFileSync(join(dist, "franchise/index.html"), "utf8");
-  for (const bit of ["高雄地區開放加盟", "留下聯絡方式，我們會主動與您聯繫。", "您留下的資料只用於加盟聯繫，不會提供給第三方。", 'id="fr-consent"', "google-site-verification"]) {
+  for (const bit of ["健人餐廚加盟", "健康餐盒加盟", "餐飲加盟創業", "留下聯絡方式，我們會主動與您聯繫。", "您留下的資料只用於加盟聯繫，不會提供給第三方。", 'id="fr-consent"', "google-site-verification", "FAQPage", "https://script.google.com/macros/s/AKfycbyS-sKuxZt0t5YfRfSO0_oZL80omt1DcnJg5B-mrhBg9cK2-Xis8Ti-mrrWIS27wiUK/exec", 'name="name"', 'name="phone"', 'name="consent"', "50 萬以下", "200 萬以上"]) {
     if (!fr.includes(bit)) fail(`加盟頁缺少 ${bit}`);
   }
+  if (!fr.includes("<title>健人餐廚加盟｜健康餐盒加盟、餐飲加盟創業</title>")) fail("加盟頁標題不對");
+  if (!fr.includes("<h1>健人餐廚加盟</h1>")) fail("加盟頁 H1 不對");
   if ((fr.match(/google-site-verification/g) || []).length !== 2) fail("加盟頁驗證標記不是兩個");
   for (const bad of ["加盟金", "總投資", "第一名", "保證", "回本", "獲利"]) {
     if (fr.includes(bad)) fail(`加盟頁不該出現：${bad}`);
@@ -264,7 +266,7 @@ for (const loc of locs) {
 }
 
 const owners = [
-  ["index.html", "高雄健康餐｜健人餐廚・健康餐盒菜單與高雄 8 間門市", ["高雄健康餐", "健康餐盒", "高雄健康餐盒", "炙烤蜜香雞腿餐盒", "舒肥嫩雞胸餐盒"]],
+  ["index.html", "高雄健康餐、健康餐盒｜健人餐廚", ["高雄健康餐", "健康餐盒", "高雄健康餐盒", "炙烤蜜香雞腿餐盒", "舒肥嫩雞胸餐盒"]],
   ["stores/judan/index.html", "高雄巨蛋健康餐盒｜健人餐廚巨蛋店・富民路，可外帶、外送", ["高雄巨蛋健康餐盒", "左營巨蛋健康便當", "富民路"]],
   ["stores/wenzi/index.html", "左營健康餐盒｜健人餐廚文自店・菜單與訂餐", ["左營健康餐盒", "左營區健康便當", "重化街"]],
   ["stores/zhongzheng/index.html", "新興區健康餐盒｜健人餐廚中正店・菜單與訂餐", ["新興區健康餐盒", "高雄新興區健康便當", "復興一路"]],
@@ -273,8 +275,12 @@ const owners = [
   ["stores/rongzong/index.html", "三民區健康便當｜健人餐廚榮總店・菜單與訂餐", ["三民區健康便當", "鼎中路健康餐盒"]],
   ["stores/sanduo/index.html", "前鎮區健康餐盒｜健人餐廚三多店・菜單與訂餐", ["前鎮區健康餐盒", "三多二路健康便當"]],
   ["stores/fengshan/index.html", "鳳山健康餐盒｜健人餐廚鳳山店・菜單與訂餐", ["鳳山健康餐盒", "鳳山健康便當", "自由路"]],
-  ["menu/index.html", "高雄健身餐盒｜健人餐廚菜單・舒肥雞胸與無飯", ["高雄健身餐盒", "高雄舒肥雞胸餐盒", "高雄無飯便當"]],
-  ["group-order/index.html", "企業餐盒、會議便當、團體訂餐｜健人餐廚", ["每一間門市都可以接", "最近的門市"]],
+  ["menu/index.html", "健康餐盒菜單｜健人餐廚・健康餐與舒肥雞胸", ["健康餐盒菜單", "健康餐菜單", "高雄舒肥雞胸餐盒", "高雄無飯便當"]],
+  ["group-order/index.html", "高雄會議便當、會議便當推薦｜企業餐盒｜健人餐廚", ["每一間門市都可以接", "最近的門市", "高雄會議便當", "會議便當推薦", "企業餐盒", "FAQPage"]],
+  ["stores/zhuke/index.html", "新竹健康餐盒｜健人餐廚竹科店・光復路一段", ["新竹健康餐盒", "新竹竹科健康餐盒", "光復路一段"]],
+  ["stores/makai/index.html", "新竹健康餐盒｜健人餐廚馬偕店・光復路二段", ["新竹健康餐盒", "新竹馬偕健康餐盒", "光復路二段"]],
+  ["stores/jucheng/index.html", "新竹健康餐盒｜健人餐廚巨城店・民生路", ["新竹健康餐盒", "新竹巨城健康餐盒", "民生路"]],
+  ["stores/chenggong/index.html", "竹北健康餐盒｜健人餐廚成功店・成功一街", ["竹北健康餐盒", "成功一街"]],
 ];
 for (const [rel, title, phrases] of owners) {
   const html = readFileSync(join(dist, rel), "utf8");
@@ -284,6 +290,20 @@ for (const [rel, title, phrases] of owners) {
   }
 }
 if (!home.includes("今天想找高雄健康餐？健人餐廚的健康餐盒有")) fail("首頁導語不對");
+if (!home.includes('<h1 class="hero-zh">高雄健康餐盒，每一天更好的選擇</h1>')) fail("首頁 H1 不對");
+{
+  const menuHtml = readFileSync(join(dist, "menu/index.html"), "utf8");
+  if (menuHtml.includes("名稱整理自高雄各店 Foodpanda") || menuHtml.includes("2026-12-10")) fail("菜單描述仍有內部整理註記");
+  if (menuHtml.replace(/<script[\s\S]*?<\/script>/g, "").includes("健身餐盒")) fail("菜單頁仍主打健身餐盒");
+  const articles = readFileSync(join(dist, "articles/index.html"), "utf8");
+  if (articles.includes("新的一篇只要加一個 Markdown 或 HTML 檔")) fail("文章列表描述仍有開發註記");
+  if (!articles.includes("健人餐廚的文章：門市介紹、聯名企劃、健康餐盒與訂餐相關短文，以及部落客報導摘要。")) fail("文章列表描述不對");
+  for (const slug of ["zhuke", "makai", "jucheng", "chenggong"]) {
+    const html = readFileSync(join(dist, `stores/${slug}/index.html`), "utf8");
+    if (html.replace(/<script[\s\S]*?<\/script>/g, "").includes("健身餐盒")) fail(`${slug} 仍寫健身餐盒`);
+    if (!html.includes('<h2 class="place">')) fail(`${slug} 缺少關鍵字 H2`);
+  }
+}
 if (home.includes("高雄健康便當")) fail("首頁不該主打搜尋量很低的高雄健康便當");
 const draft = readFileSync(join(dist, "group-order/index.html"), "utf8");
 if (draft.includes("noindex")) fail("團體訂餐頁不該 noindex");
@@ -313,7 +333,6 @@ const exclusive = [
   "三多二路健康便當",
   "鳳山健康餐盒",
   "鳳山健康便當",
-  "高雄健身餐盒",
   "高雄舒肥雞胸餐盒",
   "高雄無飯便當",
   "高雄會議便當",
