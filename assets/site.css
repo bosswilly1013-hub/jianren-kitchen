@@ -1124,6 +1124,15 @@ body.home .site-header { width: 100%; }
   .store-bottom-inner { padding: 2.4rem 0 3rem; }
 }
 
+/* 加盟頁：表單上方的品牌說明、流程與問答 */
+.fr-intro { padding-bottom: 1.2rem; }
+.fr-intro h2, .fr-faq h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); margin: 2rem 0 0.7rem; }
+.fr-intro .reading { margin-top: 0.4rem; }
+.fr-steps { margin: 0.2rem 0 1.2rem; padding-left: 1.3rem; }
+.fr-steps li { margin: 0.35rem 0; }
+.fr-faq { padding-top: 0.4rem; }
+.fr-faq .faq-item h2 { font-size: 1.22rem; margin: 0 0 0.55rem; }
+
 /* 加盟表單：沿用門市頁底部的米色區塊（.store-bottom）、分隔線顏色與膠囊按鈕（.sb-btn） */
 .fr-block .store-bottom-inner { padding-top: 2rem; }
 .fr-block .fr-form, .fr-block .fr-thanks { max-width: none; }
@@ -1147,12 +1156,12 @@ body.home .site-header { width: 100%; }
 
 /* 2026-12-14：加盟區塊改成品牌橘（取自 logo 底色 og-orange-logo.jpg，中位數 #ac5225） */
 .fr-block { --brand-orange: #ac5225; background: var(--brand-orange); color: #fff; }
-.fr-block h1, .fr-block .fr-lead, .fr-block .fr-row label, .fr-block .fr-q legend,
+.fr-block h1, .fr-block h2, .fr-block .fr-lead, .fr-block .fr-row label, .fr-block .fr-q legend,
 .fr-block .fr-privacy, .fr-block .fr-consent label, .fr-block .fr-thanks, .fr-block .fr-thanks h2, .fr-block .fr-thanks p { color: #fff; }
 .fr-block .fr-req, .fr-block .fr-opt, .fr-block .fr-err { color: #fff; }
 .fr-block .fr-opt { color: rgba(255, 255, 255, 0.92); }
 .fr-block .fr-err:not(:empty) { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.fr-block h1 { margin-top: 0; }
+.fr-block h1, .fr-block h2 { margin-top: 0; color: #fff; }
 .fr-block .fr-form input[type="text"], .fr-block .fr-form input[type="tel"], .fr-block .fr-form textarea {
   background: #fff; border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 14px; color: var(--ink);
 }
