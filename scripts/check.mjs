@@ -35,6 +35,9 @@ if (!config.showPrices) {
     if (siteText.includes(needle)) fail(`價格不該出現：${needle}`);
   }
 }
+if (!String(process.env.GA4_MEASUREMENT_ID || config.ga4MeasurementId || "").trim()) {
+  if (/G-[A-Z0-9]{6,}/.test(siteText) || siteText.includes("googletagmanager.com/gtag/js")) fail("GA4 空白時不該輸出 G- 或 gtag");
+}
 for (const needle of ["停權", "須驗證", "立信路", "5500627", "q0rbg6", "商家後台"]) {
   if (siteText.includes(needle)) fail(`不該公開：${needle}`);
 }
@@ -148,13 +151,15 @@ if (home.includes("只做高雄")) fail("首頁仍寫只做高雄");
   let prev = fr.indexOf('id="fr-area"');
   const noteAt = fr.indexOf('id="fr-note"');
   for (const [label, opts] of qs) {
-    const at = fr.indexOf(`${label} <span class="fr-req">必填</span></legend>`);
+    const at = fr.indexOf(`${label} <span class="fr-opt">選填</span></legend>`);
     if (at === -1) fail(`加盟頁缺少篩選題：${label}`);
     if (!(prev < at && at < noteAt)) fail(`加盟頁篩選題位置或順序不對：${label}`);
     prev = at;
     for (const o of opts) if (!fr.includes(`> <span>${o}</span></label>`)) fail(`加盟頁缺少選項：${label} ${o}`);
   }
   if ((fr.match(/type="radio"/g) || []).length !== qs.reduce((n, q) => n + q[1].length, 0)) fail("加盟頁單選題選項數量不對");
+  if ((fr.match(/type="radio"[^>]*required/g) || []).length) fail("加盟頁單選題不該再是必填");
+  if (!fr.includes('href="#franchise-form"') || !fr.includes("填寫加盟資料")) fail("加盟頁缺少填寫加盟資料跳轉");
 }
 
 for (const store of data.stores) {
@@ -169,6 +174,13 @@ for (const store of data.stores) {
   }
   if (!html.includes("application/ld+json") || !html.includes('"Restaurant"')) fail(`${store.short} 缺少 Restaurant 標記`);
   if (!html.includes("hasMenu")) fail(`${store.short} 缺少 hasMenu`);
+  const lineUrl = store.line_order_url || store.line_url;
+  if (lineUrl) {
+    const liff = typeof store.line_order_url === "string" && store.line_order_url.includes("liff.line.me") && store.line_order_url.includes("/menu");
+    const label = liff ? "LINE 線上點餐" : "加 LINE 詢問／訂餐";
+    if (!html.includes(label)) fail(`${store.short} 缺少 ${label}`);
+    if (!liff && html.includes("LINE 線上點餐")) fail(`${store.short} 加好友連結不該寫 LINE 線上點餐`);
+  }
 }
 
 const siwei = readFileSync(join(dist, "stores/siwei/index.html"), "utf8");
@@ -226,6 +238,9 @@ for (const bit of ["menu-board.webp", "點圖片可以看大圖。", 'class="mi-
   if (menu.indexOf("menu-board.webp") > menu.indexOf('class="mi-card"')) fail("菜單卡片應在菜單圖下方");
   for (const needle of ["健人好物", "kcal", "原價", "百萬", "menu-list"]) {
     if (menu.includes(needle)) fail(`菜單不該出現：${needle}`);
+  }
+  for (const bit of ["NT$ 139", "NT$ 135", "會員 NT$ 65", "NT$ 45", 'class="mi-price"']) {
+    if (!menu.includes(bit)) fail(`菜單缺少已核對價格：${bit}`);
   }
   // 已拿掉的健康功效字樣（卡片說明與 Menu 結構化資料都不能出現）
   for (const needle of ["有助於維護心血管健康", "可維持身體機能", "清熱生津解暑", "減醬更健康", "有助於", "清熱", "排毒", "養顏", "燃脂", "預防", "改善"]) {
@@ -291,6 +306,12 @@ for (const [rel, title, phrases] of owners) {
   }
 }
 if (!home.includes("今天想找高雄健康餐？健人餐廚的健康餐盒有")) fail("首頁導語不對");
+if (!home.includes('href="#order">立即訂餐</a>') || !home.includes(">看菜單</a>")) fail("首頁第一屏缺少立即訂餐或看菜單");
+if (home.includes("\norder\">線上訂餐") || home.includes("\n#order\">線上訂餐")) fail("首頁仍有損壞的訂餐連結");
+if ((home.match(/class="order-store"/g) || []).length !== 12) fail("首頁訂餐區應列出 12 間門市");
+for (const bit of ["高雄門市", "新竹／竹北門市", "加 LINE 詢問／訂餐", "LINE 線上點餐"]) {
+  if (!home.includes(bit)) fail(`首頁訂餐區缺少 ${bit}`);
+}
 if (!home.includes('<h1 class="hero-zh">高雄健康餐盒，每一天更好的選擇</h1>')) fail("首頁 H1 不對");
 {
   const menuHtml = readFileSync(join(dist, "menu/index.html"), "utf8");

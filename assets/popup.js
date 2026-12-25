@@ -34,6 +34,8 @@
   };
   var o = window.POPUP_PARAMS || {};
   for (var key in o) if (Object.prototype.hasOwnProperty.call(o, key)) PB[key] = o[key];
+  // 手機縮短門市立起的捲動距離，讓「高雄健康餐」更早出現
+  if (window.matchMedia && window.matchMedia("(max-width: 768px)").matches && o.s1Dist == null) PB.s1Dist = 0.28;
   window.PB = PB;
 
   var root = document.documentElement;

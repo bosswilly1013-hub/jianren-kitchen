@@ -11,6 +11,9 @@ const cssVer = createHash("sha1").update(readFileSync(join(root, "assets/site.cs
 const dist = process.env.DIST_DIR ? join(root, process.env.DIST_DIR) : join(root, "dist");
 const config = JSON.parse(readFileSync(join(root, "site.config.json"), "utf8"));
 const data = JSON.parse(readFileSync(join(root, "data/stores.json"), "utf8"));
+// GA4：環境變數優先，其次 site.config.json。空白時不輸出任何 gtag / G- 標記。
+const GA4_ID = String(process.env.GA4_MEASUREMENT_ID || config.ga4MeasurementId || "").trim();
+const GA4_READY = /^G-[A-Z0-9]+$/.test(GA4_ID);
 
 const SLUG = {
   巨蛋店: "judan",
@@ -167,6 +170,53 @@ function street(store) {
 
 function telHref(phone) {
   return `tel:+886${phone.replace(/^0/, "").replaceAll("-", "")}`;
+}
+
+function isLiffMenuUrl(url) {
+  return typeof url === "string" && /https:\/\/liff\.line\.me\/.+\/menu\/?$/.test(url);
+}
+
+function storeLineHref(store) {
+  return store.line_order_url || store.line_url || "";
+}
+
+function storeLineLabel(store) {
+  if (isLiffMenuUrl(store.line_order_url)) return "LINE 線上點餐";
+  if (storeLineHref(store)) return "加 LINE 詢問／訂餐";
+  return "";
+}
+
+function ga4Head() {
+  if (!GA4_READY) return "";
+  const id = escapeHtml(GA4_ID);
+  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag("js", new Date());
+gtag("config", "${id}");
+</script>
+`;
+}
+
+function trackScript() {
+  return `<script>
+(function () {
+  function send(name) {
+    if (typeof window.gtag === "function") window.gtag("event", name);
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.indexOf("tel:") === 0) send("click_phone");
+    else if (/foodpanda\\./i.test(href)) send("click_foodpanda");
+    else if (/ubereats\\./i.test(href)) send("click_ubereats");
+    else if (/lin\\.ee|line\\.me|liff\\.line\\.me/i.test(href)) send("click_line_order");
+  }, true);
+  window.__trackFranchiseSubmit = function () { send("submit_franchise_form"); };
+})();
+</script>`;
 }
 
 function telephone(phone) {
@@ -546,7 +596,7 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <link rel="stylesheet" href="${rel(path, "/assets/site.css")}?v=${cssVer}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
-${head}</head>
+${ga4Head()}${head}</head>
 <body class="${homeLike(path) ? "home" : ""}${storeHero ? " store-hero-page" : ""}">
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
@@ -834,6 +884,7 @@ ${bleed ? body : `<div class="wrap page">${body}</div>`}
 </main>
 ${footer(path)}
 <script src="${rel(path, "/assets/bgm.js")}" data-src="${rel(path, "/assets/audio/bgm.mp3")}"><\/script>
+${trackScript()}
 </body>
 </html>
 `;
@@ -1011,6 +1062,47 @@ function faqLd(path, items) {
   };
 }
 
+function homeOrderGroups(path) {
+  const groups = [
+    ["高雄門市", data.stores.filter((store) => cityKey(store) === "高雄")],
+    ["新竹／竹北門市", data.stores.filter((store) => cityKey(store) === "新竹")],
+  ];
+  return groups
+    .map(([title, stores]) => {
+      const cards = stores
+        .map((store) => {
+          const lineHref = storeLineHref(store);
+          const lineLabel = storeLineLabel(store);
+          const actions = [
+            lineHref
+              ? `<a class="os-btn os-line" href="${escapeHtml(lineHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lineLabel)}</a>`
+              : "",
+            store.foodpanda
+              ? `<a class="os-btn os-food" href="${escapeHtml(store.foodpanda)}" target="_blank" rel="noopener noreferrer">Foodpanda</a>`
+              : "",
+            store.ubereats
+              ? `<a class="os-btn os-uber" href="${escapeHtml(store.ubereats)}" target="_blank" rel="noopener noreferrer">Uber Eats</a>`
+              : "",
+            `<a class="os-btn os-phone" href="${telHref(store.phone)}">${escapeHtml(store.phone)}</a>`,
+            `<a class="os-btn os-page" href="${rel(path, storePath(store))}">門市頁</a>`,
+          ]
+            .filter(Boolean)
+            .join("");
+          return `<article class="order-store">
+          <h3><a href="${rel(path, storePath(store))}">${escapeHtml(store.short)}</a></h3>
+          <p class="order-store-meta">${escapeHtml(areaLabel(store))} · ${escapeHtml(street(store))}</p>
+          <div class="order-store-actions">${actions}</div>
+        </article>`;
+        })
+        .join("\n");
+      return `<div class="order-group">
+        <h3 class="order-city">${escapeHtml(title)} <span>${stores.length} 間</span></h3>
+        <div class="order-store-grid">${cards}</div>
+      </div>`;
+    })
+    .join("\n");
+}
+
 function homePage(articles, options = {}) {
   const lab = Boolean(options.lab);
   const path = lab ? LAB_PATH : "/";
@@ -1071,8 +1163,10 @@ function homePage(articles, options = {}) {
       <h1 class="hero-zh">高雄健康餐盒，每一天更好的選擇</h1>
       <p class="hero-en">Every day, a better box.</p>
     </div>
-order">線上訂餐</a>
-#order">線上訂餐</a>
+    <div class="hero2-cta">
+      <a class="hero2-cta-primary" href="#order">立即訂餐</a>
+      <a class="hero2-cta-secondary" href="${rel(path, "/menu/")}">看菜單</a>
+    </div>
     <div class="ken-fit">
     <nav class="wheel ken-wheel" aria-label="首頁選單">
       <div class="ken-bubble" aria-hidden="true">
@@ -1158,7 +1252,8 @@ order">線上訂餐</a>
     </section>
     <section class="order-band" id="order">
       <h2>線上訂餐 <span>/ ORDER NOW</span></h2>
-      <p>從頁首「分店」選一家，店頁列出該店的 LINE、Foodpanda 或 Uber Eats。外送部 LINE：@947hibta。公司、團體訂餐每一間門市都可以接，請看<a href="${rel(path, "/group-order/")}">企業餐盒、團體訂餐</a>。</p>
+      <p>選一間門市，直接用 LINE、Foodpanda、Uber Eats 或電話訂餐。外送部 LINE：@947hibta。公司、團體訂餐每一間門市都可以接，請看<a href="${rel(path, "/group-order/")}">企業餐盒、團體訂餐</a>。</p>
+      ${homeOrderGroups(path)}
       <p><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
     </section>
   </div>`;
@@ -1303,13 +1398,14 @@ function storeHeroSection(store, path) {
   const poster = rel(path, `/assets/video/store-hero-${slug}-poster.webp`);
   // 影片開始前顯示進場第一格（沒有紙袋），不會先閃出最後的樣子；靜態海報（減少動態用）是進場完成後的畫面
   const first = rel(path, `/assets/video/store-hero-${slug}-first.webp`);
-  const lineUrl = store.line_order_url || store.line_url;
+  const lineUrl = storeLineHref(store);
+  const lineLabel = storeLineLabel(store);
   const address = store.address.replace(/^\d+\s*/, "");
   const label = `健人餐廚（${store.short}）`;
   const alt = `${label}門市主視覺：橘紅色牆面前的大字 ${word}，一隻手提著印有笑臉的橘色紙袋`;
   const pin = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
   const lineBtn = lineUrl
-    ? `<a class="shb shb-line" href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer">LINE 線上點餐</a>`
+    ? `<a class="shb shb-line" href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lineLabel)}</a>`
     : "";
   return `<section class="store-hero" aria-label="${escapeHtml(label)}">
   <div class="store-hero-inner">
@@ -1517,6 +1613,68 @@ function menuOffers(item) {
 
 const onlineMenu = JSON.parse(readFileSync(join(root, "data/menu_online.json"), "utf8"));
 
+// 價格只收錄店內菜單圖 brand/menu/menu-board.jpg 上清楚可讀、且品名能對上的項目。
+// 餐盒列一般價與會員價；單點欄只標會員價；飲品為圖上標價。對不上或寫時價的品項不標價。
+const MENU_BOARD_PRICES = {
+  炙烤蜜香雞腿: { general: 139, member: 129 },
+  舒肥嫩雞胸: { general: 135, member: 125 },
+  泰式炒打拋: { general: 129, member: 119 },
+  香煎豬里肌: { general: 145, member: 135 },
+  慢烤蒲燒鯛: { general: 145, member: 135 },
+  清炒薑汁燒肉: { general: 139, member: 129 },
+  BBQ醬烤雞腿: { general: 145, member: 135 },
+  五香滷雞腿: { general: 135, member: 125 },
+  舒肥嫩牛排: { general: 229, member: 219 },
+  炙燒鮭魚菲力: { general: 219, member: 209 },
+  健人輕蔬食: { general: 115, member: 105 },
+  "【單】炙烤蜜香雞腿": { member: 65 },
+  "【單】BBQ醬烤雞腿": { member: 70 },
+  "【單】舒肥嫩雞胸": { member: 50 },
+  "【單】泰式炒打拋": { member: 35 },
+  "【單】慢烤蒲燒鯛": { member: 30 },
+  "【單】炙燒鮭魚菲力": { member: 145 },
+  冰心地瓜: { member: 40 },
+  "『瓶裝』東爵醇厚奶": { price: 39 },
+  "『瓶裝』季節果醋飲": { price: 39 },
+  "『瓶裝』無糖高纖豆漿": { price: 45 },
+};
+
+function menuBoardPrice(title) {
+  return MENU_BOARD_PRICES[title] || null;
+}
+
+function menuPriceHtml(title) {
+  const price = menuBoardPrice(title);
+  if (!price) return "";
+  if (price.general != null) {
+    return `<p class="mi-price">NT$ ${price.general}<span>一般</span> · 會員 NT$ ${price.member}</p>`;
+  }
+  if (price.member != null) {
+    return `<p class="mi-price">會員 NT$ ${price.member}</p>`;
+  }
+  return `<p class="mi-price">NT$ ${price.price}</p>`;
+}
+
+function menuPriceOffer(title) {
+  const price = menuBoardPrice(title);
+  if (!price) return undefined;
+  if (price.general != null) {
+    return {
+      "@type": "Offer",
+      priceCurrency: "TWD",
+      price: price.general,
+      description: `店內菜單一般價，會員 NT$ ${price.member}`,
+    };
+  }
+  const amount = price.member != null ? price.member : price.price;
+  return {
+    "@type": "Offer",
+    priceCurrency: "TWD",
+    price: amount,
+    description: price.member != null ? "店內菜單會員價" : "店內菜單標價",
+  };
+}
+
 // 品名換行：括號內容、數字＋單位各自不拆開，只在標點或空白處換行
 function menuItemTitle(title) {
   const parts = title.split(/(【[^】]*】|『[^』]*』|（[^）]*）|\([^)]*\))/).filter(Boolean);
@@ -1542,6 +1700,7 @@ function onlineMenuSections(path) {
           ${src ? sizedImg(path, src, item.title, ` class="mi-photo" loading="lazy" decoding="async"`) : ""}
           <div class="mi-body">
             <h3>${menuItemTitle(item.title)}</h3>
+            ${menuPriceHtml(item.title)}
             ${item.description.length ? `<p>${desc(item.description)}</p>` : ""}
           </div>
         </li>`;
@@ -1560,7 +1719,7 @@ function menuPage() {
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 菜單</p>
   <h1>健康餐盒菜單</h1>
-  <p>這份健康餐菜單列出健人餐廚的健康餐盒與單點。招牌是炙烤蜜香雞腿餐盒；想吃清爽一點，可以看舒肥嫩雞胸。高雄舒肥雞胸餐盒是有飯的舒肥嫩雞胸餐盒；舒肥嫩雞胸餐盒（無飯）沒有飯，對應高雄無飯便當。配菜每天更換。</p>
+  <p>這份健康餐菜單列出健人餐廚的健康餐盒與單點。招牌是炙烤蜜香雞腿餐盒；想吃清爽一點，可以看舒肥嫩雞胸。高雄舒肥雞胸餐盒是有飯的舒肥嫩雞胸餐盒；舒肥嫩雞胸餐盒（無飯）沒有飯，對應高雄無飯便當。配菜每天更換。卡片上的價格來自店內菜單圖：餐盒標一般價與會員價，單點標會員價；圖上沒有的品項不標價。實際金額以門市為準。</p>
   <figure class="menu-board">
     <a href="${rel(path, menuBoard)}" target="_blank" rel="noopener">${sizedImg(path, menuBoard, "健·人餐廚菜單：首選餐盒、餐盒、蔬食餐盒、單點品項與飲品")}</a>
     <figcaption>點圖片可以看大圖。</figcaption>
@@ -1583,6 +1742,8 @@ function menuPage() {
           const entry = { "@type": "MenuItem", name: item.title };
           if (item.description.length) entry.description = item.description.join(" ");
           if (item.image) entry.image = canonical(`/${item.image}`);
+          const offer = menuPriceOffer(item.title);
+          if (offer) entry.offers = offer;
           return entry;
         }),
       })),
@@ -2539,7 +2700,7 @@ const FRANCHISE_FORM = {
   },
 };
 
-// 加盟篩選題（2026-12-11 依 Willy 指示加入，單選、必填）。順序同試算表欄位。
+// 加盟篩選題（單選、選填）。順序同試算表欄位。
 const FRANCHISE_QUESTIONS = [
   { key: "funds", label: "預計可投入資金", options: ["50 萬以下", "50–100 萬", "100–200 萬", "200 萬以上"] },
   { key: "timing", label: "預計多久開店", options: ["3 個月內", "半年內", "一年內", "還在了解"] },
@@ -2553,11 +2714,11 @@ function franchisePage() {
   const f = FRANCHISE_FORM.fields;
   const questions = FRANCHISE_QUESTIONS.map(
     (q) => `    <fieldset class="fr-row fr-q" id="fr-${q.key}" aria-describedby="fr-${q.key}-err">
-      <legend>${q.label} <span class="fr-req">必填</span></legend>
+      <legend>${q.label} <span class="fr-opt">選填</span></legend>
       <div class="fr-opts">
 ${q.options
   .map(
-    (opt, i) => `        <label class="fr-opt-item"><input type="radio" name="${f[q.key]}" value="${escapeHtml(opt)}" required${i === 0 ? ` id="fr-${q.key}-0"` : ""}> <span>${opt}</span></label>`,
+    (opt, i) => `        <label class="fr-opt-item"><input type="radio" name="${f[q.key]}" value="${escapeHtml(opt)}"${i === 0 ? ` id="fr-${q.key}-0"` : ""}> <span>${opt}</span></label>`,
   )
   .join("\n")}
       </div>
@@ -2578,6 +2739,7 @@ ${q.options
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 加盟</p>
   <h1>健人餐廚加盟</h1>
   <p>想了解健人餐廚加盟、健康餐盒加盟，或把餐飲加盟創業當成下一步，可以先在這頁留下資料。目前開放的是高雄地區的加盟洽詢。我們會主動與您聯繫。</p>
+  <p class="fr-jump-wrap"><a class="sb-btn sb-fill fr-jump" href="#franchise-form">填寫加盟資料</a></p>
   <div class="reading">
     <h2>品牌簡介</h2>
     <p>健人餐廚是一個為了爸爸的品牌，2019 年在高雄創立。店名給三種人：健康的人、健身的人、健忘的人。標語是「${escapeHtml(data.brand.slogan)}」</p>
@@ -2585,7 +2747,7 @@ ${q.options
     <p>各店也接企業、團體、會議便當。更多品牌由來，可以看<a href="${rel(path, "/story/")}">品牌故事</a>；餐點名稱在<a href="${rel(path, "/menu/")}">健康餐盒菜單</a>。</p>
     <h2>加盟洽詢流程</h2>
     <ol class="fr-steps">
-      <li>留資料：在下方表單填寫姓名、手機，以及預計可投入資金、開店時程、店面、餐飲經驗和經營方式。</li>
+      <li>留資料：在下方表單填寫姓名、手機。預計可投入資金、開店時程、店面、餐飲經驗和經營方式可以選填。</li>
       <li>專人聯繫：我們收到資料後，會主動與您聯繫。</li>
       <li>條件與商圈評估：依您留下的區域、資金準備和開店條件，一起看是否適合再往下談。</li>
       <li>深入了解：若雙方都想繼續，再安排更完整的說明。</li>
@@ -2593,7 +2755,7 @@ ${q.options
     <h2>總部這邊可以先說明的事</h2>
     <p>這一頁能先公開的，是品牌目前的樣子：健康餐盒菜單、高雄與新竹、竹北的門市，以及各店既有的外帶、外送和團體訂餐方式。合作條件、開店準備和後續怎麼配合，本頁不寫成固定方案，會在專人聯繫時依您的狀況說明。</p>
     <h2>適合先來了解的人</h2>
-    <p>如果您認同健康飲食，也想把日常健康餐盒做好，可以先留下資料。表單會請您選擇預計可投入資金，區間是 50 萬以下、50–100 萬、100–200 萬、200 萬以上，用來了解目前的準備程度。有沒有自己開過店、能不能全職親自顧店，都可以照實際狀況填。細節仍以聯繫時的說明為準。</p>
+    <p>如果您認同健康飲食，也想把日常健康餐盒做好，可以先留下資料。預計可投入資金可選 50 萬以下、50–100 萬、100–200 萬、200 萬以上，用來了解目前的準備程度，這一題可以選填。有沒有自己開過店、能不能全職親自顧店，都可以照實際狀況填。細節仍以聯繫時的說明為準。</p>
   </div>
   </div>
   <section class="store-bottom fr-block" aria-label="加盟留資料"><div class="store-bottom-inner">
@@ -2658,10 +2820,8 @@ ${questions}
   questions.forEach(function (q) {
     var group = document.getElementById("fr-" + q);
     group.addEventListener("change", function () {
-      if (picked(q)) {
-        group.removeAttribute("aria-invalid");
-        show("fr-" + q, "");
-      }
+      group.removeAttribute("aria-invalid");
+      show("fr-" + q, "");
     });
   });
   function done() {
@@ -2683,11 +2843,8 @@ ${questions}
     if (!phoneOk) ok = false;
     questions.forEach(function (q) {
       var group = document.getElementById("fr-" + q);
-      var answered = !!picked(q);
-      show("fr-" + q, answered ? "" : "請選一個");
-      if (answered) group.removeAttribute("aria-invalid");
-      else group.setAttribute("aria-invalid", "true");
-      if (!answered) ok = false;
+      group.removeAttribute("aria-invalid");
+      show("fr-" + q, "");
     });
     var consent = document.getElementById("fr-consent").checked;
     show("fr-consent", consent ? "" : "請勾選同意才能送出");
@@ -2715,6 +2872,7 @@ ${questions}
     params.append(fields.consent, "已同意");
     var btn = form.querySelector("button[type=submit]");
     btn.disabled = true;
+    if (typeof window.__trackFranchiseSubmit === "function") window.__trackFranchiseSubmit();
     fetch(action, { method: "POST", mode: "no-cors", body: params })
       .then(done)
       .catch(function () {
@@ -2760,11 +2918,11 @@ function franchiseFaqEntries() {
   return [
     {
       q: "健人餐廚加盟怎麼開始？",
-      a: "先在本頁留下聯絡方式，以及預計可投入資金、開店時程、店面、餐飲經驗和經營方式。我們收到後會主動聯繫，再一起看條件與商圈，決定要不要深入了解。",
+      a: "先在本頁留下姓名和手機。預計可投入資金、開店時程、店面、餐飲經驗和經營方式可以選填。我們收到後會主動聯繫，再一起看條件與商圈，決定要不要深入了解。",
     },
     {
       q: "健康餐盒加盟要準備哪些資料？",
-      a: "表單必填姓名、手機，以及五題單選：預計可投入資金、預計多久開店、店面、餐飲經驗、經營方式。LINE ID、想開店的區域和備註可以選填。留下的資料只用於加盟聯繫。",
+      a: "表單必填姓名、手機，並勾選同意提供資料。預計可投入資金、預計多久開店、店面、餐飲經驗、經營方式、LINE ID、想開店的區域和備註都可以選填。留下的資料只用於加盟聯繫。",
     },
     {
       q: "餐飲加盟創業一定要有餐飲經驗嗎？",
@@ -2772,7 +2930,7 @@ function franchiseFaqEntries() {
     },
     {
       q: "預計可投入資金怎麼填？",
-      a: "請依目前準備程度，從表單上的四個區間選一個：50 萬以下、50–100 萬、100–200 萬、200 萬以上。這題是用來了解準備程度，實際合作條件以專人聯繫時的說明為準。",
+      a: "可以依目前準備程度，從表單上的四個區間選一個：50 萬以下、50–100 萬、100–200 萬、200 萬以上。這題選填，用來了解準備程度，實際合作條件以專人聯繫時的說明為準。",
     },
     {
       q: "加盟費用會在網站上列出嗎？",

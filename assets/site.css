@@ -679,7 +679,7 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 .menu-board img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .menu-board figcaption { margin-top: 0.45rem; font-size: 0.9rem; color: var(--muted, #5c5348); }
 
-/* 菜單頁：菜單圖下方的線上點餐品項卡片（不標價） */
+/* 菜單頁：菜單圖下方的線上點餐品項卡片 */
 .mi-section { margin: 2.2rem 0 0; }
 .mi-cat-desc { margin: -0.3rem 0 1rem; color: var(--muted); }
 .mi-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 0.8rem; }
@@ -689,6 +689,8 @@ body.home .site-footer .wrap { width: min(100% - 1.8rem, 920px); }
 .mi-body h3 { margin: 0 0 0.35rem; font-size: 1.02rem; line-height: 1.35; word-break: keep-all; overflow-wrap: break-word; line-break: strict; }
 .mi-body h3 .nw { white-space: nowrap; }
 .mi-body h3 .nw:has(wbr) { white-space: normal; }
+.mi-price { margin: 0 0 0.4rem; font-weight: 700; color: var(--terra-deep); font-size: 0.95rem; letter-spacing: 0.02em; }
+.mi-price span { font-weight: 400; font-size: 0.78rem; margin-left: 0.2rem; color: var(--muted); }
 .mi-body p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: #3a322b; line-break: strict; }
 @media (min-width: 800px) {
   .mi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem 1.1rem; }
@@ -1201,3 +1203,68 @@ body.home .site-header { width: 100%; }
 .fr-block .fr-submit.sb-fill:hover, .fr-block .fr-submit.sb-fill:focus-visible { background: var(--cream); border-color: var(--cream); color: var(--brand-orange); }
 .fr-block .fr-thanks .sb-line { background: transparent; border-color: #fff; color: #fff; }
 .fr-block .fr-thanks .sb-line:hover, .fr-block .fr-thanks .sb-line:focus-visible { background: var(--cream); border-color: var(--cream); color: var(--brand-orange); }
+
+/* 首頁主視覺訂餐按鈕：手機第一屏就要看得到 */
+.hero2-cta {
+  position: absolute; z-index: 4; left: clamp(1.1rem, 6vw, 7rem); right: clamp(1.1rem, 6vw, 3rem);
+  bottom: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.5rem;
+}
+.hero2-cta a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0.45rem 1rem; border-radius: 999px;
+  text-decoration: none; font-weight: 700; letter-spacing: 0.06em; font-size: 0.95rem;
+}
+.hero2-cta-primary { background: #fff; color: #9a401d; }
+.hero2-cta-secondary { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,0.88); }
+.hero2-cta a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 720px) {
+  .hero2 { height: clamp(430px, 118vw, 500px); }
+  .hero2-copy { bottom: 4.6rem; max-width: 58%; }
+  .hero2-cta { right: 0.9rem; }
+}
+@media (min-width: 721px) {
+  .hero2-cta { left: clamp(1.8rem, 3.6vw, 3rem); bottom: clamp(1.2rem, 2.4vw, 2rem); }
+  .hero2-copy { bottom: clamp(5.2rem, 8vw, 6.4rem); }
+}
+
+/* 首頁線上訂餐：12 間門市直達連結 */
+.order-band { text-align: left; }
+.order-band h2, .order-band > p { text-align: center; }
+.order-band > p { margin-left: auto; margin-right: auto; }
+.order-group { margin: 1.1rem 0 0; }
+.order-city { margin: 0 0 0.55rem; color: #f6f1e8; font-size: 1.05rem; letter-spacing: 0.06em; }
+.order-city span { font-weight: 400; font-size: 0.85em; opacity: 0.86; margin-left: 0.35rem; }
+.order-store-grid { display: grid; grid-template-columns: 1fr; gap: 0.55rem; }
+.order-store {
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 12px; padding: 0.7rem 0.75rem 0.75rem;
+}
+.order-store h3 { margin: 0; font-size: 1.05rem; }
+.order-store h3 a { color: #fff; text-decoration: none; }
+.order-store-meta { margin: 0.15rem 0 0.5rem; width: auto; color: rgba(246,241,232,0.88); font-size: 0.82rem; }
+.order-store-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.os-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 0.28rem 0.7rem; border-radius: 999px;
+  text-decoration: none; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em;
+  border: 1.5px solid rgba(255,255,255,0.82); color: #fff; background: transparent;
+}
+.os-line { background: #fff; color: #9a401d; border-color: #fff; }
+.os-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (min-width: 720px) {
+  .order-store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .order-store-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 手機首頁：壓低門市影片高度，讓「高雄健康餐」更早出現 */
+@media (max-width: 768px) {
+  body.home .home-shell { display: flex; flex-direction: column; }
+  body.home .home-intro { order: -1; padding-top: 0.7rem; padding-bottom: 0.4rem; }
+  body.home .cv-posters img { max-height: 168px; object-fit: cover; }
+}
+
+.fr-jump-wrap { margin: 0.9rem 0 0.2rem; }
+.fr-jump { min-width: 11rem; }
+#franchise-form { scroll-margin-top: 5.5rem; }
