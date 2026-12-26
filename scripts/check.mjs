@@ -356,22 +356,46 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
 {
   const feast = readFileSync(join(dist, "articles/after-feast-reset-guide/index.html"), "utf8");
   for (const bit of [
-    "<title>大餐後怎麼吃回來｜聖誕、跨年、尾牙隔天的吃喝動｜健人餐廚</title>",
-    "<h1>大餐後怎麼吃回來：聖誕、跨年、尾牙隔天的吃喝動</h1>",
+    "<title>大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動｜健人餐廚</title>",
+    "<h1>大餐後怎麼吃：聖誕、跨年、尾牙隔天的吃喝動</h1>",
     "FAQPage",
-    "feast-chicken-bento.webp",
+    "after-feast-cover.webp",
+    "after-feast-walk.webp",
     "feast-chicken-breast.webp",
-    "feast-salmon.webp",
-    'class="article-pair"',
     "og:image",
-    "images/feast-chicken-bento.webp",
-    "健人餐廚的",
+    "images/after-feast-cover.webp",
+    "大餐後怎麼吃",
+    "聖誕大餐",
+    "跨年聚餐",
+    "尾牙",
+    "手搖飲無糖茶",
+    "超商輕食",
+    "50嵐",
+    "四季春青茶",
+    "黃金烏龍",
+    "得正",
+    "春烏龍",
+    "輕烏龍",
+    "焙烏龍",
+    "一沐日",
+    "油切蕎麥茶",
+    "7-ELEVEN",
+    "全家",
+    "夯番薯",
+    "健人餐廚",
+    "大餐隔天量體重變重，是真的變胖嗎？",
+    "大餐後喝手搖飲無糖茶可以嗎？",
+    "晚上還要繼續尾牙或聚餐怎麼辦？",
   ]) {
     if (!feast.includes(bit)) fail(`大餐後文章缺少 ${bit}`);
   }
+  if (feast.includes("feast-salmon.webp") || feast.includes("feast-chicken-bento.webp") || feast.includes('class="article-pair"')) {
+    fail("大餐後文章不該再放鮭魚照、舊餐盒封面或雙圖並排");
+  }
+  if ((feast.match(/feast-chicken-breast\.webp/g) || []).length !== 1) fail("大餐後文章內文應只留 1 張雞胸餐盒圖");
   if (!sitemap.includes("/articles/after-feast-reset-guide/")) fail("sitemap 缺少大餐後文章");
   if (!readFileSync(join(dist, "articles/index.html"), "utf8").includes("after-feast-reset-guide")) fail("文章列表缺少大餐後文章");
-  for (const file of ["images/feast-chicken-bento.webp", "images/feast-chicken-breast.webp", "images/feast-salmon.webp"]) {
+  for (const file of ["images/after-feast-cover.webp", "images/after-feast-walk.webp", "images/feast-chicken-breast.webp"]) {
     if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
   }
 }
