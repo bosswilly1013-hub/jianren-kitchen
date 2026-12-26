@@ -1890,6 +1890,8 @@ const ARTICLE_IMAGES = {
   "/images/feast-chicken-bento.webp": { src: "brand/ig/30_p_DaUvQYwxt_h.jpg", dest: "images/feast-chicken-bento.webp", maxWidth: 1200 },
   "/images/feast-chicken-breast.webp": { src: "brand/menu/items/06-01.jpg", dest: "images/feast-chicken-breast.webp", maxWidth: 1200 },
   "/images/feast-salmon.webp": { src: "brand/menu/items/07-01.jpg", dest: "images/feast-salmon.webp", maxWidth: 1200 },
+  "/images/after-feast-cover.webp": { src: "brand/articles/after-feast-cover.jpg", dest: "images/after-feast-cover.webp", maxWidth: 1200 },
+  "/images/after-feast-walk.webp": { src: "brand/articles/after-feast-walk.jpg", dest: "images/after-feast-walk.webp", maxWidth: 1200 },
 };
 
 function articleImageKey(src) {
