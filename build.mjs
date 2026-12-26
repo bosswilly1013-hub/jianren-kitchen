@@ -1887,6 +1887,9 @@ const ARTICLE_IMAGES = {
   "/images/camarche-kv.webp": { src: "brand/articles/camarche-kv.jpg", dest: "images/camarche-kv.webp", maxWidth: 1200 },
   "/images/camarche-amberjack.webp": { src: "brand/ig/07_p_DeytJPyse8-.jpg", dest: "images/camarche-amberjack.webp", maxWidth: 1200 },
   "/images/camarche-pork.webp": { src: "brand/ig/09_p_DeyusnzsYkY.jpg", dest: "images/camarche-pork.webp", maxWidth: 1200 },
+  "/images/feast-chicken-bento.webp": { src: "brand/ig/30_p_DaUvQYwxt_h.jpg", dest: "images/feast-chicken-bento.webp", maxWidth: 1200 },
+  "/images/feast-chicken-breast.webp": { src: "brand/menu/items/06-01.jpg", dest: "images/feast-chicken-breast.webp", maxWidth: 1200 },
+  "/images/feast-salmon.webp": { src: "brand/menu/items/07-01.jpg", dest: "images/feast-salmon.webp", maxWidth: 1200 },
 };
 
 function articleImageKey(src) {
