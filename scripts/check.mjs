@@ -365,8 +365,7 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
     'class="article-pair"',
     "og:image",
     "images/feast-chicken-bento.webp",
-    "舒肥嫩雞胸",
-    "NT$ 135",
+    "健人餐廚的",
   ]) {
     if (!feast.includes(bit)) fail(`大餐後文章缺少 ${bit}`);
   }
