@@ -51,6 +51,7 @@ const required = [
   "articles/index.html",
   "articles/kaohsiung-8-stores/index.html",
   "articles/kaohsiung-healthy-meal-recommendation/index.html",
+  "articles/after-feast-reset-guide/index.html",
   "sitemap.xml",
   "robots.txt",
   "llms.txt",
@@ -349,6 +350,28 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
   if (!sitemap.includes("/articles/kaohsiung-healthy-meal-recommendation/")) fail("sitemap 缺少健康餐推薦文章");
   if (!readFileSync(join(dist, "articles/index.html"), "utf8").includes("kaohsiung-healthy-meal-recommendation")) fail("文章列表缺少健康餐推薦");
   for (const file of ["images/camarche-kv.webp", "images/camarche-amberjack.webp", "images/camarche-pork.webp"]) {
+    if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
+  }
+}
+{
+  const feast = readFileSync(join(dist, "articles/after-feast-reset-guide/index.html"), "utf8");
+  for (const bit of [
+    "<title>大餐後怎麼吃回來｜聖誕、跨年、尾牙隔天的吃喝動｜健人餐廚</title>",
+    "<h1>大餐後怎麼吃回來：聖誕、跨年、尾牙隔天的吃喝動</h1>",
+    "FAQPage",
+    "feast-chicken-bento.webp",
+    "feast-chicken-breast.webp",
+    "feast-salmon.webp",
+    'class="article-pair"',
+    "og:image",
+    "images/feast-chicken-bento.webp",
+    "健人餐廚的",
+  ]) {
+    if (!feast.includes(bit)) fail(`大餐後文章缺少 ${bit}`);
+  }
+  if (!sitemap.includes("/articles/after-feast-reset-guide/")) fail("sitemap 缺少大餐後文章");
+  if (!readFileSync(join(dist, "articles/index.html"), "utf8").includes("after-feast-reset-guide")) fail("文章列表缺少大餐後文章");
+  for (const file of ["images/feast-chicken-bento.webp", "images/feast-chicken-breast.webp", "images/feast-salmon.webp"]) {
     if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
   }
 }
