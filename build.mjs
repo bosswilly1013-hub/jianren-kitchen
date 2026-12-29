@@ -437,10 +437,10 @@ function homeLike(path) {
   return path === "/" || path === LAB_PATH;
 }
 
-function siteHref(path, href) {
+function siteHref(path, href, home = homeLike(path)) {
   if (href.startsWith("/#")) {
     const hash = href.slice(1);
-    return homeLike(path) ? hash : `${rel(path, "/")}${hash}`;
+    return home ? hash : `${rel(path, "/")}${hash}`;
   }
   return rel(path, href);
 }
@@ -472,17 +472,17 @@ function groupedStoreMenu(path) {
     .join("");
 }
 
-function nav(path) {
+function nav(path, home = homeLike(path)) {
   const item = (href, label) => {
     const current =
-      (href === "/" && path === "/") ||
+      (href === "/" && path === "/" && home) ||
       (href === "/menu/" && path.startsWith("/menu")) ||
       (href === "/story/" && path.startsWith("/story")) ||
       (href === "/news/" && path.startsWith("/news")) ||
       (href === "/faq/" && path.startsWith("/faq")) ||
       (href === "/franchise/" && path.startsWith("/franchise")) ||
       (href === "/articles/" && path.startsWith("/articles"));
-    return `<a href="${siteHref(path, href)}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
+    return `<a href="${siteHref(path, href, home)}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
   };
   const onStore = path.startsWith("/stores") ? ' aria-current="true"' : "";
   return [
@@ -513,7 +513,7 @@ function wheelItems(path) {
   ].join("");
 }
 
-function footer(path) {
+function footer(path, home = homeLike(path)) {
   const pages = [
     ["/", "首頁"],
     ["/menu/", "菜單"],
@@ -525,7 +525,7 @@ function footer(path) {
     ["/group-order/", "團體訂餐"],
     ["/#order", "線上訂餐"],
   ]
-    .map(([href, label]) => `<a href="${siteHref(path, href)}">${label}</a>`)
+    .map(([href, label]) => `<a href="${siteHref(path, href, home)}">${label}</a>`)
     .join("");
   return `<footer class="site-footer">
     <div class="wrap foot">
@@ -570,7 +570,7 @@ function mapSrc(store) {
   return `https://maps.google.com/maps?q=${q}&amp;hl=zh-TW&amp;z=16&amp;output=embed`;
 }
 
-function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "", storeHero = false, ogImage = "/images/og-orange-v2.jpg", ogImageAlt = "健·人餐廚 白色笑臉標誌，橘紅色牆面背景", ogImageWidth = "1200", ogImageHeight = "630", ogType = "website" }) {
+function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "", storeHero = false, home = homeLike(path), ogImage = "/images/og-orange-v2.jpg", ogImageAlt = "健·人餐廚 白色笑臉標誌，橘紅色牆面背景", ogImageWidth = "1200", ogImageHeight = "630", ogType = "website" }) {
   const html = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -609,7 +609,7 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
 ${ga4Head()}${head}</head>
-<body class="${homeLike(path) ? "home" : ""}${storeHero ? " store-hero-page" : ""}">
+<body class="${home ? "home" : ""}${storeHero ? " store-hero-page" : ""}">
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">
@@ -617,7 +617,7 @@ ${ga4Head()}${head}</head>
     <span class="brand-name">健·人餐廚</span>
   </a>
   ${storeHero ? `<button type="button" class="hero-menu" aria-label="開啟選單" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>` : ""}
-  <nav class="nav" id="site-nav" aria-label="主要">${nav(path)}</nav>
+  <nav class="nav" id="site-nav" aria-label="主要">${nav(path, home)}</nav>
 </div></header>
 ${hero}
 <script>
@@ -894,7 +894,7 @@ ${hero}
 <main id="main">
 ${bleed ? body : `<div class="wrap page">${body}</div>`}
 </main>
-${footer(path)}
+${footer(path, home)}
 <script src="${rel(path, "/assets/bgm.js")}" data-src="${rel(path, "/assets/audio/bgm.mp3")}"><\/script>
 ${trackScript()}
 </body>
@@ -2911,32 +2911,24 @@ ${guideLines || "（尚無）"}
   }
   writeFileSync(join(dist, `${config.indexNowKey}.txt`), `${config.indexNowKey}\n`);
 
-  const notFound = `<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>找不到頁面｜健人餐廚</title>
-<meta name="robots" content="noindex">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="icon" href="images/favicon-48.png" type="image/png" sizes="48x48">
-<link rel="icon" href="images/favicon-96.png" type="image/png" sizes="96x96">
-<link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="images/apple-touch-icon.png" sizes="180x180">
-<link rel="manifest" href="site.webmanifest">
-<style>
-  body { margin: 0; background: #2A221C; color: #E6DBCB; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
-  main { width: min(100% - 2rem, 40rem); margin: 4rem auto; }
-  a { color: #E6DBCB; }
-</style>
-</head>
-<body>
-<main><h1>找不到這個頁面</h1><p><a href="index.html">回首頁</a></p></main>
-</body>
-</html>
-`;
+  const notFound = layout({
+    title: "找不到頁面｜健人餐廚",
+    description: "這個網址沒有對應的頁面。",
+    path: "/",
+    home: false,
+    robots: "noindex",
+    canonicalPath: "/",
+    body: `<h1>找不到這個頁面</h1><p><a href="${rel("/", "/")}">回首頁</a></p>`,
+    graph: [
+      orgNode(),
+      {
+        "@type": "WebPage",
+        name: "找不到頁面",
+        description: "這個網址沒有對應的頁面。",
+        url: canonical("/"),
+      },
+    ],
+  });
   writeFileSync(join(dist, "404.html"), notFound);
 }
 
