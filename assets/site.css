@@ -999,8 +999,15 @@ body.home .site-header { width: 100%; }
 .page h1.store-title, h1.store-title {
   font-family: var(--serif); font-weight: 700; margin: 0 0 1rem; line-height: 1.05; color: var(--ink);
 }
+h1.store-title .store-area { line-height: 1.45; }
 .store-brand { display: block; font-size: 0.9rem; letter-spacing: 0.32em; font-weight: 600; color: var(--muted); margin-bottom: 0.45rem; }
 .store-name { display: block; font-size: clamp(2.9rem, 13vw, 4.2rem); letter-spacing: 0.04em; }
+.store-area {
+  display: block; margin-top: 0.55rem; font-size: 0.95rem; letter-spacing: 0.06em;
+  font-weight: 600; color: var(--muted); line-height: 1.45;
+}
+.store-copy p { line-height: 1.7; max-width: 40rem; }
+.tel-nowrap, .nowrap-link { white-space: nowrap; }
 .store-addr { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1.3rem; }
 .store-addr-text { margin: 0; font-size: 1.02rem; line-height: 1.5; color: var(--ink); }
 .store-pin {
