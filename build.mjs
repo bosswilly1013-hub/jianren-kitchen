@@ -437,10 +437,10 @@ function homeLike(path) {
   return path === "/" || path === LAB_PATH;
 }
 
-function siteHref(path, href) {
+function siteHref(path, href, home = homeLike(path)) {
   if (href.startsWith("/#")) {
     const hash = href.slice(1);
-    return homeLike(path) ? hash : `${rel(path, "/")}${hash}`;
+    return home ? hash : `${rel(path, "/")}${hash}`;
   }
   return rel(path, href);
 }
@@ -472,17 +472,17 @@ function groupedStoreMenu(path) {
     .join("");
 }
 
-function nav(path) {
+function nav(path, home = homeLike(path)) {
   const item = (href, label) => {
     const current =
-      (href === "/" && path === "/") ||
+      (href === "/" && path === "/" && home) ||
       (href === "/menu/" && path.startsWith("/menu")) ||
       (href === "/story/" && path.startsWith("/story")) ||
       (href === "/news/" && path.startsWith("/news")) ||
       (href === "/faq/" && path.startsWith("/faq")) ||
       (href === "/franchise/" && path.startsWith("/franchise")) ||
       (href === "/articles/" && path.startsWith("/articles"));
-    return `<a href="${siteHref(path, href)}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
+    return `<a href="${siteHref(path, href, home)}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
   };
   const onStore = path.startsWith("/stores") ? ' aria-current="true"' : "";
   return [
@@ -513,7 +513,7 @@ function wheelItems(path) {
   ].join("");
 }
 
-function footer(path) {
+function footer(path, home = homeLike(path)) {
   const pages = [
     ["/", "首頁"],
     ["/menu/", "菜單"],
@@ -525,7 +525,7 @@ function footer(path) {
     ["/group-order/", "團體訂餐"],
     ["/#order", "線上訂餐"],
   ]
-    .map(([href, label]) => `<a href="${siteHref(path, href)}">${label}</a>`)
+    .map(([href, label]) => `<a href="${siteHref(path, href, home)}">${label}</a>`)
     .join("");
   return `<footer class="site-footer">
     <div class="wrap foot">
@@ -617,7 +617,7 @@ ${ga4Head()}${head}</head>
     <span class="brand-name">健·人餐廚</span>
   </a>
   ${storeHero ? `<button type="button" class="hero-menu" aria-label="開啟選單" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>` : ""}
-  <nav class="nav" id="site-nav" aria-label="主要">${nav(path)}</nav>
+  <nav class="nav" id="site-nav" aria-label="主要">${nav(path, home)}</nav>
 </div></header>
 ${hero}
 <script>
@@ -894,7 +894,7 @@ ${hero}
 <main id="main">
 ${bleed ? body : `<div class="wrap page">${body}</div>`}
 </main>
-${footer(path)}
+${footer(path, home)}
 <script src="${rel(path, "/assets/bgm.js")}" data-src="${rel(path, "/assets/audio/bgm.mp3")}"><\/script>
 ${trackScript()}
 </body>
