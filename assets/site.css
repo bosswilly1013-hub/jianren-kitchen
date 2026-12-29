@@ -1389,41 +1389,12 @@ h1.store-title .store-area { line-height: 1.45; }
 .fr-jump { min-width: 11rem; }
 #franchise-form { scroll-margin-top: 5.5rem; }
 
-/* 首頁整理：主畫面只留重點，其餘收合。頁尾配色維持原樣。 */
-body.home .home-shell { display: flex; flex-direction: column; }
-body.home .home-intro {
-  order: 0;
-  padding: 1.7rem 1.25rem 0.4rem;
-}
-body.home .home-intro h2 { margin-bottom: 0.55rem; }
-body.home .home-intro p { margin: 0; max-width: 38rem; line-height: 1.75; }
-body.home .sig { padding: 1.7rem 1.25rem 0.6rem; }
-body.home .sig-lead { margin: 0.45rem 0 1.15rem; }
-body.home .sig-grid { gap: 0.9rem; }
-body.home .home-stores { padding: 1.7rem 1.25rem 0.5rem; }
-body.home .home-stores h2 {
-  font-weight: 700; letter-spacing: 0.04em; margin: 0 0 0.9rem;
-  font-size: clamp(1.45rem, 3vw, 1.9rem);
-}
-body.home .home-stores .area-list {
-  grid-template-columns: 1fr;
-  gap: 0.15rem 1.2rem;
-  margin: 0;
-}
-body.home .home-stores .area-list li {
-  padding: 0.7rem 0;
-  border-bottom: 1px solid rgba(42, 34, 28, 0.1);
-}
-body.home .home-stores .area-shops a { color: #8d391c; }
-body.home .order-band { padding: 1.8rem 1.25rem 1.7rem; margin-top: 1.4rem; }
-body.home .order-store { padding: 0.55rem 0.65rem 0.6rem; }
-body.home .order-store-meta { margin-bottom: 0.35rem; }
-body.home .os-btn { min-height: 40px; padding: 0.22rem 0.58rem; font-size: 0.78rem; }
+/* 首頁後半部：SEO、FAQ、文章收合。前半部維持原本展開。 */
 body.home .home-fold:not([open]) > :not(summary) { display: none; }
-body.home .home-more { padding: 0.4rem 1.25rem 1.8rem; }
+body.home .home-more { padding: 0.6rem 1.15rem 1.2rem; }
 body.home .home-fold {
   border-bottom: 1px solid rgba(42, 34, 28, 0.14);
-  padding: 0.15rem 0;
+  padding: 0.1rem 0;
 }
 body.home .home-fold > summary {
   cursor: pointer;
@@ -1432,7 +1403,7 @@ body.home .home-fold > summary {
   font-weight: 700;
   font-size: 1.08rem;
   letter-spacing: 0.03em;
-  padding: 1.05rem 1.6rem 1.05rem 0;
+  padding: 0.95rem 1.6rem 0.95rem 0;
   position: relative;
   color: #2a221c;
 }
@@ -1453,37 +1424,11 @@ body.home .home-fold > summary span {
   font-size: 0.82em;
   margin-left: 0.3rem;
 }
-body.home .home-fold .seo { margin: 0 0 1rem; max-width: 40rem; }
+body.home .home-fold .seo { margin: 0 0 0.9rem; max-width: 40rem; }
 body.home .home-fold.split-info {
   display: block;
-  padding: 0.15rem 0;
+  padding: 0.1rem 0;
   gap: 0;
 }
 body.home .home-fold .latest { margin: 0 0 0.4rem; }
-body.home .home-fold .info-more { margin: 0.7rem 0 1rem; }
-body.home .home-fold.news-tease,
-body.home .home-fold.ig-board { padding-left: 0; padding-right: 0; text-align: left; }
-body.home .home-fold.ig-board h2,
-body.home .home-fold.ig-board .ig-handle { padding-left: 0; padding-right: 0; }
-body.home .home-fold .news-card { margin: 0.2rem 0 0.4rem; }
-body.home .home-visuals .split-hero-store,
-body.home .home-visuals .cv-posters { margin: 0.4rem 0 0.8rem; }
-body.home .home-visuals .cv-posters { padding: 0; gap: 0.45rem; }
-body.home .home-visuals .cv-posters img { max-height: none; }
-@media (min-width: 721px) {
-  body.home .home-intro,
-  body.home .sig,
-  body.home .home-stores,
-  body.home .home-more { padding-left: 2rem; padding-right: 2rem; }
-  body.home .home-stores .area-list { grid-template-columns: 1fr 1fr; }
-  body.home .order-band { padding-left: 2rem; padding-right: 2rem; }
-  body.home .sig-grid { grid-template-columns: repeat(3, 1fr); }
-  body.home .order-store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1100px) {
-  body.home .order-store-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (max-width: 720px) {
-  body.home .sig-grid { grid-template-columns: 1fr; }
-  body.home .order-store-grid { grid-template-columns: 1fr; }
-}
+body.home .home-fold .info-more { margin: 0.7rem 0 0.9rem; }
