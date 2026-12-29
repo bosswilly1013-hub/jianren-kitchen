@@ -1203,9 +1203,39 @@ function homePage(articles, options = {}) {
     .join("\n");
   const body = `
   <div class="home-shell">
+    <section class="split-hero split-hero-store">
+      <figure class="cv-cell cv-store">
+        <video class="store-media" data-lazy-video autoplay muted loop playsinline webkit-playsinline preload="none" width="1176" height="1338" poster="${rel(path, "/assets/video/store-poster.webp")}" aria-label="健·人餐廚門市外觀夜景影片：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together.">
+          <source data-src="${rel(path, "/assets/video/store.webm")}" type="video/webm">
+          <source data-src="${rel(path, "/assets/video/store.mp4")}" type="video/mp4">
+        </video>
+        <script>(function(){var v=document.querySelector("video[data-lazy-video]");if(!v)return;var go=function(){v.querySelectorAll("source[data-src]").forEach(function(s){s.src=s.getAttribute("data-src");s.removeAttribute("data-src")});v.preload="auto";v.load();var p=v.play();if(p&&p.catch)p.catch(function(){})};var watch=function(){if("IntersectionObserver" in window){new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();go()}},{rootMargin:"300px"}).observe(v)}else{go()}};if(document.readyState==="complete"){setTimeout(watch,1500)}else{window.addEventListener("load",function(){setTimeout(watch,1500)})}})();<\/script>
+        <img class="store-poster" src="${rel(path, "/assets/video/store-poster.webp")}" width="1176" height="1338" alt="健·人餐廚門市外觀夜景：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together." loading="lazy" decoding="async">
+      </figure>
+    </section>
+    <section class="cv-posters" aria-label="餐盒海報">
+      <figure class="cv-cell">${sizedImg(path, coverBento, "健·人餐廚便當海報，兩盒便當擺在桌上，標語「每日均衡，剛好健康」")}</figure>
+      <figure class="cv-cell">${sizedImg(path, coverSalmon, "健·人餐廚檸檬鮭魚餐盒海報")}</figure>
+    </section>
     <section class="home-intro">
       <h2>高雄健康餐</h2>
       <p>今天想找高雄健康餐？健人餐廚的健康餐盒有<a href="${rel(path, "/menu/")}">炙烤蜜香雞腿餐盒</a>、<a href="${rel(path, "/menu/")}">舒肥嫩雞胸餐盒</a>等選擇。<a href="${rel(path, "/menu/")}">查看高雄健康餐盒的菜單</a>，或從<a href="${rel(path, "/articles/kaohsiung-8-stores/")}">高雄 8 間門市</a>找到離你近的一間。</p>
+    </section>
+    <section class="ig-board" aria-labelledby="ig-title">
+      <h2 id="ig-title">From our Instagram</h2>
+      <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
+      <ul class="ig-mosaic">${igPosters}</ul>
+    </section>
+    <section class="news-tease" aria-labelledby="news-title">
+      <h2 id="news-title">最新消息 <span>News</span></h2>
+      <a class="news-card" href="${rel(path, "/news/")}">
+        ${sizedImg(path, anniversaryPoster, "健·人餐廚七週年海報：2019 到 2026，飛機飛向富士山與鳥居，寫著歡慶 7 週年、這次換我們抽你去日本")}
+        <span>
+          <span class="news-kicker">2019–2026</span>
+          <span class="news-name">歡慶 7 週年</span>
+          <span class="news-line">這次換我們抽你去日本。立即預訂自取，每盒即送一張抽獎卷。</span>
+        </span>
+      </a>
     </section>
     <section class="sig">
       <h2>招牌餐盒 <span>/ Signature Boxes</span></h2>
@@ -1216,22 +1246,13 @@ function homePage(articles, options = {}) {
         ${card(salmonCard, "鮮魚", "鮭魚餐盒", "Salmon Box", "鮭魚、時蔬、溏心蛋與飯。", "牛皮紙餐盒裡的烤鮭魚、白飯、檸檬、時蔬與溏心蛋")}
       </ul>
     </section>
-    <section class="home-stores" aria-labelledby="home-stores-title">
-      <h2 id="home-stores-title">門市</h2>
-      <ul class="area-list">${areaList(path)}</ul>
-    </section>
-    <section class="order-band" id="order">
-      <h2>線上訂餐 <span>/ ORDER NOW</span></h2>
-      <p>選一間門市，直接用 LINE、Foodpanda、Uber Eats 或電話訂餐。外送部 LINE：@947hibta。公司、團體訂餐每一間門市都可以接，請看<a href="${rel(path, "/group-order/")}">企業餐盒、團體訂餐</a>。</p>
-      ${homeOrderGroups(path)}
-      <p><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
-    </section>
     <section class="home-more">
       <details class="home-fold">
         <summary>高雄健身餐・健身餐盒・高蛋白便當</summary>
         <div class="seo">
           <p>減脂餐、低脂便當，也有舒肥雞胸。想少一點澱粉，可以選無飯。配菜每天更換，走<span class="nowrap">少油、少鹽</span>。</p>
           <p>外送健身餐從下面的店訂。各店頁有 LINE、Foodpanda 或 Uber Eats 連結。</p>
+          <ul class="area-list">${areaList(path)}</ul>
         </div>
       </details>
       <details class="home-fold split-info">
@@ -1245,40 +1266,12 @@ function homePage(articles, options = {}) {
         <p class="info-more">想依區域慢慢挑店，可以看<a href="${rel(path, HEALTHY_MEAL_PATH)}">2026 高雄健康餐推薦</a>。</p>
         <p class="info-more"><a class="more" href="${rel(path, "/articles/")}">全部文章</a></p>
       </details>
-      <details class="home-fold news-tease">
-        <summary>最新消息 <span>News</span></summary>
-        <a class="news-card" href="${rel(path, "/news/")}">
-          ${sizedImg(path, anniversaryPoster, "健·人餐廚七週年海報：2019 到 2026，飛機飛向富士山與鳥居，寫著歡慶 7 週年、這次換我們抽你去日本")}
-          <span>
-            <span class="news-kicker">2019–2026</span>
-            <span class="news-name">歡慶 7 週年</span>
-            <span class="news-line">這次換我們抽你去日本。立即預訂自取，每盒即送一張抽獎卷。</span>
-          </span>
-        </a>
-        <p class="info-more"><a href="${rel(path, "/story/")}">品牌故事</a></p>
-      </details>
-      <details class="home-fold ig-board">
-        <summary id="ig-title">From our Instagram</summary>
-        <p class="ig-handle"><a href="${igUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.brand.instagram_handle)}</a></p>
-        <ul class="ig-mosaic">${igPosters}</ul>
-      </details>
-      <details class="home-fold home-visuals">
-        <summary>餐盒海報</summary>
-        <section class="split-hero split-hero-store">
-          <figure class="cv-cell cv-store">
-            <video class="store-media" data-lazy-video autoplay muted loop playsinline webkit-playsinline preload="none" width="1176" height="1338" poster="${rel(path, "/assets/video/store-poster.webp")}" aria-label="健·人餐廚門市外觀夜景影片：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together.">
-              <source data-src="${rel(path, "/assets/video/store.webm")}" type="video/webm">
-              <source data-src="${rel(path, "/assets/video/store.mp4")}" type="video/mp4">
-            </video>
-            <script>(function(){var v=document.querySelector("video[data-lazy-video]");if(!v)return;var go=function(){v.querySelectorAll("source[data-src]").forEach(function(s){s.src=s.getAttribute("data-src");s.removeAttribute("data-src")});v.preload="auto";v.load();var p=v.play();if(p&&p.catch)p.catch(function(){})};var watch=function(){if("IntersectionObserver" in window){new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();go()}},{rootMargin:"300px"}).observe(v)}else{go()}};if(document.readyState==="complete"){setTimeout(watch,1500)}else{window.addEventListener("load",function(){setTimeout(watch,1500)})}})();<\/script>
-            <img class="store-poster" src="${rel(path, "/assets/video/store-poster.webp")}" width="1176" height="1338" alt="健·人餐廚門市外觀夜景：橘色招牌、落地玻璃窗上寫著 Stay Healthy, Stay Together." loading="lazy" decoding="async">
-          </figure>
-        </section>
-        <section class="cv-posters" aria-label="餐盒海報">
-          <figure class="cv-cell">${sizedImg(path, coverBento, "健·人餐廚便當海報，兩盒便當擺在桌上，標語「每日均衡，剛好健康」")}</figure>
-          <figure class="cv-cell">${sizedImg(path, coverSalmon, "健·人餐廚檸檬鮭魚餐盒海報")}</figure>
-        </section>
-      </details>
+    </section>
+    <section class="order-band" id="order">
+      <h2>線上訂餐 <span>/ ORDER NOW</span></h2>
+      <p>選一間門市，直接用 LINE、Foodpanda、Uber Eats 或電話訂餐。外送部 LINE：@947hibta。公司、團體訂餐每一間門市都可以接，請看<a href="${rel(path, "/group-order/")}">企業餐盒、團體訂餐</a>。</p>
+      ${homeOrderGroups(path)}
+      <p><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
     </section>
   </div>`;
   writePage(
