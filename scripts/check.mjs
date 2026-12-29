@@ -59,6 +59,15 @@ const required = [
   `${config.indexNowKey}.txt`,
   "404.html",
   "assets/site.css",
+  "favicon.ico",
+  "favicon.svg",
+  "site.webmanifest",
+  "images/favicon-32.png",
+  "images/favicon-48.png",
+  "images/favicon-96.png",
+  "images/favicon-192.png",
+  "images/favicon-512.png",
+  "images/apple-touch-icon.png",
 ];
 const slugs = {
   巨蛋店: "judan",
@@ -117,6 +126,61 @@ for (const slug of Object.values(slugs)) {
 }
 for (const file of ["images/cover-storefront.webp", "images/cover-bento.webp", "images/cover-salmon.webp", "images/logo-smile-white.png", "images/og.webp", "fonts/NotoSerifCJKtc-Regular-core.woff2", "fonts/NotoSerifCJKtc-Bold-core.woff2", "fonts/NotoSerifCJKtc-Regular-extra.woff2", "fonts/NotoSerifCJKtc-Bold-extra.woff2"]) {
   if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
+}
+
+function pngSize(file) {
+  const buf = readFileSync(file);
+  if (buf.length < 24 || buf.toString("ascii", 1, 4) !== "PNG") return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+{
+  const icons = [
+    ["images/favicon-32.png", 32],
+    ["images/favicon-48.png", 48],
+    ["images/favicon-96.png", 96],
+    ["images/favicon-192.png", 192],
+    ["images/favicon-512.png", 512],
+    ["images/apple-touch-icon.png", 180],
+  ];
+  for (const [rel, size] of icons) {
+    const path = join(dist, rel);
+    if (!existsSync(path)) {
+      fail(`缺少 ${rel}`);
+      continue;
+    }
+    const dim = pngSize(path);
+    if (!dim || dim.width !== size || dim.height !== size) fail(`${rel} 尺寸不是 ${size}x${size}`);
+  }
+  const ico = join(dist, "favicon.ico");
+  if (!existsSync(ico)) fail("缺少 favicon.ico");
+  else {
+    const buf = readFileSync(ico);
+    if (buf.length < 6 || buf.readUInt16LE(0) !== 0 || buf.readUInt16LE(2) !== 1 || buf.readUInt16LE(4) < 1) fail("favicon.ico 不是有效的 ICO");
+  }
+  const svg = existsSync(join(dist, "favicon.svg")) ? readFileSync(join(dist, "favicon.svg"), "utf8") : "";
+  if (!svg.includes("#B75C38") || svg.includes("#141414")) fail("favicon.svg 不是品牌橘色");
+  if (existsSync(join(dist, "site.webmanifest"))) {
+    const manifest = JSON.parse(readFileSync(join(dist, "site.webmanifest"), "utf8"));
+    const srcs = (manifest.icons || []).map((icon) => icon.src);
+    if (!srcs.includes("images/favicon-192.png") || !srcs.includes("images/favicon-512.png")) fail("site.webmanifest 缺少 192 或 512 圖示");
+  }
+  const iconNeedles = [
+    'rel="icon"',
+    "favicon.ico",
+    "favicon.svg",
+    "images/favicon-48.png",
+    "images/favicon-96.png",
+    "images/favicon-192.png",
+    "images/apple-touch-icon.png",
+    "site.webmanifest",
+  ];
+  for (const file of [...htmlFiles, join(dist, "404.html")]) {
+    const html = readFileSync(file, "utf8");
+    for (const bit of iconNeedles) {
+      if (!html.includes(bit)) fail(`頁面缺少圖示標記 ${bit}：${file.slice(dist.length)}`);
+    }
+  }
 }
 
 // 2026-12-11：依 Willy 指示，天然好食 NATURAL BITES 與 Nourish 海報互換位置。
