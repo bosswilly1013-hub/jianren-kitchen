@@ -372,12 +372,9 @@ for (const [rel, title, phrases] of owners) {
   }
 }
 if (!home.includes("今天想找高雄健康餐？健人餐廚的健康餐盒有")) fail("首頁導語不對");
-if (!home.includes('href="#order">立即訂餐</a>') || !home.includes(">看菜單</a>")) fail("首頁第一屏缺少立即訂餐或看菜單");
+if (!home.includes(">立即訂餐</a>") || !home.includes(">看菜單</a>")) fail("首頁第一屏缺少立即訂餐或看菜單");
+if (home.includes('id="order"') || home.includes('class="order-store"') || home.includes('class="area-list"')) fail("首頁不該再放線上訂餐區或門市清單");
 if (home.includes("\norder\">線上訂餐") || home.includes("\n#order\">線上訂餐")) fail("首頁仍有損壞的訂餐連結");
-if ((home.match(/class="order-store"/g) || []).length !== 12) fail("首頁訂餐區應列出 12 間門市");
-for (const bit of ["高雄門市", "新竹／竹北門市", "加 LINE 詢問／訂餐", "LINE 線上點餐"]) {
-  if (!home.includes(bit)) fail(`首頁訂餐區缺少 ${bit}`);
-}
 if (!home.includes('<h1 class="hero-zh">高雄健康餐盒，每一天更好的選擇</h1>')) fail("首頁 H1 不對");
 {
   const menuHtml = readFileSync(join(dist, "menu/index.html"), "utf8");

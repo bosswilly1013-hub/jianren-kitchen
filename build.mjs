@@ -523,7 +523,7 @@ function footer(path, home = homeLike(path)) {
     ["/articles/", "文章"],
     ["/franchise/", "加盟"],
     ["/group-order/", "團體訂餐"],
-    ["/#order", "線上訂餐"],
+    ["/menu/", "線上訂餐"],
   ]
     .map(([href, label]) => `<a href="${siteHref(path, href, home)}">${label}</a>`)
     .join("");
@@ -1031,25 +1031,6 @@ function waves() {
   </svg>`;
 }
 
-function areaList(path) {
-  const order = ["左營", "新興", "苓雅", "三民", "前鎮", "鳳山", "新竹", "竹北"];
-  const groups = new Map(order.map((label) => [label, []]));
-  for (const store of data.stores) {
-    const label = areaLabel(store);
-    if (!groups.has(label)) groups.set(label, []);
-    groups.get(label).push(store);
-  }
-  return [...groups.entries()]
-    .filter(([, stores]) => stores.length)
-    .map(([label, stores]) => {
-      const links = stores
-        .map((store) => `<a href="${rel(path, storePath(store))}">${escapeHtml(store.short)}</a>`)
-        .join("、");
-      return `<li><span class="area-name">${escapeHtml(label)}</span><span class="area-shops">${links}</span></li>`;
-    })
-    .join("");
-}
-
 // 首頁的常見問題直接用 /faq/ 的同一份內容，問答和 FAQPage 結構化資料都不會和 /faq/ 不一致。
 function homeFaqItems() {
   return faqEntries();
@@ -1073,47 +1054,6 @@ function faqLd(path, items) {
       acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
   };
-}
-
-function homeOrderGroups(path) {
-  const groups = [
-    ["高雄門市", data.stores.filter((store) => cityKey(store) === "高雄")],
-    ["新竹／竹北門市", data.stores.filter((store) => cityKey(store) === "新竹")],
-  ];
-  return groups
-    .map(([title, stores]) => {
-      const cards = stores
-        .map((store) => {
-          const lineHref = storeLineHref(store);
-          const lineLabel = storeLineLabel(store);
-          const actions = [
-            lineHref
-              ? `<a class="os-btn os-line" href="${escapeHtml(lineHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lineLabel)}</a>`
-              : "",
-            store.foodpanda
-              ? `<a class="os-btn os-food" href="${escapeHtml(store.foodpanda)}" target="_blank" rel="noopener noreferrer">Foodpanda</a>`
-              : "",
-            store.ubereats
-              ? `<a class="os-btn os-uber" href="${escapeHtml(store.ubereats)}" target="_blank" rel="noopener noreferrer">Uber Eats</a>`
-              : "",
-            `<a class="os-btn os-phone" href="${telHref(store.phone)}">${escapeHtml(store.phone)}</a>`,
-            `<a class="os-btn os-page" href="${rel(path, storePath(store))}">門市頁</a>`,
-          ]
-            .filter(Boolean)
-            .join("");
-          return `<article class="order-store">
-          <h3><a href="${rel(path, storePath(store))}">${escapeHtml(store.short)}</a></h3>
-          <p class="order-store-meta">${escapeHtml(areaLabel(store))} · ${escapeHtml(street(store))}</p>
-          <div class="order-store-actions">${actions}</div>
-        </article>`;
-        })
-        .join("\n");
-      return `<div class="order-group">
-        <h3 class="order-city">${escapeHtml(title)} <span>${stores.length} 間</span></h3>
-        <div class="order-store-grid">${cards}</div>
-      </div>`;
-    })
-    .join("\n");
 }
 
 function homePage(articles, options = {}) {
@@ -1160,7 +1100,7 @@ function homePage(articles, options = {}) {
       <p class="sig-tag">${escapeHtml(tag)}</p>
       <h3 class="sig-name">${escapeHtml(name)} <span>${escapeHtml(en)}</span></h3>
       <p class="sig-line">${escapeHtml(line)}</p>
-      <a class="pill pill-order" href="#order">Order / 立即訂購</a>
+      <a class="pill pill-order" href="${rel(path, "/menu/")}">Order / 立即訂購</a>
     </li>`;
   const heroHtml = `
   <section class="hero2 ken-hero" aria-label="健·人餐廚">
@@ -1177,7 +1117,7 @@ function homePage(articles, options = {}) {
       <p class="hero-en">Every day, a better box.</p>
     </div>
     <div class="hero2-cta">
-      <a class="hero2-cta-primary" href="#order">立即訂餐</a>
+      <a class="hero2-cta-primary" href="${rel(path, "/menu/")}">立即訂餐</a>
       <a class="hero2-cta-secondary" href="${rel(path, "/menu/")}">看菜單</a>
     </div>
     <div class="ken-fit">
@@ -1251,8 +1191,7 @@ function homePage(articles, options = {}) {
         <summary>高雄健身餐・健身餐盒・高蛋白便當</summary>
         <div class="seo">
           <p>減脂餐、低脂便當，也有舒肥雞胸。想少一點澱粉，可以選無飯。配菜每天更換，走<span class="nowrap">少油、少鹽</span>。</p>
-          <p>外送健身餐從下面的店訂。各店頁有 LINE、Foodpanda 或 Uber Eats 連結。</p>
-          <ul class="area-list">${areaList(path)}</ul>
+          <p>外送健身餐可以看各店頁的 LINE、Foodpanda 或 Uber Eats 連結。</p>
         </div>
       </details>
       <details class="home-fold split-info">
@@ -1266,12 +1205,6 @@ function homePage(articles, options = {}) {
         <p class="info-more">想依區域慢慢挑店，可以看<a href="${rel(path, HEALTHY_MEAL_PATH)}">2026 高雄健康餐推薦</a>。</p>
         <p class="info-more"><a class="more" href="${rel(path, "/articles/")}">全部文章</a></p>
       </details>
-    </section>
-    <section class="order-band" id="order">
-      <h2>線上訂餐 <span>/ ORDER NOW</span></h2>
-      <p>選一間門市，直接用 LINE、Foodpanda、Uber Eats 或電話訂餐。外送部 LINE：@947hibta。公司、團體訂餐每一間門市都可以接，請看<a href="${rel(path, "/group-order/")}">企業餐盒、團體訂餐</a>。</p>
-      ${homeOrderGroups(path)}
-      <p><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
     </section>
   </div>`;
   writePage(
@@ -2403,7 +2336,7 @@ function newsPage() {
       <div><h3>南區</h3><ul>${names(south)}</ul></div>
       <div><h3>北區</h3><ul>${names(north)}</ul></div>
     </div>
-    <p><a href="${rel(path, "/#order")}">線上訂餐</a></p>
+    <p><a href="${rel(path, "/menu/")}">線上訂餐</a></p>
   </article>
   ${michelin}`;
   writePage(
