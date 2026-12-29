@@ -82,6 +82,10 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+function nowrapPhones(value) {
+  return escapeHtml(value).replace(/0\d(?:-\d+)+/g, '<span class="tel-nowrap">$&</span>');
+}
+
 function imageSize(file) {
   const buf = readFileSync(file);
   if (buf.length > 24 && buf[0] === 0x89 && buf.toString("ascii", 1, 4) === "PNG") {
@@ -310,6 +314,8 @@ function publicDesc(store) {
 }
 
 function landmarks(store) {
+  const seo = KH_SEARCH[store.short] || HC_SEARCH[store.short];
+  if (seo?.nearby) return seo.nearby;
   if (store.short === "四維店") return "苓雅四維路商辦區";
   if (store.short === "澄清店") return "澄清醫院";
   return "";
@@ -935,6 +941,7 @@ function restaurantNode(store) {
     ].filter(Boolean),
     description: [
       `${displayName(store)}在${localityPhrase(store)}，賣健康餐盒，可外帶。`,
+      landmarks(store) ? (/[。！？]$/.test(landmarks(store)) ? landmarks(store) : `${landmarks(store)}。`) : "",
       orderChannels(store).length ? `外送平台有 ${orderChannels(store).join("、")}。` : "",
       `地址 ${store.address}，電話 ${store.phone}。`,
       store.hours_summary
@@ -1301,72 +1308,139 @@ function homePage(articles, options = {}) {
 
 const KH_SEARCH = {
   巨蛋店: {
-    title: "高雄巨蛋健康餐盒｜健人餐廚巨蛋店・富民路，可外帶、外送",
-    description: "在巨蛋附近找健康餐盒？健人餐廚巨蛋店在左營區富民路 420 號，招牌炙烤蜜香雞腿餐盒，午餐、晚餐營業，週六公休。可外帶，也能用 LINE、Foodpanda、Uber Eats 訂。",
+    title: "健人餐廚巨蛋店菜單｜左營富民路健康餐",
+    description: "健人餐廚巨蛋店在左營區富民路 420 號，鄰近捷運巨蛋站與高雄巨蛋。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂健康餐。午餐、晚餐營業，週六公休。",
     primary: "高雄巨蛋健康餐盒",
-    intro: "高雄巨蛋健康餐盒可以到健人餐廚巨蛋店，地址在左營區富民路 420 號。左營巨蛋健康便當也是向這間店訂。",
+    h1Area: "左營富民路・近捷運巨蛋站",
+    intro: "高雄巨蛋健康餐盒可以到健人餐廚巨蛋店。店在左營區富民路 420 號，左營巨蛋健康便當也是向這間店訂。附近要找健康餐，可以先看這間的地址和營業時間。",
+    nearby: "鄰近高雄捷運巨蛋站與高雄巨蛋。從富民路過來，用地圖找門牌 420 號即可。",
+    about: "這間是左營巨蛋一帶的門市。招牌是炙烤蜜香雞腿，完整品項在菜單頁。中午 11:00–13:00、晚上 17:00–19:00，週六公休。",
+    order: "要訂巨蛋店，可以用 LINE 線上點餐，或打 07-5560627。外送走 Foodpanda、Uber Eats。先訂再去拿，比較不會碰到午晚餐只開兩小時的空檔。",
+    menuLine: "巨蛋店的餐盒和單點名稱，都在菜單頁。",
   },
   文自店: {
-    title: "左營健康餐盒｜健人餐廚文自店・菜單與訂餐",
+    title: "健人餐廚文自店菜單｜左營重化街健康餐",
+    description: "健人餐廚文自店在左營區重化街 21 號，鄰近捷運生態園區站。週一到週日都有營業。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。",
     primary: "左營健康餐盒",
-    intro: "左營健康餐盒可以到健人餐廚文自店。地址在左營區重化街 21 號（菜公里）。左營區健康便當也是向這間店訂。",
+    h1Area: "左營重化街・近捷運生態園區站",
+    intro: "左營健康餐盒可以到健人餐廚文自店。地址在左營區重化街 21 號（菜公里），左營區健康便當也是向這間店訂。文自店和巨蛋店都在左營，但這間開在重化街巷內。",
+    nearby: "鄰近高雄捷運生態園區站。從博愛路轉進重化街，門牌是 21 號。",
+    about: "文自店週一到週日都營業，時段一樣是中午 11:00–13:00、晚上 17:00–19:00。巨蛋店週六公休時，左營要吃健康餐可以改看這間的時間。",
+    order: "文自店可以加 LINE 詢問或訂餐，電話是 07-3500615。外送有 Foodpanda、Uber Eats。品項名稱先看菜單，再決定要外帶或外送。",
+    menuLine: "文自店要對品項，先打開菜單頁。",
   },
   中正店: {
-    title: "新興區健康餐盒｜健人餐廚中正店・菜單與訂餐",
+    title: "健人餐廚中正店菜單｜新興復興一路健康餐",
+    description: "健人餐廚中正店在新興區復興一路 73 號，鄰近逍遙園與捷運信義國小站。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。週六公休。",
     primary: "新興區健康餐盒",
-    intro: "新興區健康餐盒可以到健人餐廚中正店，地址在新興區復興一路 73 號（成功里）。高雄新興區健康便當也是向這間店訂。",
+    h1Area: "新興復興一路・近逍遙園",
+    intro: "新興區健康餐盒可以到健人餐廚中正店。店在新興區復興一路 73 號（成功里），高雄新興區健康便當也是向這間店訂。Google 地圖店名寫作「健.人餐廚（中正店）」。",
+    nearby: "店就在逍遙園旁邊，也鄰近高雄捷運信義國小站。從美麗島站過來則要再走一段。",
+    about: "中正店服務新興區這一帶。中午 11:00–13:00、晚上 17:00–19:00，週六公休。要找中正店菜單，從這頁連到菜單即可。",
+    order: "中正店可用 LINE 線上點餐，電話 07-2360786。外送有 Foodpanda、Uber Eats。午餐時段短，建議先訂再去復興一路拿。",
+    menuLine: "中正店要看品項，打開菜單頁。",
   },
   四維店: {
-    title: "苓雅區健康餐盒｜健人餐廚四維店・菜單與訂餐",
+    title: "健人餐廚四維店菜單｜苓雅四維二路健康餐",
+    description: "健人餐廚四維店在苓雅區四維二路 94 號，位於四維路商辦區。晚上 16:30 開始營業。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂企業餐盒。",
     primary: "苓雅區健康餐盒",
-    intro: "苓雅區健康餐盒可以到健人餐廚四維店，就在四維二路 94 號（林泉里）。四維二路健康便當指的就是這間店。",
+    h1Area: "苓雅四維二路・商辦區",
+    intro: "苓雅區健康餐盒可以到健人餐廚四維店，就在四維二路 94 號（林泉里）。四維二路健康便當指的就是這間店。Google 地圖店名是「健人餐廚（四維店）企業餐盒」。",
+    nearby: "店在苓雅四維路商辦區，附近多是辦公與住家，適合中午外帶。",
+    about: "四維店晚上從 16:30 開始，比多數高雄門市早半小時。週六公休。公司要訂會議便當，可以直接打這間電話或用 LINE。",
+    order: "四維店可用 LINE 線上點餐，電話 07-7210712。外送有 Foodpanda、Uber Eats。菜單與其他門市大致相同，實際供應以當天為準。",
+    menuLine: "四維店可先看菜單，再決定要不要加訂會議便當。",
   },
   澄清店: {
-    title: "三民區健康餐盒｜健人餐廚澄清店・菜單與訂餐",
+    title: "健人餐廚澄清店菜單｜三民澄清路健康餐",
+    description: "健人餐廚澄清店在三民區澄清路 329 號，Google 商家簡介寫鄰近澄清醫院。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。週六公休。",
     primary: "三民區健康餐盒",
-    intro: "三民區健康餐盒可以到健人餐廚澄清店，店在澄清路 329 號。澄清路健康便當指的就是這間店。",
+    h1Area: "三民澄清路",
+    intro: "三民區健康餐盒可以到健人餐廚澄清店，店在澄清路 329 號。澄清路健康便當指的就是這間店。Google 地圖店名是「健人餐廚（澄清店）醫院便當」。",
+    nearby: "Google 商家簡介寫鄰近澄清醫院。店址在澄清路上，找門牌 329 號即可。",
+    about: "澄清店在三民區澄清路，和榮總店不是同一間。中午 11:00–13:00、晚上 17:00–19:00，週六公休。醫院周邊要訂團體餐，簡介寫可以提前來電。",
+    order: "澄清店可用 LINE 線上點餐，電話 07-3852520。外送有 Foodpanda、Uber Eats。先看菜單再訂，配菜依當天供應。",
+    menuLine: "澄清店的餐盒名稱以菜單頁為準。",
   },
   榮總店: {
-    title: "三民區健康便當｜健人餐廚榮總店・菜單與訂餐",
+    title: "健人餐廚榮總店菜單｜三民鼎中路健康餐",
+    description: "健人餐廚榮總店在三民區鼎中路 773 號，鄰近高雄榮民總醫院。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。週六公休。",
     primary: "三民區健康便當",
-    intro: "三民區健康便當可以到健人餐廚榮總店。店在鼎中路 773 號（鼎盛里）。鼎中路健康餐盒指的就是這間店。",
+    h1Area: "三民鼎中路・近高雄榮總",
+    intro: "三民區健康便當可以到健人餐廚榮總店。店在鼎中路 773 號（鼎盛里），鼎中路健康餐盒指的就是這間店。這間和澄清店都在三民區，但一個在鼎中路、一個在澄清路。",
+    nearby: "鄰近高雄榮民總醫院。從鼎中路找門牌 773 號，文藻外語大學也在同一帶。",
+    about: "榮總店中午 11:00–13:00、晚上 17:00–19:00，週六公休。要找榮總店菜單，從這頁進菜單頁。",
+    order: "榮總店可以加 LINE 詢問或訂餐，電話 07-3509822。外送有 Foodpanda、Uber Eats。現場時段短，建議先訂再去拿。",
+    menuLine: "榮總店要找菜單，從這頁連過去即可。",
   },
   三多店: {
-    title: "前鎮區健康餐盒｜健人餐廚三多店・菜單與訂餐",
+    title: "健人餐廚三多店菜單｜前鎮三多二路健康餐",
+    description: "健人餐廚三多店在前鎮區三多二路 355-1 號。週一到週日都有營業。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂健康餐。",
     primary: "前鎮區健康餐盒",
-    intro: "前鎮區健康餐盒可以到健人餐廚三多店，地址在三多二路 355-1 號（復國里）。三多二路健康便當指的就是這間店。",
+    h1Area: "前鎮三多二路",
+    intro: "前鎮區健康餐盒可以到健人餐廚三多店，地址在三多二路 355-1 號（復國里）。三多二路健康便當指的就是這間店。Google 地圖店名寫作「健人餐廚【三多店】」。",
+    nearby: "店在前鎮區三多二路上，門牌 355-1 號。這一帶是前鎮與苓雅交界附近的住商混合路段，用地圖導航最準。",
+    about: "三多店週一到週日都營業，中午 11:00–13:00、晚上 17:00–19:00。前鎮要找健康餐，可以先看這間的時間和訂餐方式。",
+    order: "三多店可用 LINE 線上點餐，電話 07-3388796。外送有 Foodpanda、Uber Eats。菜單品項以菜單頁為準。",
+    menuLine: "三多店的餐盒清單在菜單頁。",
   },
   鳳山店: {
-    title: "鳳山健康餐盒｜健人餐廚鳳山店・菜單與訂餐",
+    title: "健人餐廚鳳山店菜單｜鳳山自由路健康餐",
+    description: "健人餐廚鳳山店在鳳山區自由路 6 號，鄰近捷運鳳山站。週一至週五營業，中午開到 13:30，週六日公休。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。",
     primary: "鳳山健康餐盒",
-    intro: "鳳山健康餐盒可以到健人餐廚鳳山店，店在鳳山區自由路 6 號（鎮西里）。鳳山健康便當也是向這間店訂。",
+    h1Area: "鳳山自由路・近捷運鳳山站",
+    intro: "鳳山健康餐盒可以到健人餐廚鳳山店，店在鳳山區自由路 6 號（鎮西里）。鳳山健康便當也是向這間店訂。鳳山店的營業日和高雄其他門市不一樣。",
+    nearby: "店就在高雄捷運鳳山站旁邊，自由路上。從鳳山車站過來也可以用地圖找自由路 6 號。",
+    about: "鳳山店只有週一到週五營業，中午 11:00–13:30、晚上 17:00–19:00，週六、週日公休。中午比其他高雄門市多開半小時。",
+    order: "鳳山店可用 LINE 線上點餐，電話 07-7191141。外送有 Foodpanda、Uber Eats。週末要吃，得改看其他有營業的門市。",
+    menuLine: "鳳山店平日要點什麼，先看菜單。",
   },
 };
 
 const HC_SEARCH = {
   竹科店: {
-    title: "新竹健康餐盒｜健人餐廚竹科店・光復路一段",
-    description: "在新竹找健康餐盒？健人餐廚竹科店在新竹市東區光復路一段 389 號，電話 03-579-5228。可外帶，也能用 Uber Eats 訂。營業時間以門市公告為準。",
+    title: "健人餐廚竹科店菜單｜新竹光復路一段",
+    description: "健人餐廚竹科店在新竹市東區光復路一段 389 號。週一至週六營業，週日休息。可看菜單，電話 03-579-5228，也能用 Uber Eats 訂。",
     primary: "新竹竹科健康餐盒",
-    intro: "新竹健康餐盒可以到健人餐廚竹科店。地址在新竹市東區光復路一段 389 號。新竹竹科健康餐盒指的就是這間店。",
+    h1Area: "新竹光復路一段",
+    intro: "新竹健康餐盒可以到健人餐廚竹科店。地址在新竹市東區光復路一段 389 號。新竹竹科健康餐盒指的就是這間店。店名是竹科，門牌在光復路一段。",
+    nearby: "店在光復路一段上。新莊車站在同一帶，實際路程以地圖為準。",
+    about: "竹科店週一到週六營業，中午 11:00–13:30、晚上 17:00–19:30，週日休息。新竹要找健康餐，可以先核對這間的電話和時間。",
+    order: "竹科店可打 03-579-5228，外送目前頁面上有 Uber Eats。品項先看菜單，再決定外帶或外送。",
+    menuLine: "竹科店的餐盒名稱看菜單頁。",
   },
   馬偕店: {
-    title: "新竹健康餐盒｜健人餐廚馬偕店・光復路二段",
-    description: "在新竹找健康餐盒？健人餐廚馬偕店在新竹市東區光復路二段 263 號，電話 03-575-1518。可外帶，也能用 Uber Eats 訂。營業時間以門市公告為準。",
+    title: "健人餐廚馬偕店菜單｜新竹光復路二段",
+    description: "健人餐廚馬偕店在新竹市東區光復路二段 263 號，鄰近新竹馬偕紀念醫院。週一至週六營業，晚上 16:30 開始。電話 03-575-1518，也可 Uber Eats。",
     primary: "新竹馬偕健康餐盒",
-    intro: "新竹健康餐盒可以到健人餐廚馬偕店。地址在新竹市東區光復路二段 263 號。新竹馬偕健康餐盒指的就是這間店。",
+    h1Area: "新竹光復路二段・近馬偕醫院",
+    intro: "新竹健康餐盒可以到健人餐廚馬偕店。地址在新竹市東區光復路二段 263 號。新竹馬偕健康餐盒指的就是這間店。這間和竹科店都在光復路，但一個在一段、一個在二段。",
+    nearby: "鄰近新竹馬偕紀念醫院。店在光復路二段，找門牌 263 號即可。",
+    about: "馬偕店週一到週六營業，中午 11:00–13:30、晚上 16:30–19:00，週日休息。晚上開始時間和竹科店不同。",
+    order: "馬偕店電話 03-575-1518，外送可走 Uber Eats。菜單先看品項名稱，供應以門市當天為準。",
+    menuLine: "馬偕店要對品項，打開菜單頁即可。",
   },
   巨城店: {
-    title: "新竹健康餐盒｜健人餐廚巨城店・民生路",
-    description: "在新竹找健康餐盒？健人餐廚巨城店在新竹市東區民生路 131 號，電話 03-535-6025。可外帶，也能用 Uber Eats 訂。營業時間以門市公告為準。",
+    title: "健人餐廚巨城店菜單｜新竹民生路",
+    description: "健人餐廚巨城店在新竹市東區民生路 131 號，鄰近遠東巨城購物中心。週一至週六營業，週日休息。電話 03-535-6025，也可 Uber Eats。",
     primary: "新竹巨城健康餐盒",
-    intro: "新竹健康餐盒可以到健人餐廚巨城店。地址在新竹市東區民生路 131 號。新竹巨城健康餐盒指的就是這間店。",
+    h1Area: "新竹民生路・近巨城",
+    intro: "新竹健康餐盒可以到健人餐廚巨城店。地址在新竹市東區民生路 131 號。新竹巨城健康餐盒指的就是這間店。巨城店開在民生路，不是在購物中心裡面。",
+    nearby: "鄰近遠東巨城購物中心。從巨城走到民生路 131 號，用地圖看最清楚。",
+    about: "巨城店週一到週五中午 11:00–13:00、晚上 16:30–19:30；週六晚上到 19:00，週日休息。時間和竹科、馬偕店都不完全一樣。",
+    order: "巨城店電話 03-535-6025，外送可走 Uber Eats。要找巨城店菜單，從這頁進菜單頁。",
+    menuLine: "巨城店的餐盒清單在菜單頁。",
   },
   成功店: {
-    title: "竹北健康餐盒｜健人餐廚成功店・成功一街",
-    description: "在竹北找健康餐盒？健人餐廚成功店在新竹縣竹北市成功一街 26 號，電話 03-668-5770。成功店是從嘉豐店搬過來的。可外帶，也能用 Uber Eats 訂。營業時間以門市公告為準。",
+    title: "健人餐廚成功店菜單｜竹北成功一街",
+    description: "健人餐廚成功店在竹北市成功一街 26 號，鄰近遠東百貨竹北店。原為嘉豐店。週一至週六營業，週日休息。電話 03-668-5770，也可 Uber Eats。",
     primary: "竹北健康餐盒",
-    intro: "竹北健康餐盒可以到健人餐廚成功店。地址在新竹縣竹北市成功一街 26 號。成功店是從嘉豐店搬過來的。",
+    h1Area: "竹北成功一街・近遠東百貨",
+    intro: "竹北健康餐盒可以到健人餐廚成功店。地址在新竹縣竹北市成功一街 26 號。成功店是從嘉豐店搬過來的，現在營業的是成功店。",
+    nearby: "鄰近遠東百貨竹北店。店在成功一街，門牌 26 號。",
+    about: "成功店週一到週六營業，中午 11:00–13:30、晚上 17:00–19:30，週日休息。竹北要找健康餐，先看這間地址和電話。",
+    order: "成功店電話 03-668-5770，外送可走 Uber Eats。Google 地圖店名仍寫原嘉豐店，找店時認成功一街 26 號即可。",
+    menuLine: "成功店要看餐盒名稱，先打開菜單頁。",
   },
 };
 
@@ -1389,7 +1463,7 @@ const STORE_EYEBROW = {
 };
 
 // 「LINE 線上點餐」：各店 LINE 線上點餐連結（data/stores.json 的 line_order_url）；沒有的店用該店 LINE 官方帳號 line_url；兩個都沒有的店不放這顆按鈕。
-function storeHeroSection(store, path) {
+function storeHeroSection(store, path, seo = null) {
   const slug = cityKey(store) === "新竹" ? "hc" : "kh";
   const word = STORE_HERO_WORD[store.short];
   const eyebrow = STORE_EYEBROW[store.short];
@@ -1417,7 +1491,9 @@ function storeHeroSection(store, path) {
     </div>
     <div class="store-hero-info">
       <p class="store-eyebrow"><span class="store-eyebrow-rule" aria-hidden="true"></span><span>${escapeHtml(eyebrow)}</span></p>
-      <h1 class="store-title"><span class="store-brand">健人餐廚</span><span class="store-name">${escapeHtml(store.short)}</span></h1>
+      <h1 class="store-title"><span class="store-brand">健人餐廚</span><span class="store-name">${escapeHtml(store.short)}</span>${
+        seo?.h1Area ? `<span class="store-area">${escapeHtml(seo.h1Area)}</span>` : ""
+      }</h1>
       <div class="store-addr">
         <p class="store-addr-text">${escapeHtml(address)}</p>
         <a class="store-pin" href="${escapeHtml(store.google_maps_place_url)}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖開啟${escapeHtml(label)}">${pin}</a>
@@ -1507,10 +1583,10 @@ function storePage(store) {
   const path = storePath(store);
   const note = hoursNote(store);
   const desc = publicDesc(store);
-  const near = landmarks(store);
-  const channels = orderChannels(store);
   const seo = KH_SEARCH[store.short] || HC_SEARCH[store.short] || null;
   if (!seo) throw new Error(`缺少搜尋文案：${store.short}`);
+  const near = landmarks(store);
+  const channels = orderChannels(store);
   const description = seo.description
     ? seo.description
     : `${seo.primary}：${displayName(store)}，${store.address}，電話 ${store.phone}。${store.hours_summary}。${
@@ -1528,7 +1604,10 @@ function storePage(store) {
   ${
     seo
       ? `<h2 class="place">${escapeHtml(seo.primary)}</h2>
-  <p>${escapeHtml(seo.intro)}</p>`
+  <div class="store-copy">
+  <p>${escapeHtml(seo.intro)}</p>
+  ${seo.about ? `<p>${escapeHtml(seo.about)}</p>` : ""}
+  </div>`
       : ""
   }
   ${
@@ -1546,7 +1625,16 @@ function storePage(store) {
     <div><dt>地址</dt><dd>${escapeHtml(store.address)}</dd></div>
     <div><dt>電話</dt><dd><a href="${telHref(store.phone)}">${escapeHtml(store.phone)}</a></dd></div>
   </dl>
-  ${near ? `<h2>附近</h2><p>${escapeHtml(near)}。寫在 Google 商家簡介裡。</p>` : ""}
+  ${near ? `<h2>附近</h2><p>${escapeHtml(near)}</p>` : ""}
+  ${
+    seo?.order
+      ? `<h2>訂餐方式</h2>
+  <div class="store-copy">
+  <p>${nowrapPhones(seo.order)}</p>
+  <p>${escapeHtml(seo.menuLine || "餐盒和單點名稱在菜單頁。")}<a class="nowrap-link" href="${rel(path, "/menu/")}">看菜單</a></p>
+  </div>`
+      : ""
+  }
   <h2>營業時間</h2>
   <p>${escapeHtml(hoursLead)}</p>
   ${rows ? `<table class="hours"><tbody>${rows}</tbody></table>` : ""}
@@ -1555,7 +1643,7 @@ function storePage(store) {
   <h2>地圖</h2>
   <iframe class="map" title="${escapeHtml(displayName(store))}地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${mapSrc(store)}"></iframe>
 </div>`;
-  const body = `${storeHeroSection(store, path)}
+  const body = `${storeHeroSection(store, path, seo)}
 <div class="wrap page">${rest}
   ${storeBottomSection(store, path, seo, desc)}`;
   writePage(
@@ -1573,7 +1661,7 @@ function storePage(store) {
         crumbs([{ name: "首頁", path: "/" }, { name: store.short, path }]),
       ],
     }),
-    "2026-12-14",
+    "2026-12-29",
   );
 }
 
