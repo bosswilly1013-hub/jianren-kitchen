@@ -60,6 +60,8 @@
     var hero = document.querySelector(".hero2");
     var storeSec = document.querySelector(".split-hero-store");
     if (!hero || !storeSec) return;
+    // 門市區塊若收在 details 裡，維持原位，不要抽到主視覺後面。
+    if (storeSec.closest("details")) return;
     var wrap = el("div", "pb-s1"), stage = el("div", "pb-stage"), book = el("div", "pb-book");
     var up = el("div", "pb-up"), low = el("div", "pb-low"), pop = el("div", "pb-pop");
     var sheetU = el("div", "pb-sheet"), sheetL = el("div", "pb-sheet"), shadow = el("div", "pb-shadow");
@@ -180,6 +182,7 @@
 
   function buildSections() {
     var posters = document.querySelector(".cv-posters");
+    if (posters && posters.closest("details")) posters = null;
     if (posters) {
       var figs = posters.querySelectorAll("figure");
       addItem(posters, posters, function (q) {
@@ -197,6 +200,7 @@
       }, PB.posterRange);
     }
     var mosaic = document.querySelector(".ig-mosaic");
+    if (mosaic && mosaic.closest("details")) mosaic = null;
     if (mosaic) {
       var lis = Array.prototype.slice.call(mosaic.children), geo = {};
       S.geo.push(function () { geo = {}; });
@@ -218,6 +222,7 @@
       }, PB.igRange);
     }
     var newsCard = document.querySelector(".news-card");
+    if (newsCard && newsCard.closest("details")) newsCard = null;
     if (newsCard) {
       newsCard.style.transformOrigin = "50% 100%";
       addItem(newsCard, newsCard.parentNode, function (q) {
@@ -225,7 +230,7 @@
         setT(newsCard, a > 0.01 ? "rotateX(" + a.toFixed(2) + "deg)" : "");
       }, PB.newsRange);
     }
-    var cards = document.querySelectorAll(".sig-grid > li");
+    var cards = document.querySelector(".home-fold") ? [] : document.querySelectorAll(".sig-grid > li");
     Array.prototype.forEach.call(cards, function (li, idx) {
       var ph = li.querySelector(".sig-photo"), img = ph && ph.querySelector("img");
       if (!ph || !img) return;
@@ -249,7 +254,7 @@
         lid.style.transformOrigin = "50% 0";
       }, PB.boxRange);
     });
-    var rest = document.querySelectorAll(".sig .seo, .split-info > div, .order-band");
+    var rest = document.querySelector(".home-fold") ? [] : document.querySelectorAll(".sig .seo, .split-info > div, .order-band");
     Array.prototype.forEach.call(rest, function (r) {
       r.style.transformOrigin = "50% 0";
       addItem(r, r.parentNode === document.querySelector(".split-info") ? r.parentNode : r, function (q) {
