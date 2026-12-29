@@ -75,7 +75,7 @@ Google 地圖店名寫韓式沙拉、拌飯碗、健康餐。
 Uber Eats 顯示每天 11:00–19:30。
 
 ![沙拉蒂餐點：紙盒沙拉碗和兩份生菜捲](/images/qianzhen-salady.webp)
-圖片來源：[小食姬的部落格](https://twfoodgirl.com/salady/)（同品牌餐點，食記寫的是左營明誠店）
+圖片來源：[小食姬的部落格](https://twfoodgirl.com/salady/)（同品牌其他分店照片，食記寫的是左營明誠店）
 
 ## 2. 彩碗 ColorBowl Poke｜三多店
 
@@ -190,7 +190,7 @@ Google 地圖店名開頭是永萃健康餐盒。
 Google 地圖寫 11:00–19:30。
 
 ![勁請享用餐盒：切片雞肉、高麗菜、地瓜和水煮蛋](/images/qianzhen-jinqing.webp)
-圖片來源：[拿鐵的生活日記](https://yeheslite.pixnet.net/blog/posts/1033630376)
+圖片來源：[拿鐵的生活日記](https://yeheslite.pixnet.net/blog/posts/1033630376)（同品牌其他分店照片）
 
 ## 10. 花見花開手作餐盒
 

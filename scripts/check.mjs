@@ -31,8 +31,12 @@ const siteText = files
 
 if (siteText.includes('name="keywords"')) fail("不該有 meta keywords");
 if (!config.showPrices) {
+  // 門牌和來源網址裡的數字不是售價。經武路 299 號、痞客邦文章編號都會撞到這些字串。
+  const priceText = siteText
+    .replace(/https?:\/\/[^\s"'<>]+/g, " ")
+    .replace(/\d+\s*號/g, " ");
   for (const needle of ["390", "299", "365", 'class="price"', "Foodpanda 原價"]) {
-    if (siteText.includes(needle)) fail(`價格不該出現：${needle}`);
+    if (priceText.includes(needle)) fail(`價格不該出現：${needle}`);
   }
 }
 if (!String(process.env.GA4_MEASUREMENT_ID || config.ga4MeasurementId || "").trim()) {
@@ -56,6 +60,7 @@ const required = [
   "articles/lingya-healthy-meal/index.html",
   "articles/sanmin-healthy-meal/index.html",
   "articles/qianzhen-healthy-meal/index.html",
+  "articles/fengshan-healthy-meal/index.html",
   "articles/after-feast-reset-guide/index.html",
   "sitemap.xml",
   "robots.txt",
@@ -410,6 +415,7 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
     "lingya-healthy-meal/",
     "sanmin-healthy-meal/",
     "qianzhen-healthy-meal/",
+    "fengshan-healthy-meal/",
     "FAQPage",
     "camarche-kv.webp",
     "camarche-amberjack.webp",
@@ -574,6 +580,18 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
       faqs: ["前鎮有哪些健康餐可以外送？", "三多商圈、亞灣午餐吃什麼比較清爽？"],
       address: "三多二路 355-1 號",
       count: 10,
+    },
+    {
+      slug: "fengshan-healthy-meal",
+      label: "鳳山健康餐推薦",
+      title: "鳳山健康餐推薦｜2027 五甲、文山特區、青年路 11 家",
+      h1: "鳳山健康餐推薦：2027 五甲、文山特區、青年路 11 家",
+      stores: ["stores/fengshan/index.html"],
+      images: ["fengshan-jinqing.webp", "fengshan-mumu.webp", "fengshan-gagaduck.webp", "fengshan-proteinbox.webp", "fengshan-picnic.webp", "fengshan-yinshao.webp", "fengshan-pokepoke.webp", "fengshan-riri.webp", "fengshan-dongchi.webp", "fengshan-shuizhu.webp"],
+      names: ["勁請享用健康廚房 鳳山經武店", "MUMU POKE 鳳山青年店", "健人餐廚", "嘎嘎舒鴨餐盒", "蛋白盒子健康低卡餐盒 鳳山青年店", "野餐，日 健康餐盒 五甲店", "癮燒日嚐蒸烤餐盒 文山店", "PokéPoké 波奇波奇 五甲三誠店", "日日蒔舖 鳳山大明店", "懂吃健康餐廚 五甲店", "水煮食代 鳳山店"],
+      faqs: ["鳳山有哪些健康餐可以外送？", "五甲、文山特區午餐吃什麼比較清爽？"],
+      address: "自由路 6 號",
+      count: 11,
     },
   ];
   for (const district of districts) {

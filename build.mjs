@@ -1504,7 +1504,7 @@ const KH_MEAL_READMORE = {
   澄清店: (href) => `三民區還有哪些店可以考慮，看<a href="${href}">高雄健康餐推薦清單</a>。三民這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "sanmin-healthy-meal/")}">三民健康餐推薦</a>。`,
   榮總店: (href) => `想對照其他區域的店，可以看<a href="${href}">高雄健康餐盒怎麼挑</a>。鼎中、澄清這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "sanmin-healthy-meal/")}">三民健康餐推薦</a>。`,
   三多店: (href) => `前鎮一帶想多看幾家，整理在<a href="${href}">附近可以參考的高雄健康餐</a>。三多、亞灣這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "qianzhen-healthy-meal/")}">前鎮健康餐推薦</a>。`,
-  鳳山店: (href) => `鳳山以外的區域，可以看<a href="${href}">2026 高雄健康餐推薦</a>。`,
+  鳳山店: (href) => `鳳山以外的區域，可以看<a href="${href}">2026 高雄健康餐推薦</a>。五甲、文山這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "fengshan-healthy-meal/")}">鳳山健康餐推薦</a>。`,
 };
 
 const ARTICLE_MEAL_READMORE = {
@@ -2011,6 +2011,16 @@ const ARTICLE_IMAGES = {
   "/images/qianzhen-riyang.webp": { src: "brand/articles/qianzhen-riyang.jpg", dest: "images/qianzhen-riyang.webp", maxWidth: 900 },
   "/images/qianzhen-jinqing.webp": { src: "brand/articles/qianzhen-jinqing.jpg", dest: "images/qianzhen-jinqing.webp", maxWidth: 900 },
   "/images/qianzhen-huajian.webp": { src: "brand/articles/qianzhen-huajian.jpg", dest: "images/qianzhen-huajian.webp", maxWidth: 900 },
+  "/images/fengshan-jinqing.webp": { src: "brand/articles/fengshan-jinqing.jpg", dest: "images/fengshan-jinqing.webp", maxWidth: 900 },
+  "/images/fengshan-mumu.webp": { src: "brand/articles/fengshan-mumu.jpg", dest: "images/fengshan-mumu.webp", maxWidth: 900 },
+  "/images/fengshan-gagaduck.webp": { src: "brand/articles/fengshan-gagaduck.jpg", dest: "images/fengshan-gagaduck.webp", maxWidth: 900 },
+  "/images/fengshan-proteinbox.webp": { src: "brand/articles/fengshan-proteinbox.jpg", dest: "images/fengshan-proteinbox.webp", maxWidth: 900 },
+  "/images/fengshan-picnic.webp": { src: "brand/articles/fengshan-picnic.jpg", dest: "images/fengshan-picnic.webp", maxWidth: 900 },
+  "/images/fengshan-yinshao.webp": { src: "brand/articles/fengshan-yinshao.jpg", dest: "images/fengshan-yinshao.webp", maxWidth: 900 },
+  "/images/fengshan-pokepoke.webp": { src: "brand/articles/fengshan-pokepoke.jpg", dest: "images/fengshan-pokepoke.webp", maxWidth: 900 },
+  "/images/fengshan-riri.webp": { src: "brand/articles/fengshan-riri.jpg", dest: "images/fengshan-riri.webp", maxWidth: 900 },
+  "/images/fengshan-dongchi.webp": { src: "brand/articles/fengshan-dongchi.jpg", dest: "images/fengshan-dongchi.webp", maxWidth: 900 },
+  "/images/fengshan-shuizhu.webp": { src: "brand/articles/fengshan-shuizhu.jpg", dest: "images/fengshan-shuizhu.webp", maxWidth: 900 },
 };
 
 function articleImageKey(src) {
