@@ -1508,6 +1508,7 @@ const KH_MEAL_READMORE = {
   竹科店: (href) => `竹科、光復路這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "hsinchu-east-healthy-meal/")}">新竹東區健康餐推薦</a>。`,
   馬偕店: (href) => `馬偕、光復路二段這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "hsinchu-east-healthy-meal/")}">新竹東區健康餐推薦</a>。`,
   巨城店: (href) => `巨城、民生路這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "hsinchu-east-healthy-meal/")}">新竹東區健康餐推薦</a>。`,
+  成功店: (href) => `成功一街這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "zhubei-healthy-meal/")}">竹北健康餐推薦</a>。`,
 };
 
 const ARTICLE_MEAL_READMORE = {
@@ -2034,6 +2035,16 @@ const ARTICLE_IMAGES = {
   "/images/hsinchu-feijin-guangfu.webp": { src: "brand/articles/hsinchu-feijin-guangfu.jpg", dest: "images/hsinchu-feijin-guangfu.webp", maxWidth: 900 },
   "/images/hsinchu-feijin-minsheng.webp": { src: "brand/articles/hsinchu-feijin-minsheng.jpg", dest: "images/hsinchu-feijin-minsheng.webp", maxWidth: 900 },
   "/images/hsinchu-cfine.webp": { src: "brand/articles/hsinchu-cfine.jpg", dest: "images/hsinchu-cfine.webp", maxWidth: 900 },
+  "/images/zhubei-picnic.webp": { src: "brand/articles/zhubei-picnic.jpg", dest: "images/zhubei-picnic.webp", maxWidth: 900 },
+  "/images/zhubei-cfine.webp": { src: "brand/articles/zhubei-cfine.jpg", dest: "images/zhubei-cfine.webp", maxWidth: 900 },
+  "/images/zhubei-isla.webp": { src: "brand/articles/zhubei-isla.jpg", dest: "images/zhubei-isla.webp", maxWidth: 900 },
+  "/images/zhubei-valofresh.webp": { src: "brand/articles/zhubei-valofresh.jpg", dest: "images/zhubei-valofresh.webp", maxWidth: 900 },
+  "/images/zhubei-pokepoke.webp": { src: "brand/articles/zhubei-pokepoke.jpg", dest: "images/zhubei-pokepoke.webp", maxWidth: 900 },
+  "/images/zhubei-colorbowl.webp": { src: "brand/articles/zhubei-colorbowl.jpg", dest: "images/zhubei-colorbowl.webp", maxWidth: 900 },
+  "/images/zhubei-youfan.webp": { src: "brand/articles/zhubei-youfan.jpg", dest: "images/zhubei-youfan.webp", maxWidth: 900 },
+  "/images/zhubei-feijin.webp": { src: "brand/articles/zhubei-feijin.jpg", dest: "images/zhubei-feijin.webp", maxWidth: 900 },
+  "/images/zhubei-lexin.webp": { src: "brand/articles/zhubei-lexin.jpg", dest: "images/zhubei-lexin.webp", maxWidth: 900 },
+  "/images/zhubei-youfuji.webp": { src: "brand/articles/zhubei-youfuji.jpg", dest: "images/zhubei-youfuji.webp", maxWidth: 900 },
 };
 
 function articleImageKey(src) {
