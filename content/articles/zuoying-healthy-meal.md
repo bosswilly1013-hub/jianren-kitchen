@@ -163,7 +163,7 @@ Uber Eats 店名寫麥寶餐盒 左營店。
 Uber Eats 顯示營業時間 10:15–19:00。
 
 ![麥寶店面招牌，直式招牌和橫式招牌都寫著麥寶](/images/zuoying-mybao.webp)
-麥寶楠梓店店面。圖片來源：[剃頭店頭家的部落格](https://mydelicious.com.tw/%E9%BA%A5%E5%AF%B6/1012/)
+圖片來源：[剃頭店頭家的部落格](https://mydelicious.com.tw/%E9%BA%A5%E5%AF%B6/1012/)（同品牌其他分店照片，這張是楠梓店店面）
 
 ## 7. 森度餐廚 龍華店
 
@@ -180,7 +180,7 @@ Uber Eats 店名寫森度餐廚 龍華店。
 Uber Eats 顯示每天 10:00–19:30。
 
 ![森度餐廚餐盒：照燒雞腿、嫩肩牛、雞胸、打拋豬和炸蝦，配菜有櫛瓜、紅蘿蔔、花椰菜和溏心蛋](/images/zuoying-sendu.webp)
-森度餐廚苓雅店餐盒。圖片來源：[筑筑の吃喝玩樂記](https://chumusic09.pixnet.net/blog/posts/16188762827)
+圖片來源：[筑筑の吃喝玩樂記](https://chumusic09.pixnet.net/blog/posts/16188762827)（同品牌其他分店照片，食記寫的是苓雅店）
 
 ## 8. 豆雞眼溫沙拉專賣 裕誠店
 

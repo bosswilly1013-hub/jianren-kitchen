@@ -61,6 +61,7 @@ const required = [
   "articles/sanmin-healthy-meal/index.html",
   "articles/qianzhen-healthy-meal/index.html",
   "articles/fengshan-healthy-meal/index.html",
+  "articles/hsinchu-east-healthy-meal/index.html",
   "articles/after-feast-reset-guide/index.html",
   "sitemap.xml",
   "robots.txt",
@@ -593,6 +594,19 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
       address: "自由路 6 號",
       count: 11,
     },
+    {
+      slug: "hsinchu-east-healthy-meal",
+      label: "新竹東區健康餐推薦",
+      title: "新竹東區健康餐推薦｜2027 竹科、馬偕、巨城 11 家",
+      h1: "新竹東區健康餐推薦：2027 竹科、馬偕、巨城 11 家",
+      stores: ["stores/zhuke/index.html", "stores/makai/index.html", "stores/jucheng/index.html"],
+      images: ["hsinchu-housekitchen.webp", "hsinchu-colorbowl.webp", "hsinchu-yiyuechu.webp", "hsinchu-haloa.webp", "hsinchu-wuyou.webp", "hsinchu-pokepoke-xida.webp", "hsinchu-pokepoke-jinshan.webp", "hsinchu-feijin-guangfu.webp", "hsinchu-feijin-minsheng.webp", "hsinchu-cfine.webp"],
+      names: ["好事廚房 HOUSE KITCHEN", "彩碗 ColorBowl Poke 新竹金山店", "健人餐廚", "一月初良心餐盒販賣所 林森店", "HALOA POKE 夏威夷拌飯 新竹店", "無油無慮健康水煮低卡便當 光復總店", "PokéPoké 波奇波奇 新竹西大店", "PokéPoké 波奇波奇 新竹金山店", "非晉餐廚 新竹園區光復店", "非晉餐廚 新竹民生店", "C'FINE 舒飯健康餐盒 新竹金山店"],
+      faqs: ["新竹東區有哪些健康餐可以外送？", "竹科、巨城午餐吃什麼比較清爽？"],
+      address: "光復路一段 389 號",
+      count: 11,
+      kaohsiungLink: false,
+    },
   ];
   for (const district of districts) {
     const html = readFileSync(join(dist, `articles/${district.slug}/index.html`), "utf8");
@@ -634,8 +648,19 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
     if (!readFileSync(join(dist, "articles/index.html"), "utf8").includes(district.slug)) fail(`文章列表缺少${district.label}`);
     if (!readFileSync(join(dist, "llms.txt"), "utf8").includes(`/articles/${district.slug}/`)) fail(`llms.txt 缺少${district.label}`);
     if (!readFileSync(join(dist, "llms-full.txt"), "utf8").includes(`/articles/${district.slug}/`)) fail(`llms-full.txt 缺少${district.label}`);
-    for (const rel of [...district.stores, "articles/kaohsiung-healthy-meal-recommendation/index.html"]) {
+    const backlinkPages = district.kaohsiungLink === false
+      ? district.stores
+      : [...district.stores, "articles/kaohsiung-healthy-meal-recommendation/index.html"];
+    for (const rel of backlinkPages) {
       if (!readFileSync(join(dist, rel), "utf8").includes(`${district.slug}/`)) fail(`${rel} 缺少${district.label}連結`);
+    }
+    if (district.kaohsiungLink === false) {
+      const recHtml = readFileSync(join(dist, "articles/kaohsiung-healthy-meal-recommendation/index.html"), "utf8");
+      if (recHtml.includes(`${district.slug}/`)) fail(`高雄健康餐推薦不應連到${district.label}`);
+      for (const rel of district.stores) {
+        const storeHtml = readFileSync(join(dist, rel), "utf8");
+        if (storeHtml.includes("kaohsiung-healthy-meal-recommendation")) fail(`${rel} 不應連到高雄健康餐推薦`);
+      }
     }
     for (const file of district.images) {
       if (!existsSync(join(dist, "images", file))) fail(`缺少 images/${file}`);

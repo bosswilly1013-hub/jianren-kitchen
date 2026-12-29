@@ -139,7 +139,7 @@ Uber Eats 店名寫一歇舒肥健康餐 興中店。
 Google 地圖寫 11:00–19:30。
 
 ![一歇餐盒：切片舒肥雞胸、紫米飯、炒蛋、櫛瓜、花椰菜和烤南瓜](/images/lingya-yixie.webp)
-圖片來源：[睿傳媒的報導](https://www.right-media.news/archives/56095)（同品牌餐盒，報導寫的是左營店）
+圖片來源：[睿傳媒的報導](https://www.right-media.news/archives/56095)（同品牌其他分店照片，報導寫的是左營店）
 
 ## 6. 森度餐廚｜民權店
 
@@ -169,7 +169,7 @@ Google 地圖寫 10:30–19:15。
 Google 地圖寫 10:30–13:30、16:30–19:30。
 
 ![隨主飡餐盒：白飯、青菜和主菜](/images/lingya-suizhucan.webp)
-圖片來源：[WalkerLand 窩客島](https://www.walkerland.com.tw/article/view/311059)（同品牌餐盒，文章寫的是六合店）
+圖片來源：[WalkerLand 窩客島](https://www.walkerland.com.tw/article/view/311059)（同品牌其他分店照片，文章寫的是六合店）
 
 ## 8. 每滋滋 輕食餐盒
 

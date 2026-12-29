@@ -1505,6 +1505,9 @@ const KH_MEAL_READMORE = {
   榮總店: (href) => `想對照其他區域的店，可以看<a href="${href}">高雄健康餐盒怎麼挑</a>。鼎中、澄清這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "sanmin-healthy-meal/")}">三民健康餐推薦</a>。`,
   三多店: (href) => `前鎮一帶想多看幾家，整理在<a href="${href}">附近可以參考的高雄健康餐</a>。三多、亞灣這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "qianzhen-healthy-meal/")}">前鎮健康餐推薦</a>。`,
   鳳山店: (href) => `鳳山以外的區域，可以看<a href="${href}">2026 高雄健康餐推薦</a>。五甲、文山這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "fengshan-healthy-meal/")}">鳳山健康餐推薦</a>。`,
+  竹科店: (href) => `竹科、光復路這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "hsinchu-east-healthy-meal/")}">新竹東區健康餐推薦</a>。`,
+  馬偕店: (href) => `馬偕、光復路二段這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "hsinchu-east-healthy-meal/")}">新竹東區健康餐推薦</a>。`,
+  巨城店: (href) => `巨城、民生路這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "hsinchu-east-healthy-meal/")}">新竹東區健康餐推薦</a>。`,
 };
 
 const ARTICLE_MEAL_READMORE = {
@@ -2021,6 +2024,16 @@ const ARTICLE_IMAGES = {
   "/images/fengshan-riri.webp": { src: "brand/articles/fengshan-riri.jpg", dest: "images/fengshan-riri.webp", maxWidth: 900 },
   "/images/fengshan-dongchi.webp": { src: "brand/articles/fengshan-dongchi.jpg", dest: "images/fengshan-dongchi.webp", maxWidth: 900 },
   "/images/fengshan-shuizhu.webp": { src: "brand/articles/fengshan-shuizhu.jpg", dest: "images/fengshan-shuizhu.webp", maxWidth: 900 },
+  "/images/hsinchu-housekitchen.webp": { src: "brand/articles/hsinchu-housekitchen.jpg", dest: "images/hsinchu-housekitchen.webp", maxWidth: 900 },
+  "/images/hsinchu-colorbowl.webp": { src: "brand/articles/hsinchu-colorbowl.jpg", dest: "images/hsinchu-colorbowl.webp", maxWidth: 900 },
+  "/images/hsinchu-yiyuechu.webp": { src: "brand/articles/hsinchu-yiyuechu.jpg", dest: "images/hsinchu-yiyuechu.webp", maxWidth: 900 },
+  "/images/hsinchu-haloa.webp": { src: "brand/articles/hsinchu-haloa.jpg", dest: "images/hsinchu-haloa.webp", maxWidth: 900 },
+  "/images/hsinchu-wuyou.webp": { src: "brand/articles/hsinchu-wuyou.jpg", dest: "images/hsinchu-wuyou.webp", maxWidth: 900 },
+  "/images/hsinchu-pokepoke-xida.webp": { src: "brand/articles/hsinchu-pokepoke-xida.jpg", dest: "images/hsinchu-pokepoke-xida.webp", maxWidth: 900 },
+  "/images/hsinchu-pokepoke-jinshan.webp": { src: "brand/articles/hsinchu-pokepoke-jinshan.jpg", dest: "images/hsinchu-pokepoke-jinshan.webp", maxWidth: 900 },
+  "/images/hsinchu-feijin-guangfu.webp": { src: "brand/articles/hsinchu-feijin-guangfu.jpg", dest: "images/hsinchu-feijin-guangfu.webp", maxWidth: 900 },
+  "/images/hsinchu-feijin-minsheng.webp": { src: "brand/articles/hsinchu-feijin-minsheng.jpg", dest: "images/hsinchu-feijin-minsheng.webp", maxWidth: 900 },
+  "/images/hsinchu-cfine.webp": { src: "brand/articles/hsinchu-cfine.jpg", dest: "images/hsinchu-cfine.webp", maxWidth: 900 },
 };
 
 function articleImageKey(src) {

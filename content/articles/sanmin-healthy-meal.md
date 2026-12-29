@@ -129,7 +129,7 @@ Google 地圖寫 10:30–13:30、16:30–19:30。
 Google 地圖寫 11:00–20:30。
 
 ![PokéPoké 波奇碗：鮭魚、玉米、番茄、鳳梨和海藻](/images/sanmin-pokepoke.webp)
-圖片來源：[多肉動物Devonsusu的部落格](https://devonsusu.com/%e9%ab%98%e9%9b%84%e7%be%8e%e9%a3%9f-%e6%b3%a2%e5%a5%87%e6%b3%a2%e5%a5%87pokepoke-%e5%a4%8f%e5%a8%81%e5%a4%b7%e6%b5%b7%e9%ae%ae%e8%bc%95%e9%a3%9f-%e9%ab%98%e9%9b%84%e9%9d%92%e5%b9%b4%e5%b8%82%e5%ba%9c/)（同品牌餐點，食記寫的是苓雅青年市府店）
+圖片來源：[多肉動物Devonsusu的部落格](https://devonsusu.com/%e9%ab%98%e9%9b%84%e7%be%8e%e9%a3%9f-%e6%b3%a2%e5%a5%87%e6%b3%a2%e5%a5%87pokepoke-%e5%a4%8f%e5%a8%81%e5%a4%b7%e6%b5%b7%e9%ae%ae%e8%bc%95%e9%a3%9f-%e9%ab%98%e9%9b%84%e9%9d%92%e5%b9%b4%e5%b8%82%e5%ba%9c/)（同品牌其他分店照片，食記寫的是苓雅青年市府店）
 
 ## 5. 麥寶餐盒 MYBAO｜三民澄清店
 
@@ -144,7 +144,7 @@ Google 地圖寫 11:00–20:30。
 Uber Eats 顯示營業時間 10:15–19:00。
 
 ![麥寶餐盒：切片豬肉、櫛瓜、番茄和烤蔬菜](/images/sanmin-mybao.webp)
-圖片來源：[88.foodie 的 Instagram](https://www.instagram.com/88.foodie/p/C00VZksBlf6/)（同品牌餐盒，貼文寫的是楠梓惠民店）
+圖片來源：[88.foodie 的 Instagram](https://www.instagram.com/88.foodie/p/C00VZksBlf6/)（同品牌其他分店照片，貼文寫的是楠梓惠民店）
 
 ## 6. 勁請享用健康廚房｜鼎中店
 
@@ -159,7 +159,7 @@ Uber Eats 店名寫勁請享用 健康廚房 鼎中店。
 Google 地圖寫 10:15–19:30。
 
 ![勁請享用餐盒：青菜、木耳、水煮蛋、地瓜和雞肉](/images/sanmin-jinqing.webp)
-圖片來源：[尼克男孩の打狗生活的部落格](https://nickboylife.com/enjoy-food/)（同品牌餐盒，食記寫的是苓雅福德店）
+圖片來源：[尼克男孩の打狗生活的部落格](https://nickboylife.com/enjoy-food/)（同品牌其他分店照片，食記寫的是苓雅福德店）
 
 ## 7. 緣萊良食餐
 
@@ -219,7 +219,7 @@ Uber Eats 店名寫勁請享用 健康廚房 陽明店。
 Google 地圖寫 11:00–19:30。
 
 ![勁請享用餐盒：青菜、木耳、水煮蛋、地瓜和雞肉](/images/sanmin-jinqing.webp)
-圖片來源：[尼克男孩の打狗生活的部落格](https://nickboylife.com/enjoy-food/)（同品牌餐盒，食記寫的是苓雅福德店）
+圖片來源：[尼克男孩の打狗生活的部落格](https://nickboylife.com/enjoy-food/)（同品牌其他分店照片，食記寫的是苓雅福德店）
 
 ## 11. 盒盒倉廚
 
