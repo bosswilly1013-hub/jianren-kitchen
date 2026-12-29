@@ -592,8 +592,14 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${canonical(ogImage)}">
 <meta name="theme-color" content="#EBE8E4">
+<link rel="icon" href="${rel(path, "/favicon.ico")}" sizes="any">
+<link rel="icon" href="${rel(path, "/favicon.svg")}" type="image/svg+xml">
 <link rel="icon" href="${rel(path, "/images/favicon-32.png")}" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="${rel(path, "/images/apple-touch-icon.png")}">
+<link rel="icon" href="${rel(path, "/images/favicon-48.png")}" type="image/png" sizes="48x48">
+<link rel="icon" href="${rel(path, "/images/favicon-96.png")}" type="image/png" sizes="96x96">
+<link rel="icon" href="${rel(path, "/images/favicon-192.png")}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="${rel(path, "/images/apple-touch-icon.png")}" sizes="180x180">
+<link rel="manifest" href="${rel(path, "/site.webmanifest")}">
 <meta property="og:image" content="${canonical(ogImage)}">
 <meta property="og:image:width" content="${escapeHtml(String(ogImageWidth))}">
 <meta property="og:image:height" content="${escapeHtml(String(ogImageHeight))}">
@@ -2524,6 +2530,14 @@ function articleRedirects() {
 <title>文章已移至新網址｜健人餐廚</title>
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="${target}">
+<link rel="icon" href="${rel(from, "/favicon.ico")}" sizes="any">
+<link rel="icon" href="${rel(from, "/favicon.svg")}" type="image/svg+xml">
+<link rel="icon" href="${rel(from, "/images/favicon-32.png")}" type="image/png" sizes="32x32">
+<link rel="icon" href="${rel(from, "/images/favicon-48.png")}" type="image/png" sizes="48x48">
+<link rel="icon" href="${rel(from, "/images/favicon-96.png")}" type="image/png" sizes="96x96">
+<link rel="icon" href="${rel(from, "/images/favicon-192.png")}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="${rel(from, "/images/apple-touch-icon.png")}" sizes="180x180">
+<link rel="manifest" href="${rel(from, "/site.webmanifest")}">
 <meta http-equiv="refresh" content="0; url=${target}">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"${target}","name":"健人餐廚 × 米其林指南推薦餐廳 Ça marche 薩瑪聯名"}</script>
 <link rel="stylesheet" href="${rel(from, "/assets/site.css")}?v=${cssVer}">
@@ -2806,6 +2820,14 @@ ${guideLines || "（尚無）"}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>找不到頁面｜健人餐廚</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="images/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="images/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="site.webmanifest">
 <style>
   body { margin: 0; background: #2A221C; color: #E6DBCB; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
   main { width: min(100% - 2rem, 40rem); margin: 4rem auto; }
@@ -3179,6 +3201,8 @@ function main() {
   copyFileSync(join(root, "assets/site.css"), join(dist, "assets/site.css"));
   cpSync(join(root, "assets/video"), join(dist, "assets/video"), { recursive: true });
   copyFileSync(join(root, "assets/favicon.svg"), join(dist, "favicon.svg"));
+  copyFileSync(join(root, "brand/favicon.ico"), join(dist, "favicon.ico"));
+  copyFileSync(join(root, "assets/site.webmanifest"), join(dist, "site.webmanifest"));
   // 全站背景音樂
   cpSync(join(root, "assets/audio"), join(dist, "assets/audio"), { recursive: true });
   copyFileSync(join(root, "assets/bgm.js"), join(dist, "assets/bgm.js"));
@@ -3187,7 +3211,7 @@ function main() {
 
   cpSync(join(root, "brand/fonts"), join(dist, "fonts"), { recursive: true });
   mkdirSync(join(dist, "images"), { recursive: true });
-  for (const file of ["logo-hero-white.png", "logo-smile-white.png", "logo-mark-white.png", "logo-smile-terra.png", "logo-smile-mark-terra.png", "favicon-32.png", "apple-touch-icon.png"]) {
+  for (const file of ["logo-hero-white.png", "logo-smile-white.png", "logo-mark-white.png", "logo-smile-terra.png", "logo-smile-mark-terra.png", "favicon-32.png", "favicon-48.png", "favicon-96.png", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png"]) {
     copyFileSync(join(root, "brand", file), join(dist, "images", file));
   }
   copyFileSync(join(root, "webp-cache/images/og.webp"), join(dist, "images/og.webp"));
