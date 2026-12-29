@@ -46,6 +46,8 @@ slug: english-slug
 文章裡的圖寫成獨立一行 `![替代文字](/images/檔名.webp)`，下一行若不是完整句子，會當成圖說。兩張並排用 `:::pair` 包起來。封面寫在開頭的 `cover:`。
 ```
 
+各區健康餐推薦可以沿用同一套版型。開頭資料加 `layout: district`，就會套用店家卡片、4:3 照片、圖說、快速看目錄和 FAQ 卡片。內文仍寫「順序不分排名」、`## 快速看` 用 `1. [店名](#shop-1)` 這種清單、總覽用 `- 店名｜地址 — 特色｜適合誰`、每家一個 `## 1. 店名` 小標，後面放「怎麼挑」和 `## 常見問題`。
+
 ## 部署
 
 `.github/workflows/pages.yml` 會在推上 `main` 時建置、跑檢查、用 GitHub Pages 發布，並在發布後把 sitemap 網址送給 IndexNow（`api.indexnow.org`）。

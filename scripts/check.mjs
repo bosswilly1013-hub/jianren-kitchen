@@ -51,6 +51,7 @@ const required = [
   "articles/index.html",
   "articles/kaohsiung-8-stores/index.html",
   "articles/kaohsiung-healthy-meal-recommendation/index.html",
+  "articles/zuoying-healthy-meal/index.html",
   "articles/after-feast-reset-guide/index.html",
   "sitemap.xml",
   "robots.txt",
@@ -401,8 +402,9 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
     "<title>2026高雄健康餐推薦｜依區域整理健康餐盒｜健人餐廚</title>",
     "<h1>2026 高雄健康餐推薦：依區域整理的健康餐盒</h1>",
     "2026 年 12 月整理。高雄健康餐吃哪家？依區域介紹 6 家仍在營業的健康餐盒",
-    '"dateModified":"2026-12-29"',
-    "更新 <time datetime=\"2026-12-29\">2026-12-29</time>",
+    '"dateModified":"2026-12-30"',
+    "更新 <time datetime=\"2026-12-30\">2026-12-30</time>",
+    "zuoying-healthy-meal/",
     "FAQPage",
     "camarche-kv.webp",
     "camarche-amberjack.webp",
@@ -444,6 +446,79 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
   for (const file of ["images/camarche-kv.webp", "images/camarche-amberjack.webp", "images/camarche-pork.webp"]) {
     if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
   }
+}
+{
+  const zuoying = readFileSync(join(dist, "articles/zuoying-healthy-meal/index.html"), "utf8");
+  for (const bit of [
+    "<title>左營健康餐推薦｜2027 巨蛋、龍華市場周邊 10 家｜健人餐廚</title>",
+    "<h1>左營健康餐推薦：2027 巨蛋、龍華市場周邊 10 家</h1>",
+    "順序不分排名",
+    "快速看",
+    'class="prose district-article"',
+    'class="article-figure district-photo"',
+    'class="district-faq"',
+    'class="shop-heading"',
+    "<span>地址</span>",
+    'id="shop-1"',
+    'id="shop-3"',
+    'id="shop-10"',
+    "適合",
+    "FAQPage",
+    '"@type":"ItemList"',
+    '"itemListOrder":"https://schema.org/ItemListUnordered"',
+    "jianren-bento.webp",
+    "og:image",
+    "images/jianren-bento.webp",
+    "zuoying-yixie.webp",
+    "zuoying-shuizhu.webp",
+    "zuoying-colorbowl.webp",
+    "zuoying-fago.webp",
+    "zuoying-mybao.webp",
+    "zuoying-sendu.webp",
+    "zuoying-doujiyan.webp",
+    "zuoying-caicai.webp",
+    "zuoying-salady.webp",
+    "圖片來源",
+    'rel="nofollow noopener"',
+    'class="shop-cards"',
+    "資料查證日期 2026-12-30",
+    "營業資訊以各店公告為準",
+    "左營有哪些健康餐可以外送？",
+    "巨蛋附近午餐吃什麼比較清爽？",
+    "stores/judan/",
+    "stores/wenzi/",
+    "富民路 420 號",
+    "重化街 21 號",
+    "一歇 健康餐 巨蛋店",
+    "水煮食代 富民店",
+    "健人餐廚",
+    "彩碗 ColorBowl Poke 高雄巨蛋店",
+    "FAGO 異法餐盒 左營店",
+    "麥寶 MYBAO 左營忠言店",
+    "森度餐廚 龍華店",
+    "豆雞眼溫沙拉專賣 裕誠店",
+    "菜菜舒肥健康餐",
+    "沙拉蒂 明誠店",
+  ]) {
+    if (!zuoying.includes(bit)) fail(`左營健康餐推薦缺少 ${bit}`);
+  }
+  const cards = [...zuoying.matchAll(/<p class="shop-name">([^<]+)<\/p>/g)].map((match) => match[1]);
+  if (cards.length !== 10) fail(`左營健康餐推薦卡片應為 10 家，實際 ${cards.length}`);
+  if (cards[2] !== "健人餐廚") fail(`左營健康餐推薦第 3 家應為健人餐廚，實際 ${cards[2] || "無"}`);
+  if (!sitemap.includes("/articles/zuoying-healthy-meal/")) fail("sitemap 缺少左營健康餐推薦");
+  if (!readFileSync(join(dist, "articles/index.html"), "utf8").includes("zuoying-healthy-meal")) fail("文章列表缺少左營健康餐推薦");
+  if (!readFileSync(join(dist, "llms.txt"), "utf8").includes("/articles/zuoying-healthy-meal/")) fail("llms.txt 缺少左營健康餐推薦");
+  if (!readFileSync(join(dist, "llms-full.txt"), "utf8").includes("/articles/zuoying-healthy-meal/")) fail("llms-full.txt 缺少左營健康餐推薦");
+  for (const rel of ["stores/judan/index.html", "stores/wenzi/index.html", "articles/kaohsiung-healthy-meal-recommendation/index.html"]) {
+    if (!readFileSync(join(dist, rel), "utf8").includes("zuoying-healthy-meal/")) fail(`${rel} 缺少左營健康餐推薦連結`);
+  }
+  if (!existsSync(join(dist, "images/jianren-bento.webp"))) fail("缺少 images/jianren-bento.webp");
+  for (const file of ["zuoying-yixie.webp", "zuoying-shuizhu.webp", "zuoying-colorbowl.webp", "zuoying-fago.webp", "zuoying-mybao.webp", "zuoying-sendu.webp", "zuoying-doujiyan.webp", "zuoying-caicai.webp", "zuoying-salady.webp"]) {
+    if (!existsSync(join(dist, "images", file))) fail(`缺少 images/${file}`);
+  }
+  const figures = [...zuoying.matchAll(/<figure class="article-figure district-photo">/g)];
+  if (figures.length !== 10) fail(`左營健康餐推薦應有 10 張店家照片，實際 ${figures.length}`);
+  if (zuoying.includes("示意圖")) fail("左營健康餐推薦不應再使用示意圖");
 }
 {
   const feast = readFileSync(join(dist, "articles/after-feast-reset-guide/index.html"), "utf8");

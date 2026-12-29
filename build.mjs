@@ -1557,11 +1557,12 @@ function sbPill(href, label, kind, external) {
   return `<a class="sb-btn sb-${kind}" href="${href}"${attrs}>${label}</a>`;
 }
 const HEALTHY_MEAL_PATH = "/articles/kaohsiung-healthy-meal-recommendation/";
+const ZUOYING_MEAL_PATH = "/articles/zuoying-healthy-meal/";
 
 // 高雄門市頁底部延伸閱讀：錨點依店家所在區域變化，避免每頁同一句。
 const KH_MEAL_READMORE = {
-  巨蛋店: (href) => `在巨蛋附近比較幾家店，可以看<a href="${href}">依區域整理的高雄健康餐</a>。`,
-  文自店: (href) => `左營還想看看別家，整理在<a href="${href}">高雄健康餐推薦</a>。`,
+  巨蛋店: (href) => `在巨蛋附近比較幾家店，可以看<a href="${href}">依區域整理的高雄健康餐</a>。左營這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "zuoying-healthy-meal/")}">左營健康餐推薦</a>。`,
+  文自店: (href) => `左營還想看看別家，整理在<a href="${href}">高雄健康餐推薦</a>。同一區的店也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "zuoying-healthy-meal/")}">左營健康餐推薦</a>。`,
   中正店: (href) => `新興區以外的選擇，可以看<a href="${href}">高雄健康餐盒清單</a>。`,
   四維店: (href) => `苓雅附近想換口味，可以看<a href="${href}">依區域挑的高雄健康餐盒</a>。`,
   澄清店: (href) => `三民區還有哪些店可以考慮，看<a href="${href}">高雄健康餐推薦清單</a>。`,
@@ -2004,12 +2005,12 @@ function parseFrontMatter(raw, file) {
   return { meta, body: match[2].trim() };
 }
 
-function inline(text, fromPath) {
+function inline(text, fromPath, externalRel = "noopener noreferrer") {
   let html = escapeHtml(text);
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
     const external = href.startsWith("http://") || href.startsWith("https://");
     const url = href.startsWith("/") ? rel(fromPath, href) : href;
-    const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : "";
+    const attrs = external ? ` target="_blank" rel="${externalRel}"` : "";
     return `<a href="${url}"${attrs}>${label}</a>`;
   });
   html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -2025,6 +2026,17 @@ const ARTICLE_IMAGES = {
   "/images/feast-salmon.webp": { src: "brand/menu/items/07-01.jpg", dest: "images/feast-salmon.webp", maxWidth: 1200 },
   "/images/after-feast-cover.webp": { src: "brand/articles/after-feast-cover.jpg", dest: "images/after-feast-cover.webp", maxWidth: 1200 },
   "/images/after-feast-walk.webp": { src: "brand/articles/after-feast-walk.jpg", dest: "images/after-feast-walk.webp", maxWidth: 1200 },
+  "/images/story-food.webp": { src: "brand/story/food.jpg", dest: "images/story-food.webp", maxWidth: 800 },
+  "/images/jianren-bento.webp": { src: "brand/articles/jianren-bento.jpg", dest: "images/jianren-bento.webp", maxWidth: 900 },
+  "/images/zuoying-yixie.webp": { src: "brand/articles/zuoying-yixie.jpg", dest: "images/zuoying-yixie.webp", maxWidth: 900 },
+  "/images/zuoying-shuizhu.webp": { src: "brand/articles/zuoying-shuizhu.jpg", dest: "images/zuoying-shuizhu.webp", maxWidth: 900 },
+  "/images/zuoying-colorbowl.webp": { src: "brand/articles/zuoying-colorbowl.jpg", dest: "images/zuoying-colorbowl.webp", maxWidth: 900 },
+  "/images/zuoying-fago.webp": { src: "brand/articles/zuoying-fago.jpg", dest: "images/zuoying-fago.webp", maxWidth: 900 },
+  "/images/zuoying-mybao.webp": { src: "brand/articles/zuoying-mybao.jpg", dest: "images/zuoying-mybao.webp", maxWidth: 900 },
+  "/images/zuoying-sendu.webp": { src: "brand/articles/zuoying-sendu.jpg", dest: "images/zuoying-sendu.webp", maxWidth: 900 },
+  "/images/zuoying-doujiyan.webp": { src: "brand/articles/zuoying-doujiyan.jpg", dest: "images/zuoying-doujiyan.webp", maxWidth: 900 },
+  "/images/zuoying-caicai.webp": { src: "brand/articles/zuoying-caicai.jpg", dest: "images/zuoying-caicai.webp", maxWidth: 900 },
+  "/images/zuoying-salady.webp": { src: "brand/articles/zuoying-salady.webp", dest: "images/zuoying-salady.webp", maxWidth: 900 },
 };
 
 function articleImageKey(src) {
@@ -2058,14 +2070,16 @@ function isMarkdownCaption(line) {
   return !/[。！？]$/.test(text);
 }
 
-function articleFigureHtml(fromPath, image, caption) {
+function articleFigureHtml(fromPath, image, caption, district = false) {
   const publicPath = resolveArticleImage(image.src);
   const img = sizedImg(fromPath, publicPath, image.alt, ` loading="lazy" decoding="async"`);
-  const cap = caption ? `<figcaption>${inline(caption, fromPath)}</figcaption>` : "";
-  return `<figure class="article-figure">${img}${cap}</figure>`;
+  const sourceCaption = caption.includes("圖片來源");
+  const cap = caption ? `<figcaption>${inline(caption, fromPath, sourceCaption ? "nofollow noopener" : "noopener noreferrer")}</figcaption>` : "";
+  const figureClass = district ? "article-figure district-photo" : "article-figure";
+  return `<figure class="${figureClass}">${img}${cap}</figure>`;
 }
 
-function shopCardHtml(item, fromPath) {
+function shopCardHtml(item, fromPath, district = false) {
   const dash = item.indexOf(" — ");
   if (dash === -1) return `<li>${inline(item, fromPath)}</li>`;
   const left = item.slice(0, dash);
@@ -2074,25 +2088,51 @@ function shopCardHtml(item, fromPath) {
   if (pipe === -1) return `<li>${inline(item, fromPath)}</li>`;
   const name = left.slice(0, pipe);
   const area = left.slice(pipe + 1);
-  return `<li class="shop-card"><p class="shop-name">${inline(name, fromPath)}</p><p class="shop-area">${inline(area, fromPath)}</p><p class="shop-note">${inline(note, fromPath)}</p></li>`;
+  const fitAt = note.indexOf("｜");
+  const feature = fitAt === -1 ? note : note.slice(0, fitAt);
+  const fit = fitAt === -1 ? "" : note.slice(fitAt + 1);
+  if (!district) {
+    const fitHtml = fit ? `<p class="shop-fit"><span>適合</span>${inline(fit, fromPath)}</p>` : "";
+    const featureLabel = fit ? "<span>特色</span>" : "";
+    return `<li class="shop-card"><p class="shop-name">${inline(name, fromPath)}</p><p class="shop-area">${inline(area, fromPath)}</p><p class="shop-note">${featureLabel}${inline(feature, fromPath)}</p>${fitHtml}</li>`;
+  }
+  const fitHtml = fit ? `<p class="shop-fit"><span>適合</span>${inline(fit, fromPath)}</p>` : "";
+  return `<li class="shop-card"><p class="shop-name">${inline(name, fromPath)}</p><p class="shop-area"><span>地址</span>${inline(area, fromPath)}</p><p class="shop-note"><span>特色</span>${inline(feature, fromPath)}</p>${fitHtml}</li>`;
 }
 
-function renderMarkdown(markdown, fromPath) {
+function articleHeadingId(text) {
+  const shop = text.match(/^(\d+)\.\s/);
+  if (shop) return `shop-${shop[1]}`;
+  if (text === "快速看") return "quick";
+  if (text === "怎麼挑") return "how-to-pick";
+  if (text === "常見問題") return "faq";
+  return "";
+}
+
+function renderMarkdown(markdown, fromPath, district = false) {
   const lines = markdown.replaceAll("\r\n", "\n").split("\n");
   let html = "";
   let paragraph = [];
   let list = [];
   let listKind = "ul";
+  let inFaq = false;
+  let faqOpen = false;
   const flushParagraph = () => {
     if (!paragraph.length) return;
-    html += `<p>${inline(paragraph.join(" "), fromPath)}</p>\n`;
+    const text = inline(paragraph.join(" "), fromPath);
+    if (district && faqOpen) html += `<p>${text}</p>\n</section>\n`;
+    else html += `<p>${text}</p>\n`;
+    if (district && faqOpen) faqOpen = false;
     paragraph = [];
   };
   const flushList = () => {
     if (!list.length) return;
     const shopCards = listKind === "ul" && list.every((item) => item.includes("｜") && item.includes(" — "));
+    const quickLook = listKind === "ol" && list.every((item) => item.includes("](#shop-"));
     if (shopCards) {
-      html += `<ul class="shop-cards">\n${list.map((item) => shopCardHtml(item, fromPath)).join("\n")}\n</ul>\n`;
+      html += `<ul class="shop-cards">\n${list.map((item) => shopCardHtml(item, fromPath, district)).join("\n")}\n</ul>\n`;
+    } else if (quickLook) {
+      html += `<ol class="quick-look">\n${list.map((item) => `<li>${inline(item, fromPath)}</li>`).join("\n")}\n</ol>\n`;
     } else {
       const tag = listKind === "ol" ? "ol" : "ul";
       html += `<${tag}>\n${list.map((item) => `<li>${inline(item, fromPath)}</li>`).join("\n")}\n</${tag}>\n`;
@@ -2121,7 +2161,7 @@ function renderMarkdown(markdown, fromPath) {
         const image = parseMarkdownImage(lines[i]);
         if (image) {
           const taken = takeCaption(i + 1, image.caption);
-          figures.push(articleFigureHtml(fromPath, image, taken.caption));
+          figures.push(articleFigureHtml(fromPath, image, taken.caption, district));
           i = taken.next - 1;
         }
         i += 1;
@@ -2134,18 +2174,33 @@ function renderMarkdown(markdown, fromPath) {
       flushParagraph();
       flushList();
       const taken = takeCaption(i + 1, image.caption);
-      html += `${articleFigureHtml(fromPath, image, taken.caption)}\n`;
+      html += `${articleFigureHtml(fromPath, image, taken.caption, district)}\n`;
       i = taken.next - 1;
       continue;
     }
     if (line.startsWith("### ")) {
       flushParagraph();
       flushList();
-      html += `<h3>${inline(line.slice(4), fromPath)}</h3>\n`;
+      if (district && inFaq) {
+        if (faqOpen) html += `</section>\n`;
+        html += `<section class="district-faq"><h3>${inline(line.slice(4), fromPath)}</h3>\n`;
+        faqOpen = true;
+      } else {
+        html += `<h3>${inline(line.slice(4), fromPath)}</h3>\n`;
+      }
     } else if (line.startsWith("## ")) {
       flushParagraph();
       flushList();
-      html += `<h2>${inline(line.slice(3), fromPath)}</h2>\n`;
+      if (faqOpen) {
+        html += `</section>\n`;
+        faqOpen = false;
+      }
+      const heading = line.slice(3);
+      inFaq = heading === "常見問題";
+      const id = articleHeadingId(heading);
+      const shop = heading.match(/^(\d+)\.\s/);
+      const headingClass = district && shop ? ` class="shop-heading"` : "";
+      html += `<h2${id ? ` id="${id}"` : ""}${headingClass}>${inline(heading, fromPath)}</h2>\n`;
     } else if (line.startsWith("- ")) {
       flushParagraph();
       if (list.length && listKind !== "ul") flushList();
@@ -2166,6 +2221,7 @@ function renderMarkdown(markdown, fromPath) {
   }
   flushParagraph();
   flushList();
+  if (faqOpen) html += `</section>\n`;
   return html;
 }
 
@@ -2191,6 +2247,45 @@ function articleFaqs(markdown) {
     if (q && a) faqs.push({ q, a });
   }
   return faqs;
+}
+
+// 各區健康餐推薦：總覽清單寫成「店名｜區域 — 一句特色」，會變成卡片，並輸出 ItemList。
+function articleShopList(markdown) {
+  const lines = markdown.replaceAll("\r\n", "\n").split("\n");
+  const names = [];
+  let list = [];
+  const flush = () => {
+    if (list.length && list.every((item) => item.includes("｜") && item.includes(" — "))) {
+      for (const item of list) {
+        const dash = item.indexOf(" — ");
+        const left = item.slice(0, dash);
+        const pipe = left.lastIndexOf("｜");
+        names.push((pipe === -1 ? left : left.slice(0, pipe)).trim());
+      }
+    }
+    list = [];
+  };
+  for (const line of lines) {
+    if (line.startsWith("- ")) list.push(line.slice(2));
+    else flush();
+  }
+  flush();
+  return names;
+}
+
+function itemListLd(path, names) {
+  return {
+    "@type": "ItemList",
+    "@id": `${canonical(path)}#list`,
+    name: "店家列表",
+    numberOfItems: names.length,
+    itemListOrder: "https://schema.org/ItemListUnordered",
+    itemListElement: names.map((name, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+    })),
+  };
 }
 
 function loadArticles() {
@@ -2455,8 +2550,10 @@ function articlesPages(articles) {
 
   for (const article of articles) {
     const path = `/articles/${article.slug}/`;
-    const bodyHtml = article.isHtml ? article.body : renderMarkdown(article.body, path);
+    const district = article.layout === "district";
+    const bodyHtml = article.isHtml ? article.body : renderMarkdown(article.body, path, district);
     const faqs = article.isHtml ? [] : articleFaqs(article.body);
+    const shops = article.isHtml ? [] : articleShopList(article.body);
     const coverPublic = article.cover ? articleCoverPublicPath(article) : "";
     const coverFile = coverPublic ? join(dist, coverPublic.replace(/^\//, "")) : "";
     const coverSize = coverFile && existsSync(coverFile) ? imageSize(coverFile) : null;
@@ -2480,11 +2577,11 @@ function articlesPages(articles) {
               ogImageHeight: coverSize?.h || 630,
             }
           : {}),
-        body: `<article class="prose">
+        body: `<article class="prose${district ? " district-article" : ""}">
           <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / <a href="${rel(path, "/articles/")}">文章</a></p>
           <p class="kicker"><time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time>${updatedLine}</p>
           <h1>${escapeHtml(article.h1 || article.title)}</h1>
-          ${coverPublic ? `<figure class="article-hero">${sizedImg(path, coverPublic, article.cover_alt || article.title, ` decoding="async"`)}</figure>` : ""}
+          ${coverPublic ? `<figure class="article-hero${district ? " district-photo" : ""}">${sizedImg(path, coverPublic, article.cover_alt || article.title, ` decoding="async"`)}</figure>` : ""}
           ${bodyHtml}
         </article>
         ${mealReadMoreBlock(path, ARTICLE_MEAL_READMORE[article.slug])}`,
@@ -2503,6 +2600,7 @@ function articlesPages(articles) {
             publisher: { "@id": `${canonical("/")}#organization` },
           },
           ...(faqs.length ? [faqLd(path, faqs)] : []),
+          ...(shops.length ? [itemListLd(path, shops)] : []),
           orgNode(),
           crumbs([
             { name: "首頁", path: "/" },
