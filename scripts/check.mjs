@@ -52,6 +52,10 @@ const required = [
   "articles/kaohsiung-8-stores/index.html",
   "articles/kaohsiung-healthy-meal-recommendation/index.html",
   "articles/zuoying-healthy-meal/index.html",
+  "articles/xinxing-healthy-meal/index.html",
+  "articles/lingya-healthy-meal/index.html",
+  "articles/sanmin-healthy-meal/index.html",
+  "articles/qianzhen-healthy-meal/index.html",
   "articles/after-feast-reset-guide/index.html",
   "sitemap.xml",
   "robots.txt",
@@ -402,6 +406,10 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
     '"dateModified":"2026-12-30"',
     "更新 <time datetime=\"2026-12-30\">2026-12-30</time>",
     "zuoying-healthy-meal/",
+    "xinxing-healthy-meal/",
+    "lingya-healthy-meal/",
+    "sanmin-healthy-meal/",
+    "qianzhen-healthy-meal/",
     "FAQPage",
     "camarche-kv.webp",
     "camarche-amberjack.webp",
@@ -516,6 +524,108 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
   const figures = [...zuoying.matchAll(/<figure class="article-figure district-photo">/g)];
   if (figures.length !== 10) fail(`左營健康餐推薦應有 10 張店家照片，實際 ${figures.length}`);
   if (zuoying.includes("示意圖")) fail("左營健康餐推薦不應再使用示意圖");
+}
+{
+  const districts = [
+    {
+      slug: "xinxing-healthy-meal",
+      label: "新興健康餐推薦",
+      title: "新興健康餐推薦｜2027 復興一路、美麗島周邊 11 家",
+      h1: "新興健康餐推薦：2027 復興一路、美麗島周邊 11 家",
+      stores: ["stores/zhongzheng/index.html"],
+      images: ["xinxing-haoqiu.webp", "xinxing-yinshao.webp", "xinxing-aibo.webp", "xinxing-xs.webp", "xinxing-shuying.webp", "xinxing-dongchi.webp", "xinxing-smoko.webp", "xinxing-jinqing.webp", "xinxing-lexiang.webp", "xinxing-xiabaobao.webp"],
+      names: ["好秋沙拉 Chill salad 六合店", "癮燒精食 復興店", "健人餐廚", "艾波廚房 Tofu Rice 復興店", "XS Salad Box", "舒營健康餐 復興店", "懂吃健康餐廚 美麗島店", "Smoko Salad Bar", "勁請享用健康廚房 復興總店", "J&H樂享健康餐盒", "呷飽飽低卡餐廚"],
+      faqs: ["新興有哪些健康餐可以外送？", "美麗島附近午餐吃什麼比較清爽？"],
+      address: "復興一路 73 號",
+      count: 11,
+    },
+    {
+      slug: "lingya-healthy-meal",
+      label: "苓雅健康餐推薦",
+      title: "苓雅健康餐推薦｜2027 四維二路、三多商圈 11 家",
+      h1: "苓雅健康餐推薦：2027 四維二路、三多商圈 11 家",
+      stores: ["stores/siwei/index.html"],
+      images: ["lingya-fago.webp", "lingya-mumu.webp", "lingya-pokepoke.webp", "lingya-yixie.webp", "lingya-sendo.webp", "lingya-suizhucan.webp", "lingya-meizizi.webp", "lingya-shiershicui.webp", "lingya-kiwi.webp", "lingya-jinqing.webp"],
+      names: ["FAGO 異法餐盒 苓雅店", "MUMU POKE 憲政店", "健人餐廚", "PokéPoké 波奇波奇 青年市府店", "一歇 健康餐 興中店", "森度餐廚 民權店", "隨主飡法式水煮專賣 苓雅店", "每滋滋 輕食餐盒", "拾貳拾粹", "KIWI POKE 輕食沙拉 建國店", "勁請享用健康廚房 苓雅福德店"],
+      faqs: ["苓雅有哪些健康餐可以外送？", "四維二路、三多商圈午餐吃什麼比較清爽？"],
+      address: "四維二路 94 號",
+      count: 11,
+    },
+    {
+      slug: "sanmin-healthy-meal",
+      label: "三民健康餐推薦",
+      title: "三民健康餐推薦｜2027 高醫、澄清路、鼎中 11 家",
+      h1: "三民健康餐推薦：2027 高醫、澄清路、鼎中 11 家",
+      stores: ["stores/chengqing/index.html", "stores/rongzong/index.html"],
+      images: ["sanmin-honeyblend.webp", "sanmin-picnic.webp", "sanmin-pokepoke.webp", "sanmin-mybao.webp", "sanmin-jinqing.webp", "sanmin-yuanlai.webp", "sanmin-leka-dashun.webp", "sanmin-leka-zhonghua.webp", "sanmin-hehe.webp"],
+      names: ["honeyblend 和你拌拌 陽明店", "野餐，日 健康餐盒 高醫店", "健人餐廚", "PokéPoké 波奇波奇 高醫店", "麥寶餐盒 MYBAO 三民澄清店", "勁請享用健康廚房 鼎中店", "緣萊良食餐", "樂咖低卡餐盒 大順店", "樂咖低卡餐盒 中華店", "勁請享用健康廚房 陽明店", "盒盒倉廚"],
+      faqs: ["三民有哪些健康餐可以外送？", "高醫、澄清路附近午餐吃什麼比較清爽？"],
+      address: "澄清路 329 號",
+      count: 11,
+    },
+    {
+      slug: "qianzhen-healthy-meal",
+      label: "前鎮健康餐推薦",
+      title: "前鎮健康餐推薦｜2027 三多商圈、亞灣、高軟 10 家",
+      h1: "前鎮健康餐推薦：2027 三多商圈、亞灣、高軟 10 家",
+      stores: ["stores/sanduo/index.html"],
+      images: ["qianzhen-salady.webp", "qianzhen-colorbowl.webp", "qianzhen-picnic.webp", "qianzhen-mumu.webp", "qianzhen-yongcui.webp", "qianzhen-shuizhu.webp", "qianzhen-riyang.webp", "qianzhen-jinqing.webp", "qianzhen-huajian.webp"],
+      names: ["SALADY 沙拉蒂 亞灣店", "彩碗 ColorBowl Poke 高雄三多店", "健人餐廚", "野餐，日 健康餐盒 三多店", "MUMU POKE 高軟店", "永萃食養", "水煮食代 三多店", "日樣盒食", "勁請享用健康廚房 正勤店", "花見花開手作餐盒"],
+      faqs: ["前鎮有哪些健康餐可以外送？", "三多商圈、亞灣午餐吃什麼比較清爽？"],
+      address: "三多二路 355-1 號",
+      count: 10,
+    },
+  ];
+  for (const district of districts) {
+    const html = readFileSync(join(dist, `articles/${district.slug}/index.html`), "utf8");
+    for (const bit of [
+      `<title>${district.title}｜健人餐廚</title>`,
+      `<h1>${district.h1}</h1>`,
+      "順序不分排名",
+      "快速看",
+      'class="prose district-article"',
+      'class="article-figure district-photo"',
+      'class="district-faq"',
+      'class="shop-heading"',
+      "<span>地址</span>",
+      'id="shop-1"',
+      'id="shop-3"',
+      `id="shop-${district.count}"`,
+      "適合",
+      "FAQPage",
+      '"@type":"ItemList"',
+      '"itemListOrder":"https://schema.org/ItemListUnordered"',
+      "jianren-bento.webp",
+      "圖片來源",
+      'rel="nofollow noopener"',
+      'class="shop-cards"',
+      "資料查證日期 2026-12-30",
+      "營業資訊以各店公告為準",
+      district.address,
+      ...district.images,
+      ...district.faqs,
+      ...district.names,
+      ...district.stores.map((store) => store.replace("/index.html", "/")),
+    ]) {
+      if (!html.includes(bit)) fail(`${district.label}缺少 ${bit}`);
+    }
+    const cards = [...html.matchAll(/<p class="shop-name">([^<]+)<\/p>/g)].map((match) => match[1]);
+    if (cards.length !== district.count) fail(`${district.label}卡片應為 ${district.count} 家，實際 ${cards.length}`);
+    if (cards[2] !== "健人餐廚") fail(`${district.label}第 3 家應為健人餐廚，實際 ${cards[2] || "無"}`);
+    if (!sitemap.includes(`/articles/${district.slug}/`)) fail(`sitemap 缺少${district.label}`);
+    if (!readFileSync(join(dist, "articles/index.html"), "utf8").includes(district.slug)) fail(`文章列表缺少${district.label}`);
+    if (!readFileSync(join(dist, "llms.txt"), "utf8").includes(`/articles/${district.slug}/`)) fail(`llms.txt 缺少${district.label}`);
+    if (!readFileSync(join(dist, "llms-full.txt"), "utf8").includes(`/articles/${district.slug}/`)) fail(`llms-full.txt 缺少${district.label}`);
+    for (const rel of [...district.stores, "articles/kaohsiung-healthy-meal-recommendation/index.html"]) {
+      if (!readFileSync(join(dist, rel), "utf8").includes(`${district.slug}/`)) fail(`${rel} 缺少${district.label}連結`);
+    }
+    for (const file of district.images) {
+      if (!existsSync(join(dist, "images", file))) fail(`缺少 images/${file}`);
+    }
+    const figures = [...html.matchAll(/<figure class="article-figure district-photo">/g)];
+    if (figures.length !== district.count) fail(`${district.label}應有 ${district.count} 張店家照片，實際 ${figures.length}`);
+    if (html.includes("示意圖")) fail(`${district.label}不應使用示意圖`);
+  }
 }
 {
   const feast = readFileSync(join(dist, "articles/after-feast-reset-guide/index.html"), "utf8");

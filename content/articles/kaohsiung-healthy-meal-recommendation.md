@@ -18,6 +18,8 @@ keywords: 高雄健康餐推薦, 健康餐盒, 健人餐廚, 左營, 新興, 苓
 
 左營想看細一點，巨蛋、龍華市場周邊的店整理在[左營健康餐推薦](/articles/zuoying-healthy-meal/)。
 
+新興可以看[新興健康餐推薦](/articles/xinxing-healthy-meal/)，苓雅可以看[苓雅健康餐推薦](/articles/lingya-healthy-meal/)，三民可以看[三民健康餐推薦](/articles/sanmin-healthy-meal/)，前鎮可以看[前鎮健康餐推薦](/articles/qianzhen-healthy-meal/)。
+
 資料是 2026 年 12 月整理的，菜單和營業時間如果有變動，以店家公告為準。
 
 ## 挑健康餐之前，可以先想三件事
