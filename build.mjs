@@ -1254,6 +1254,7 @@ function homePage(articles, options = {}) {
       <div>
         <h2>品牌文章 <span>Brand Journal</span></h2>
         <ul class="latest">${latest}</ul>
+        <p class="info-more">想依區域慢慢挑店，可以看<a href="${rel(path, HEALTHY_MEAL_PATH)}">2026 高雄健康餐推薦</a>。</p>
         <p class="info-more"><a class="more" href="${rel(path, "/articles/")}">全部文章</a></p>
       </div>
     </section>
@@ -1549,6 +1550,40 @@ function sbPill(href, label, kind, external) {
   const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : "";
   return `<a class="sb-btn sb-${kind}" href="${href}"${attrs}>${label}</a>`;
 }
+const HEALTHY_MEAL_PATH = "/articles/kaohsiung-healthy-meal-recommendation/";
+
+// 高雄門市頁底部延伸閱讀：錨點依店家所在區域變化，避免每頁同一句。
+const KH_MEAL_READMORE = {
+  巨蛋店: (href) => `在巨蛋附近比較幾家店，可以看<a href="${href}">依區域整理的高雄健康餐</a>。`,
+  文自店: (href) => `左營還想看看別家，整理在<a href="${href}">高雄健康餐推薦</a>。`,
+  中正店: (href) => `新興區以外的選擇，可以看<a href="${href}">高雄健康餐盒清單</a>。`,
+  四維店: (href) => `苓雅附近想換口味，可以看<a href="${href}">依區域挑的高雄健康餐盒</a>。`,
+  澄清店: (href) => `三民區還有哪些店可以考慮，看<a href="${href}">高雄健康餐推薦清單</a>。`,
+  榮總店: (href) => `想對照其他區域的店，可以看<a href="${href}">高雄健康餐盒怎麼挑</a>。`,
+  三多店: (href) => `前鎮一帶想多看幾家，整理在<a href="${href}">附近可以參考的高雄健康餐</a>。`,
+  鳳山店: (href) => `鳳山以外的區域，可以看<a href="${href}">2026 高雄健康餐推薦</a>。`,
+};
+
+const ARTICLE_MEAL_READMORE = {
+  "kaohsiung-8-stores": (href) => `想順便比較其他店，可以看<a href="${href}">依區域整理的高雄健康餐</a>。`,
+  "kaohsiung-high-protein-bento": (href) => `除了主菜怎麼挑，也可以看<a href="${href}">高雄健康餐盒清單</a>。`,
+  "kaohsiung-arena-lunch": (href) => `巨蛋附近若想多看幾家，整理在<a href="${href}">高雄健康餐推薦</a>。`,
+};
+
+const GUIDE_MEAL_READMORE = {
+  "kaohsiung-healthy-bento-guide": (href) => `想看高雄還有哪些店，可以看<a href="${href}">依區域整理的高雄健康餐盒</a>。`,
+  "how-to-order-healthy-bento": (href) => `訂之前若還在挑店，可以看<a href="${href}">高雄健康餐推薦</a>。`,
+  "office-worker-lunch-bento-guide": (href) => `若想比較不同區的店，可以看<a href="${href}">高雄健康餐盒怎麼挑</a>。`,
+};
+
+function mealReadMoreBlock(path, sentence) {
+  if (!sentence) return "";
+  return `<aside class="faq-more">
+    <h2>延伸閱讀</h2>
+    <p>${sentence(rel(path, HEALTHY_MEAL_PATH))}</p>
+  </aside>`;
+}
+
 function storeBottomSection(store, path, seo, desc) {
   const label = `健人餐廚（${store.short}）`;
   const address = store.address.replace(/^\d+\s*/, "");
@@ -1567,6 +1602,8 @@ function storeBottomSection(store, path, seo, desc) {
   if (store.facebook) more.push(sbPill(store.facebook, "Facebook 粉專", "line", true));
   if (store.google_review_url) more.push(sbPill(store.google_review_url, "留下評論", "line", true));
   const menuLabel = seo ? `看${escapeHtml(seo.primary)}的菜單` : "看菜單";
+  const mealMore = KH_MEAL_READMORE[store.short];
+  const mealHtml = mealMore ? `<p class="sb-read">${mealMore(rel(path, HEALTHY_MEAL_PATH))}</p>` : "";
   return `<section class="store-bottom" aria-label="${escapeHtml(store.short)}地圖與訂餐">
   <div class="store-bottom-inner">
     ${map}
@@ -1575,6 +1612,7 @@ function storeBottomSection(store, path, seo, desc) {
     ${more.length ? `<div class="sb-grid sb-more">${more.join("")}</div>` : ""}
     ${desc ? `<div class="sb-desc"><h2>Google 商家簡介</h2><p>${escapeHtml(desc)}</p></div>` : ""}
     <div class="sb-grid sb-menu">${sbPill(rel(path, "/menu/"), menuLabel, "line", false)}</div>
+    ${mealHtml}
   </div>
 </section>`;
 }
@@ -1813,7 +1851,7 @@ function menuPage() {
     <figcaption>點圖片可以看大圖。</figcaption>
   </figure>
   ${onlineMenuSections(path)}
-  <p class="info-more">挑餐盒、訂餐的說明：<a href="${rel(path, "/guide/how-to-order-healthy-bento/")}">健康餐盒怎麼訂</a>、<a href="${rel(path, "/guide/office-worker-lunch-bento-guide/")}">上班族健康便當怎麼訂</a>。</p>`;
+  <p class="info-more">挑餐盒、訂餐的說明：<a href="${rel(path, "/guide/how-to-order-healthy-bento/")}">健康餐盒怎麼訂</a>、<a href="${rel(path, "/guide/office-worker-lunch-bento-guide/")}">上班族健康便當怎麼訂</a>。想對照其他店家，可以看<a href="${rel(path, HEALTHY_MEAL_PATH)}">高雄健康餐盒依區域怎麼挑</a>。</p>`;
   const menuLd = {
     "@type": "Menu",
     "@id": `${canonical(path)}#menu`,
@@ -1924,6 +1962,7 @@ function faqPage() {
       <li><a href="${rel(path, "/guide/kaohsiung-healthy-bento-guide/")}">高雄的健康餐盒怎麼選</a></li>
       <li><a href="${rel(path, "/guide/office-worker-lunch-bento-guide/")}">上班族健康便當怎麼訂</a></li>
       <li><a href="${rel(path, "/guide/how-to-order-healthy-bento/")}">健康餐盒怎麼訂：LINE、外送平台、電話</a></li>
+      <li><a href="${rel(path, HEALTHY_MEAL_PATH)}">依區域整理的高雄健康餐</a></li>
       <li><a href="${rel(path, "/guide/")}">全部訂餐指南</a></li>
     </ul>
   </div>`;
@@ -2402,7 +2441,10 @@ function articlesPages(articles) {
         crumbs([{ name: "首頁", path: "/" }, { name: "文章", path: indexPath }]),
       ],
     }),
-    articles[0]?.date || "2026-12-10",
+    articles.reduce((max, article) => {
+      const stamp = article.dateModified || article.date;
+      return stamp > max ? stamp : max;
+    }, articles[0]?.date || "2026-12-10"),
   );
 
   for (const article of articles) {
@@ -2412,6 +2454,11 @@ function articlesPages(articles) {
     const coverPublic = article.cover ? articleCoverPublicPath(article) : "";
     const coverFile = coverPublic ? join(dist, coverPublic.replace(/^\//, "")) : "";
     const coverSize = coverFile && existsSync(coverFile) ? imageSize(coverFile) : null;
+    const modified = article.dateModified || article.date;
+    const updatedLine =
+      article.dateModified && article.dateModified !== article.date
+        ? ` · 更新 <time datetime="${escapeHtml(article.dateModified)}">${escapeHtml(article.dateModified)}</time>`
+        : "";
     writePage(
       path,
       layout({
@@ -2429,17 +2476,19 @@ function articlesPages(articles) {
           : {}),
         body: `<article class="prose">
           <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / <a href="${rel(path, "/articles/")}">文章</a></p>
-          <p class="kicker"><time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time></p>
+          <p class="kicker"><time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time>${updatedLine}</p>
           <h1>${escapeHtml(article.h1 || article.title)}</h1>
           ${coverPublic ? `<figure class="article-hero">${sizedImg(path, coverPublic, article.cover_alt || article.title, ` decoding="async"`)}</figure>` : ""}
           ${bodyHtml}
-        </article>`,
+        </article>
+        ${mealReadMoreBlock(path, ARTICLE_MEAL_READMORE[article.slug])}`,
         graph: [
           {
             "@type": "Article",
             headline: article.h1 || article.title,
             description: article.description,
             datePublished: article.date,
+            dateModified: modified,
             inLanguage: "zh-Hant",
             mainEntityOfPage: canonical(path),
             ...(coverPublic ? { image: canonical(coverPublic) } : {}),
@@ -2456,7 +2505,7 @@ function articlesPages(articles) {
           ]),
         ],
       }),
-      article.date,
+      modified,
     );
   }
 }
@@ -2555,7 +2604,8 @@ function guidePages(guides) {
           <p class="kicker"><time datetime="${escapeHtml(guide.date)}">${escapeHtml(guide.date)}</time></p>
           <h1>${escapeHtml(guide.title)}</h1>
           ${renderMarkdown(guide.body, path)}
-        </article>`,
+        </article>
+        ${mealReadMoreBlock(path, GUIDE_MEAL_READMORE[guide.slug])}`,
         graph: [
           {
             "@type": "Article",

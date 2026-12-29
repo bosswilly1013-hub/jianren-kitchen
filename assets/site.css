@@ -1151,6 +1151,7 @@ h1.store-title .store-area { line-height: 1.45; }
 .sb-desc h2 { font-size: 1.25rem; }
 .sb-menu { margin: 0.8rem 0 0; }
 .sb-menu .sb-btn { font-size: 0.98rem; }
+.sb-read { margin: 1.15rem 0 0; font-size: 0.98rem; line-height: 1.7; }
 @media (min-width: 900px) {
   .store-bottom-inner { padding: 2.4rem 0 3rem; }
 }

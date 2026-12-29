@@ -334,8 +334,11 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
 {
   const rec = readFileSync(join(dist, "articles/kaohsiung-healthy-meal-recommendation/index.html"), "utf8");
   for (const bit of [
-    "<title>高雄健康餐推薦｜6 家健康餐盒，照區域慢慢挑｜健人餐廚</title>",
-    "<h1>高雄健康餐推薦：6 家健康餐盒，照區域慢慢挑</h1>",
+    "<title>2026高雄健康餐推薦｜依區域整理健康餐盒｜健人餐廚</title>",
+    "<h1>2026 高雄健康餐推薦：依區域整理的健康餐盒</h1>",
+    "2026 年 12 月整理。高雄健康餐吃哪家？依區域介紹 6 家仍在營業的健康餐盒",
+    '"dateModified":"2026-12-29"',
+    "更新 <time datetime=\"2026-12-29\">2026-12-29</time>",
     "FAQPage",
     "camarche-kv.webp",
     "camarche-amberjack.webp",
@@ -349,6 +352,31 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
   }
   if (!sitemap.includes("/articles/kaohsiung-healthy-meal-recommendation/")) fail("sitemap 缺少健康餐推薦文章");
   if (!readFileSync(join(dist, "articles/index.html"), "utf8").includes("kaohsiung-healthy-meal-recommendation")) fail("文章列表缺少健康餐推薦");
+  const mealHref = "articles/kaohsiung-healthy-meal-recommendation/";
+  const mealLinkPages = [
+    "index.html",
+    "menu/index.html",
+    "faq/index.html",
+    "stores/judan/index.html",
+    "stores/wenzi/index.html",
+    "stores/zhongzheng/index.html",
+    "stores/siwei/index.html",
+    "stores/chengqing/index.html",
+    "stores/rongzong/index.html",
+    "stores/sanduo/index.html",
+    "stores/fengshan/index.html",
+    "articles/kaohsiung-8-stores/index.html",
+    "articles/kaohsiung-high-protein-bento/index.html",
+    "articles/kaohsiung-arena-lunch/index.html",
+    "guide/kaohsiung-healthy-bento-guide/index.html",
+    "guide/how-to-order-healthy-bento/index.html",
+    "guide/office-worker-lunch-bento-guide/index.html",
+  ];
+  for (const rel of mealLinkPages) {
+    const html = readFileSync(join(dist, rel), "utf8");
+    if (!html.includes("kaohsiung-healthy-meal-recommendation/")) fail(`${rel} 缺少健康餐推薦文章連結`);
+  }
+  if (!home.includes("立即訂餐") || !home.includes("看菜單")) fail("首頁第一屏 CTA 被改掉");
   for (const file of ["images/camarche-kv.webp", "images/camarche-amberjack.webp", "images/camarche-pork.webp"]) {
     if (!existsSync(join(dist, file))) fail(`缺少 ${file}`);
   }
@@ -430,11 +458,29 @@ const exclusive = [
   "高雄團體便當",
   "高雄公司午餐外送",
 ];
+const mealLinkExtras = [
+  join("articles", "index.html"),
+  join("articles", "kaohsiung-healthy-meal-recommendation", "index.html"),
+  join("menu", "index.html"),
+  join("faq", "index.html"),
+  join("stores", "judan", "index.html"),
+  join("stores", "wenzi", "index.html"),
+  join("stores", "zhongzheng", "index.html"),
+  join("stores", "siwei", "index.html"),
+  join("stores", "chengqing", "index.html"),
+  join("stores", "rongzong", "index.html"),
+  join("stores", "sanduo", "index.html"),
+  join("stores", "fengshan", "index.html"),
+  join("articles", "kaohsiung-8-stores", "index.html"),
+  join("articles", "kaohsiung-high-protein-bento", "index.html"),
+  join("articles", "kaohsiung-arena-lunch", "index.html"),
+  join("guide", "kaohsiung-healthy-bento-guide", "index.html"),
+  join("guide", "how-to-order-healthy-bento", "index.html"),
+  join("guide", "office-worker-lunch-bento-guide", "index.html"),
+];
 const exclusiveAllowedExtra = {
-  高雄健康餐: [
-    join("articles", "index.html"),
-    join("articles", "kaohsiung-healthy-meal-recommendation", "index.html"),
-  ],
+  高雄健康餐: mealLinkExtras,
+  高雄健康餐盒: mealLinkExtras,
 };
 for (const phrase of exclusive) {
   // lab/ 試做頁是首頁的 noindex 複本（canonical 指向首頁），不算重複關鍵字頁
