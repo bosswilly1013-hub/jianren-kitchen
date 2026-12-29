@@ -399,6 +399,9 @@ div.ph { display: grid; place-items: center; text-align: center; font-family: va
   font-size: 0.98rem;
 }
 .district-article .shop-card .shop-area { color: var(--ink); }
+.district-article .shop-card .shop-area,
+.district-article .shop-card .shop-note,
+.district-article .shop-card .shop-fit { text-wrap: pretty; }
 .district-article .shop-card span {
   color: var(--terra-deep);
   font-size: 0.8rem;
