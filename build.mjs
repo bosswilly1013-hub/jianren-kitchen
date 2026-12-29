@@ -570,7 +570,7 @@ function mapSrc(store) {
   return `https://maps.google.com/maps?q=${q}&amp;hl=zh-TW&amp;z=16&amp;output=embed`;
 }
 
-function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "", storeHero = false, ogImage = "/images/og-orange-v2.jpg", ogImageAlt = "健·人餐廚 白色笑臉標誌，橘紅色牆面背景", ogImageWidth = "1200", ogImageHeight = "630", ogType = "website" }) {
+function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "", storeHero = false, home = homeLike(path), ogImage = "/images/og-orange-v2.jpg", ogImageAlt = "健·人餐廚 白色笑臉標誌，橘紅色牆面背景", ogImageWidth = "1200", ogImageHeight = "630", ogType = "website" }) {
   const html = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -609,7 +609,7 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
 ${ga4Head()}${head}</head>
-<body class="${homeLike(path) ? "home" : ""}${storeHero ? " store-hero-page" : ""}">
+<body class="${home ? "home" : ""}${storeHero ? " store-hero-page" : ""}">
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">
@@ -2911,32 +2911,24 @@ ${guideLines || "（尚無）"}
   }
   writeFileSync(join(dist, `${config.indexNowKey}.txt`), `${config.indexNowKey}\n`);
 
-  const notFound = `<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>找不到頁面｜健人餐廚</title>
-<meta name="robots" content="noindex">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="icon" href="images/favicon-48.png" type="image/png" sizes="48x48">
-<link rel="icon" href="images/favicon-96.png" type="image/png" sizes="96x96">
-<link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="images/apple-touch-icon.png" sizes="180x180">
-<link rel="manifest" href="site.webmanifest">
-<style>
-  body { margin: 0; background: #2A221C; color: #E6DBCB; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
-  main { width: min(100% - 2rem, 40rem); margin: 4rem auto; }
-  a { color: #E6DBCB; }
-</style>
-</head>
-<body>
-<main><h1>找不到這個頁面</h1><p><a href="index.html">回首頁</a></p></main>
-</body>
-</html>
-`;
+  const notFound = layout({
+    title: "找不到頁面｜健人餐廚",
+    description: "這個網址沒有對應的頁面。",
+    path: "/",
+    home: false,
+    robots: "noindex",
+    canonicalPath: "/",
+    body: `<h1>找不到這個頁面</h1><p><a href="${rel("/", "/")}">回首頁</a></p>`,
+    graph: [
+      orgNode(),
+      {
+        "@type": "WebPage",
+        name: "找不到頁面",
+        description: "這個網址沒有對應的頁面。",
+        url: canonical("/"),
+      },
+    ],
+  });
   writeFileSync(join(dist, "404.html"), notFound);
 }
 
