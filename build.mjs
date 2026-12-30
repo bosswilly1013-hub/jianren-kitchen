@@ -11,6 +11,9 @@ const cssVer = createHash("sha1").update(readFileSync(join(root, "assets/site.cs
 const dist = process.env.DIST_DIR ? join(root, process.env.DIST_DIR) : join(root, "dist");
 const config = JSON.parse(readFileSync(join(root, "site.config.json"), "utf8"));
 const data = JSON.parse(readFileSync(join(root, "data/stores.json"), "utf8"));
+// GA4：環境變數優先，其次 site.config.json。空白時不輸出任何 gtag / G- 標記。
+const GA4_ID = String(process.env.GA4_MEASUREMENT_ID || config.ga4MeasurementId || "").trim();
+const GA4_READY = /^G-[A-Z0-9]+$/.test(GA4_ID);
 
 const SLUG = {
   巨蛋店: "judan",
@@ -77,6 +80,10 @@ function escapeHtml(value) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+function nowrapPhones(value) {
+  return escapeHtml(value).replace(/0\d(?:-\d+)+/g, '<span class="tel-nowrap">$&</span>');
 }
 
 function imageSize(file) {
@@ -167,6 +174,53 @@ function street(store) {
 
 function telHref(phone) {
   return `tel:+886${phone.replace(/^0/, "").replaceAll("-", "")}`;
+}
+
+function isLiffMenuUrl(url) {
+  return typeof url === "string" && /https:\/\/liff\.line\.me\/.+\/menu\/?$/.test(url);
+}
+
+function storeLineHref(store) {
+  return store.line_order_url || store.line_url || "";
+}
+
+function storeLineLabel(store) {
+  if (isLiffMenuUrl(store.line_order_url)) return "LINE 線上點餐";
+  if (storeLineHref(store)) return "加 LINE 詢問／訂餐";
+  return "";
+}
+
+function ga4Head() {
+  if (!GA4_READY) return "";
+  const id = escapeHtml(GA4_ID);
+  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag("js", new Date());
+gtag("config", "${id}");
+</script>
+`;
+}
+
+function trackScript() {
+  return `<script>
+(function () {
+  function send(name) {
+    if (typeof window.gtag === "function") window.gtag("event", name);
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (href.indexOf("tel:") === 0) send("click_phone");
+    else if (/foodpanda\\./i.test(href)) send("click_foodpanda");
+    else if (/ubereats\\./i.test(href)) send("click_ubereats");
+    else if (/lin\\.ee|line\\.me|liff\\.line\\.me/i.test(href)) send("click_line_order");
+  }, true);
+  window.__trackFranchiseSubmit = function () { send("submit_franchise_form"); };
+})();
+</script>`;
 }
 
 function telephone(phone) {
@@ -260,6 +314,8 @@ function publicDesc(store) {
 }
 
 function landmarks(store) {
+  const seo = KH_SEARCH[store.short] || HC_SEARCH[store.short];
+  if (seo?.nearby) return seo.nearby;
   if (store.short === "四維店") return "苓雅四維路商辦區";
   if (store.short === "澄清店") return "澄清醫院";
   return "";
@@ -381,10 +437,10 @@ function homeLike(path) {
   return path === "/" || path === LAB_PATH;
 }
 
-function siteHref(path, href) {
+function siteHref(path, href, home = homeLike(path)) {
   if (href.startsWith("/#")) {
     const hash = href.slice(1);
-    return homeLike(path) ? hash : `${rel(path, "/")}${hash}`;
+    return home ? hash : `${rel(path, "/")}${hash}`;
   }
   return rel(path, href);
 }
@@ -416,17 +472,17 @@ function groupedStoreMenu(path) {
     .join("");
 }
 
-function nav(path) {
+function nav(path, home = homeLike(path)) {
   const item = (href, label) => {
     const current =
-      (href === "/" && path === "/") ||
+      (href === "/" && path === "/" && home) ||
       (href === "/menu/" && path.startsWith("/menu")) ||
       (href === "/story/" && path.startsWith("/story")) ||
       (href === "/news/" && path.startsWith("/news")) ||
       (href === "/faq/" && path.startsWith("/faq")) ||
       (href === "/franchise/" && path.startsWith("/franchise")) ||
       (href === "/articles/" && path.startsWith("/articles"));
-    return `<a href="${siteHref(path, href)}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
+    return `<a href="${siteHref(path, href, home)}"${current ? ' aria-current="page"' : ""}>${label}</a>`;
   };
   const onStore = path.startsWith("/stores") ? ' aria-current="true"' : "";
   return [
@@ -457,7 +513,7 @@ function wheelItems(path) {
   ].join("");
 }
 
-function footer(path) {
+function footer(path, home = homeLike(path)) {
   const pages = [
     ["/", "首頁"],
     ["/menu/", "菜單"],
@@ -467,9 +523,9 @@ function footer(path) {
     ["/articles/", "文章"],
     ["/franchise/", "加盟"],
     ["/group-order/", "團體訂餐"],
-    ["/#order", "線上訂餐"],
+    ["/menu/", "線上訂餐"],
   ]
-    .map(([href, label]) => `<a href="${siteHref(path, href)}">${label}</a>`)
+    .map(([href, label]) => `<a href="${siteHref(path, href, home)}">${label}</a>`)
     .join("");
   return `<footer class="site-footer">
     <div class="wrap foot">
@@ -514,7 +570,7 @@ function mapSrc(store) {
   return `https://maps.google.com/maps?q=${q}&amp;hl=zh-TW&amp;z=16&amp;output=embed`;
 }
 
-function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "", storeHero = false }) {
+function layout({ title, description, path, body, graph, bleed = false, hero = "", robots = "index, follow", canonicalPath = path, head = "", storeHero = false, home = homeLike(path), ogImage = "/images/og-orange-v2.jpg", ogImageAlt = "健·人餐廚 白色笑臉標誌，橘紅色牆面背景", ogImageWidth = "1200", ogImageHeight = "630", ogType = "website" }) {
   const html = `<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -532,22 +588,28 @@ function layout({ title, description, path, body, graph, bleed = false, hero = "
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${canonical(canonicalPath)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${escapeHtml(ogType)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${canonical("/images/og-orange-v2.jpg")}">
+<meta name="twitter:image" content="${canonical(ogImage)}">
 <meta name="theme-color" content="#EBE8E4">
+<link rel="icon" href="${rel(path, "/favicon.ico")}" sizes="any">
+<link rel="icon" href="${rel(path, "/favicon.svg")}" type="image/svg+xml">
 <link rel="icon" href="${rel(path, "/images/favicon-32.png")}" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="${rel(path, "/images/apple-touch-icon.png")}">
-<meta property="og:image" content="${canonical("/images/og-orange-v2.jpg")}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="健·人餐廚 白色笑臉標誌，橘紅色牆面背景">
+<link rel="icon" href="${rel(path, "/images/favicon-48.png")}" type="image/png" sizes="48x48">
+<link rel="icon" href="${rel(path, "/images/favicon-96.png")}" type="image/png" sizes="96x96">
+<link rel="icon" href="${rel(path, "/images/favicon-192.png")}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="${rel(path, "/images/apple-touch-icon.png")}" sizes="180x180">
+<link rel="manifest" href="${rel(path, "/site.webmanifest")}">
+<meta property="og:image" content="${canonical(ogImage)}">
+<meta property="og:image:width" content="${escapeHtml(String(ogImageWidth))}">
+<meta property="og:image:height" content="${escapeHtml(String(ogImageHeight))}">
+<meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}">
 <script>document.documentElement.classList.add("js")</script>
 <link rel="stylesheet" href="${rel(path, "/assets/site.css")}?v=${cssVer}">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="${canonical("/sitemap.xml")}">
 ${jsonScript(graph)}
-${head}</head>
-<body class="${homeLike(path) ? "home" : ""}${storeHero ? " store-hero-page" : ""}">
+${ga4Head()}${head}</head>
+<body class="${home ? "home" : ""}${storeHero ? " store-hero-page" : ""}">
 <a class="skip" href="#main">跳到本文</a>
 <header class="site-header"><div class="wrap bar">
   <a class="brand" href="${rel(path, "/")}">
@@ -555,7 +617,7 @@ ${head}</head>
     <span class="brand-name">健·人餐廚</span>
   </a>
   ${storeHero ? `<button type="button" class="hero-menu" aria-label="開啟選單" aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>` : ""}
-  <nav class="nav" id="site-nav" aria-label="主要">${nav(path)}</nav>
+  <nav class="nav" id="site-nav" aria-label="主要">${nav(path, home)}</nav>
 </div></header>
 ${hero}
 <script>
@@ -832,8 +894,9 @@ ${hero}
 <main id="main">
 ${bleed ? body : `<div class="wrap page">${body}</div>`}
 </main>
-${footer(path)}
+${footer(path, home)}
 <script src="${rel(path, "/assets/bgm.js")}" data-src="${rel(path, "/assets/audio/bgm.mp3")}"><\/script>
+${trackScript()}
 </body>
 </html>
 `;
@@ -883,7 +946,8 @@ function restaurantNode(store) {
       store.ubereats,
     ].filter(Boolean),
     description: [
-      `${displayName(store)}在${localityPhrase(store)}，賣健身餐盒，可外帶。`,
+      `${displayName(store)}在${localityPhrase(store)}，賣健康餐盒，可外帶。`,
+      landmarks(store) ? (/[。！？]$/.test(landmarks(store)) ? landmarks(store) : `${landmarks(store)}。`) : "",
       orderChannels(store).length ? `外送平台有 ${orderChannels(store).join("、")}。` : "",
       `地址 ${store.address}，電話 ${store.phone}。`,
       store.hours_summary
@@ -933,7 +997,7 @@ function orgNode() {
     sameAs: [data.brand.instagram, data.brand.linktree, data.brand.foodpanda_chain].filter(Boolean),
     subOrganization: data.stores.map((store) => ({ "@id": `${canonical(storePath(store))}#restaurant` })),
     description:
-      "健人餐廚，2019 年創立，賣健身餐盒、高蛋白便當和低脂便當。高雄 8 間（左營、三民、苓雅、前鎮、新興、鳳山），新竹市有竹科、馬偕、巨城，竹北成功店是從嘉豐店搬過去的。招牌是炙烤蜜香雞腿，也有舒肥雞胸。",
+      "健人餐廚，2019 年創立，賣健康餐盒、健康餐和高蛋白便當。高雄 8 間（左營、三民、苓雅、前鎮、新興、鳳山），新竹市有竹科、馬偕、巨城，竹北成功店是從嘉豐店搬過去的。招牌是炙烤蜜香雞腿，也有舒肥雞胸。",
   };
 }
 
@@ -965,25 +1029,6 @@ function waves() {
     <path d="M0 26 Q18 16 36 26 T72 26 T108 26 T144 26 T180 26 T216 26 T252 26 T288 26 T324 26 T360 26"/>
     <path d="M0 38 Q18 28 36 38 T72 38 T108 38 T144 38 T180 38 T216 38 T252 38 T288 38 T324 38 T360 38"/>
   </svg>`;
-}
-
-function areaList(path) {
-  const order = ["左營", "新興", "苓雅", "三民", "前鎮", "鳳山", "新竹", "竹北"];
-  const groups = new Map(order.map((label) => [label, []]));
-  for (const store of data.stores) {
-    const label = areaLabel(store);
-    if (!groups.has(label)) groups.set(label, []);
-    groups.get(label).push(store);
-  }
-  return [...groups.entries()]
-    .filter(([, stores]) => stores.length)
-    .map(([label, stores]) => {
-      const links = stores
-        .map((store) => `<a href="${rel(path, storePath(store))}">${escapeHtml(store.short)}</a>`)
-        .join("、");
-      return `<li><span class="area-name">${escapeHtml(label)}</span><span class="area-shops">${links}</span></li>`;
-    })
-    .join("");
 }
 
 // 首頁的常見問題直接用 /faq/ 的同一份內容，問答和 FAQPage 結構化資料都不會和 /faq/ 不一致。
@@ -1055,7 +1100,7 @@ function homePage(articles, options = {}) {
       <p class="sig-tag">${escapeHtml(tag)}</p>
       <h3 class="sig-name">${escapeHtml(name)} <span>${escapeHtml(en)}</span></h3>
       <p class="sig-line">${escapeHtml(line)}</p>
-      <a class="pill pill-order" href="#order">Order / 立即訂購</a>
+      <a class="pill pill-order" href="${rel(path, "/menu/")}">Order / 立即訂購</a>
     </li>`;
   const heroHtml = `
   <section class="hero2 ken-hero" aria-label="健·人餐廚">
@@ -1068,11 +1113,13 @@ function homePage(articles, options = {}) {
     <div class="hero2-copy">
       <p class="eat-well">EAT<br>WELL.</p>
       <p class="live-light">Live Light.</p>
-      <h1 class="hero-zh">每一天，更好的餐盒選擇</h1>
+      <h1 class="hero-zh">高雄健康餐盒，每一天更好的選擇</h1>
       <p class="hero-en">Every day, a better box.</p>
     </div>
-order">線上訂餐</a>
-#order">線上訂餐</a>
+    <div class="hero2-cta">
+      <a class="hero2-cta-primary" href="${rel(path, "/menu/")}">立即訂餐</a>
+      <a class="hero2-cta-secondary" href="${rel(path, "/menu/")}">看菜單</a>
+    </div>
     <div class="ken-fit">
     <nav class="wheel ken-wheel" aria-label="首頁選單">
       <div class="ken-bubble" aria-hidden="true">
@@ -1086,6 +1133,14 @@ order">線上訂餐</a>
     </nav>
     </div>
   </section>`;
+  const faqHtml = homeFaqItems()
+    .map(
+      (item) => `<details>
+          <summary>${escapeHtml(item.q)}</summary>
+          ${faqAnswerHtml(item, path)}
+        </details>`,
+    )
+    .join("\n");
   const body = `
   <div class="home-shell">
     <section class="split-hero split-hero-store">
@@ -1130,42 +1185,32 @@ order">線上訂餐</a>
         ${card(breast, "舒肥", "舒肥雞胸", "Sous Vide Breast", "切片雞胸、蔬菜與飯。", "牛皮紙餐盒裡的切片雞胸、白飯、南瓜、青菜與溏心蛋")}
         ${card(salmonCard, "鮮魚", "鮭魚餐盒", "Salmon Box", "鮭魚、時蔬、溏心蛋與飯。", "牛皮紙餐盒裡的烤鮭魚、白飯、檸檬、時蔬與溏心蛋")}
       </ul>
-      <div class="seo">
-        <p class="seo-title">高雄健身餐・健身餐盒・高蛋白便當</p>
-        <p>減脂餐、低脂便當，也有舒肥雞胸。想少一點澱粉，可以選無飯。配菜每天更換，走<span class="nowrap">少油、少鹽</span>。</p>
-        <p>外送健身餐從下面的店訂。各店頁有 LINE、Foodpanda 或 Uber Eats 連結。</p>
-        <ul class="area-list">${areaList(path)}</ul>
-      </div>
     </section>
-    <section class="split-info">
-      <div>
-        <h2>常見問題 <span>FAQ</span></h2>
-        ${homeFaqItems()
-          .map(
-            (item) => `<details>
-          <summary>${escapeHtml(item.q)}</summary>
-          ${faqAnswerHtml(item, path)}
-        </details>`,
-          )
-          .join("\n")}
+    <section class="home-more">
+      <details class="home-fold">
+        <summary>高雄健身餐・健身餐盒・高蛋白便當</summary>
+        <div class="seo">
+          <p>減脂餐、低脂便當，也有舒肥雞胸。想少一點澱粉，可以選無飯。配菜每天更換，走<span class="nowrap">少油、少鹽</span>。</p>
+          <p>外送健身餐可以看各店頁的 LINE、Foodpanda 或 Uber Eats 連結。</p>
+        </div>
+      </details>
+      <details class="home-fold split-info">
+        <summary>常見問題 <span>FAQ</span></summary>
+        ${faqHtml}
         <p class="info-more"><a class="more" href="${rel(path, "/faq/")}">看全部問答</a></p>
-      </div>
-      <div>
-        <h2>品牌文章 <span>Brand Journal</span></h2>
+      </details>
+      <details class="home-fold">
+        <summary>品牌文章 <span>Brand Journal</span></summary>
         <ul class="latest">${latest}</ul>
+        <p class="info-more">想依區域慢慢挑店，可以看<a href="${rel(path, HEALTHY_MEAL_PATH)}">2026 高雄健康餐推薦</a>。</p>
         <p class="info-more"><a class="more" href="${rel(path, "/articles/")}">全部文章</a></p>
-      </div>
-    </section>
-    <section class="order-band" id="order">
-      <h2>線上訂餐 <span>/ ORDER NOW</span></h2>
-      <p>從頁首「分店」選一家，店頁列出該店的 LINE、Foodpanda 或 Uber Eats。外送部 LINE：@947hibta。公司、團體訂餐每一間門市都可以接，請看<a href="${rel(path, "/group-order/")}">企業餐盒、團體訂餐</a>。</p>
-      <p><a class="pill pill-cream" href="${rel(path, "/menu/")}">看菜單</a></p>
+      </details>
     </section>
   </div>`;
   writePage(
     path,
     layout({
-      title: "高雄健康餐｜健人餐廚・健康餐盒菜單與高雄 8 間門市",
+      title: "高雄健康餐、健康餐盒｜健人餐廚",
       description,
       path,
       body,
@@ -1206,45 +1251,139 @@ order">線上訂餐</a>
 
 const KH_SEARCH = {
   巨蛋店: {
-    title: "高雄巨蛋健康餐盒｜健人餐廚巨蛋店・富民路，可外帶、外送",
-    description: "在巨蛋附近找健康餐盒？健人餐廚巨蛋店在左營區富民路 420 號，招牌炙烤蜜香雞腿餐盒，午餐、晚餐營業，週六公休。可外帶，也能用 LINE、Foodpanda、Uber Eats 訂。",
+    title: "健人餐廚巨蛋店菜單｜左營富民路健康餐",
+    description: "健人餐廚巨蛋店在左營區富民路 420 號，鄰近捷運巨蛋站與高雄巨蛋。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂健康餐。午餐、晚餐營業，週六公休。",
     primary: "高雄巨蛋健康餐盒",
-    intro: "高雄巨蛋健康餐盒可以到健人餐廚巨蛋店，地址在左營區富民路 420 號。左營巨蛋健康便當也是向這間店訂。",
+    h1Area: "左營富民路・近捷運巨蛋站",
+    intro: "高雄巨蛋健康餐盒可以到健人餐廚巨蛋店。店在左營區富民路 420 號，左營巨蛋健康便當也是向這間店訂。附近要找健康餐，可以先看這間的地址和營業時間。",
+    nearby: "鄰近高雄捷運巨蛋站與高雄巨蛋。從富民路過來，用地圖找門牌 420 號即可。",
+    about: "這間是左營巨蛋一帶的門市。招牌是炙烤蜜香雞腿，完整品項在菜單頁。中午 11:00–13:00、晚上 17:00–19:00，週六公休。",
+    order: "要訂巨蛋店，可以用 LINE 線上點餐，或打 07-5560627。外送走 Foodpanda、Uber Eats。先訂再去拿，比較不會碰到午晚餐只開兩小時的空檔。",
+    menuLine: "巨蛋店的餐盒和單點名稱，都在菜單頁。",
   },
   文自店: {
-    title: "左營健康餐盒｜健人餐廚文自店・菜單與訂餐",
+    title: "健人餐廚文自店菜單｜左營重化街健康餐",
+    description: "健人餐廚文自店在左營區重化街 21 號，鄰近捷運生態園區站。週一到週日都有營業。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。",
     primary: "左營健康餐盒",
-    intro: "左營健康餐盒可以到健人餐廚文自店。地址在左營區重化街 21 號（菜公里）。左營區健康便當也是向這間店訂。",
+    h1Area: "左營重化街・近捷運生態園區站",
+    intro: "左營健康餐盒可以到健人餐廚文自店。地址在左營區重化街 21 號（菜公里），左營區健康便當也是向這間店訂。文自店和巨蛋店都在左營，但這間開在重化街巷內。",
+    nearby: "鄰近高雄捷運生態園區站。從博愛路轉進重化街，門牌是 21 號。",
+    about: "文自店週一到週日都營業，時段一樣是中午 11:00–13:00、晚上 17:00–19:00。巨蛋店週六公休時，左營要吃健康餐可以改看這間的時間。",
+    order: "文自店可以加 LINE 詢問或訂餐，電話是 07-3500615。外送有 Foodpanda、Uber Eats。品項名稱先看菜單，再決定要外帶或外送。",
+    menuLine: "文自店要對品項，先打開菜單頁。",
   },
   中正店: {
-    title: "新興區健康餐盒｜健人餐廚中正店・菜單與訂餐",
+    title: "健人餐廚中正店菜單｜新興復興一路健康餐",
+    description: "健人餐廚中正店在新興區復興一路 73 號，鄰近逍遙園與捷運信義國小站。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。週六公休。",
     primary: "新興區健康餐盒",
-    intro: "新興區健康餐盒可以到健人餐廚中正店，地址在新興區復興一路 73 號（成功里）。高雄新興區健康便當也是向這間店訂。",
+    h1Area: "新興復興一路・近逍遙園",
+    intro: "新興區健康餐盒可以到健人餐廚中正店。店在新興區復興一路 73 號（成功里），高雄新興區健康便當也是向這間店訂。Google 地圖店名寫作「健.人餐廚（中正店）」。",
+    nearby: "店就在逍遙園旁邊，也鄰近高雄捷運信義國小站。從美麗島站過來則要再走一段。",
+    about: "中正店服務新興區這一帶。中午 11:00–13:00、晚上 17:00–19:00，週六公休。要找中正店菜單，從這頁連到菜單即可。",
+    order: "中正店可用 LINE 線上點餐，電話 07-2360786。外送有 Foodpanda、Uber Eats。午餐時段短，建議先訂再去復興一路拿。",
+    menuLine: "中正店要看品項，打開菜單頁。",
   },
   四維店: {
-    title: "苓雅區健康餐盒｜健人餐廚四維店・菜單與訂餐",
+    title: "健人餐廚四維店菜單｜苓雅四維二路健康餐",
+    description: "健人餐廚四維店在苓雅區四維二路 94 號，位於四維路商辦區。晚上 16:30 開始營業。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂企業餐盒。",
     primary: "苓雅區健康餐盒",
-    intro: "苓雅區健康餐盒可以到健人餐廚四維店，就在四維二路 94 號（林泉里）。四維二路健康便當指的就是這間店。",
+    h1Area: "苓雅四維二路・商辦區",
+    intro: "苓雅區健康餐盒可以到健人餐廚四維店，就在四維二路 94 號（林泉里）。四維二路健康便當指的就是這間店。Google 地圖店名是「健人餐廚（四維店）企業餐盒」。",
+    nearby: "店在苓雅四維路商辦區，附近多是辦公與住家，適合中午外帶。",
+    about: "四維店晚上從 16:30 開始，比多數高雄門市早半小時。週六公休。公司要訂會議便當，可以直接打這間電話或用 LINE。",
+    order: "四維店可用 LINE 線上點餐，電話 07-7210712。外送有 Foodpanda、Uber Eats。菜單與其他門市大致相同，實際供應以當天為準。",
+    menuLine: "四維店可先看菜單，再決定要不要加訂會議便當。",
   },
   澄清店: {
-    title: "三民區健康餐盒｜健人餐廚澄清店・菜單與訂餐",
+    title: "健人餐廚澄清店菜單｜三民澄清路健康餐",
+    description: "健人餐廚澄清店在三民區澄清路 329 號，Google 商家簡介寫鄰近澄清醫院。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。週六公休。",
     primary: "三民區健康餐盒",
-    intro: "三民區健康餐盒可以到健人餐廚澄清店，店在澄清路 329 號。澄清路健康便當指的就是這間店。",
+    h1Area: "三民澄清路",
+    intro: "三民區健康餐盒可以到健人餐廚澄清店，店在澄清路 329 號。澄清路健康便當指的就是這間店。Google 地圖店名是「健人餐廚（澄清店）醫院便當」。",
+    nearby: "Google 商家簡介寫鄰近澄清醫院。店址在澄清路上，找門牌 329 號即可。",
+    about: "澄清店在三民區澄清路，和榮總店不是同一間。中午 11:00–13:00、晚上 17:00–19:00，週六公休。醫院周邊要訂團體餐，簡介寫可以提前來電。",
+    order: "澄清店可用 LINE 線上點餐，電話 07-3852520。外送有 Foodpanda、Uber Eats。先看菜單再訂，配菜依當天供應。",
+    menuLine: "澄清店的餐盒名稱以菜單頁為準。",
   },
   榮總店: {
-    title: "三民區健康便當｜健人餐廚榮總店・菜單與訂餐",
+    title: "健人餐廚榮總店菜單｜三民鼎中路健康餐",
+    description: "健人餐廚榮總店在三民區鼎中路 773 號，鄰近高雄榮民總醫院。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。週六公休。",
     primary: "三民區健康便當",
-    intro: "三民區健康便當可以到健人餐廚榮總店。店在鼎中路 773 號（鼎盛里）。鼎中路健康餐盒指的就是這間店。",
+    h1Area: "三民鼎中路・近高雄榮總",
+    intro: "三民區健康便當可以到健人餐廚榮總店。店在鼎中路 773 號（鼎盛里），鼎中路健康餐盒指的就是這間店。這間和澄清店都在三民區，但一個在鼎中路、一個在澄清路。",
+    nearby: "鄰近高雄榮民總醫院。從鼎中路找門牌 773 號，文藻外語大學也在同一帶。",
+    about: "榮總店中午 11:00–13:00、晚上 17:00–19:00，週六公休。要找榮總店菜單，從這頁進菜單頁。",
+    order: "榮總店可以加 LINE 詢問或訂餐，電話 07-3509822。外送有 Foodpanda、Uber Eats。現場時段短，建議先訂再去拿。",
+    menuLine: "榮總店要找菜單，從這頁連過去即可。",
   },
   三多店: {
-    title: "前鎮區健康餐盒｜健人餐廚三多店・菜單與訂餐",
+    title: "健人餐廚三多店菜單｜前鎮三多二路健康餐",
+    description: "健人餐廚三多店在前鎮區三多二路 355-1 號。週一到週日都有營業。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂健康餐。",
     primary: "前鎮區健康餐盒",
-    intro: "前鎮區健康餐盒可以到健人餐廚三多店，地址在三多二路 355-1 號（復國里）。三多二路健康便當指的就是這間店。",
+    h1Area: "前鎮三多二路",
+    intro: "前鎮區健康餐盒可以到健人餐廚三多店，地址在三多二路 355-1 號（復國里）。三多二路健康便當指的就是這間店。Google 地圖店名寫作「健人餐廚【三多店】」。",
+    nearby: "店在前鎮區三多二路上，門牌 355-1 號。這一帶是前鎮與苓雅交界附近的住商混合路段，用地圖導航最準。",
+    about: "三多店週一到週日都營業，中午 11:00–13:00、晚上 17:00–19:00。前鎮要找健康餐，可以先看這間的時間和訂餐方式。",
+    order: "三多店可用 LINE 線上點餐，電話 07-3388796。外送有 Foodpanda、Uber Eats。菜單品項以菜單頁為準。",
+    menuLine: "三多店的餐盒清單在菜單頁。",
   },
   鳳山店: {
-    title: "鳳山健康餐盒｜健人餐廚鳳山店・菜單與訂餐",
+    title: "健人餐廚鳳山店菜單｜鳳山自由路健康餐",
+    description: "健人餐廚鳳山店在鳳山區自由路 6 號，鄰近捷運鳳山站。週一至週五營業，中午開到 13:30，週六日公休。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂。",
     primary: "鳳山健康餐盒",
-    intro: "鳳山健康餐盒可以到健人餐廚鳳山店，店在鳳山區自由路 6 號（鎮西里）。鳳山健康便當也是向這間店訂。",
+    h1Area: "鳳山自由路・近捷運鳳山站",
+    intro: "鳳山健康餐盒可以到健人餐廚鳳山店，店在鳳山區自由路 6 號（鎮西里）。鳳山健康便當也是向這間店訂。鳳山店的營業日和高雄其他門市不一樣。",
+    nearby: "店就在高雄捷運鳳山站旁邊，自由路上。從鳳山車站過來也可以用地圖找自由路 6 號。",
+    about: "鳳山店只有週一到週五營業，中午 11:00–13:30、晚上 17:00–19:00，週六、週日公休。中午比其他高雄門市多開半小時。",
+    order: "鳳山店可用 LINE 線上點餐，電話 07-7191141。外送有 Foodpanda、Uber Eats。週末要吃，得改看其他有營業的門市。",
+    menuLine: "鳳山店平日要點什麼，先看菜單。",
+  },
+};
+
+const HC_SEARCH = {
+  竹科店: {
+    title: "健人餐廚竹科店菜單｜新竹光復路一段",
+    description: "健人餐廚竹科店在新竹市東區光復路一段 389 號。週一至週六營業，週日休息。可看菜單，電話 03-579-5228，也能用 Uber Eats 訂。",
+    primary: "新竹竹科健康餐盒",
+    h1Area: "新竹光復路一段",
+    intro: "新竹健康餐盒可以到健人餐廚竹科店。地址在新竹市東區光復路一段 389 號。新竹竹科健康餐盒指的就是這間店。店名是竹科，門牌在光復路一段。",
+    nearby: "店在光復路一段上。新莊車站在同一帶，實際路程以地圖為準。",
+    about: "竹科店週一到週六營業，中午 11:00–13:30、晚上 17:00–19:30，週日休息。新竹要找健康餐，可以先核對這間的電話和時間。",
+    order: "竹科店可打 03-579-5228，外送目前頁面上有 Uber Eats。品項先看菜單，再決定外帶或外送。",
+    menuLine: "竹科店的餐盒名稱看菜單頁。",
+  },
+  馬偕店: {
+    title: "健人餐廚馬偕店菜單｜新竹光復路二段",
+    description: "健人餐廚馬偕店在新竹市東區光復路二段 263 號，鄰近新竹馬偕紀念醫院。週一至週六營業，晚上 16:30 開始。電話 03-575-1518，也可 Uber Eats。",
+    primary: "新竹馬偕健康餐盒",
+    h1Area: "新竹光復路二段・近馬偕醫院",
+    intro: "新竹健康餐盒可以到健人餐廚馬偕店。地址在新竹市東區光復路二段 263 號。新竹馬偕健康餐盒指的就是這間店。這間和竹科店都在光復路，但一個在一段、一個在二段。",
+    nearby: "鄰近新竹馬偕紀念醫院。店在光復路二段，找門牌 263 號即可。",
+    about: "馬偕店週一到週六營業，中午 11:00–13:30、晚上 16:30–19:00，週日休息。晚上開始時間和竹科店不同。",
+    order: "馬偕店電話 03-575-1518，外送可走 Uber Eats。菜單先看品項名稱，供應以門市當天為準。",
+    menuLine: "馬偕店要對品項，打開菜單頁即可。",
+  },
+  巨城店: {
+    title: "健人餐廚巨城店菜單｜新竹民生路",
+    description: "健人餐廚巨城店在新竹市東區民生路 131 號，鄰近遠東巨城購物中心。週一至週六營業，週日休息。電話 03-535-6025，也可 Uber Eats。",
+    primary: "新竹巨城健康餐盒",
+    h1Area: "新竹民生路・近巨城",
+    intro: "新竹健康餐盒可以到健人餐廚巨城店。地址在新竹市東區民生路 131 號。新竹巨城健康餐盒指的就是這間店。巨城店開在民生路，不是在購物中心裡面。",
+    nearby: "鄰近遠東巨城購物中心。從巨城走到民生路 131 號，用地圖看最清楚。",
+    about: "巨城店週一到週五中午 11:00–13:00、晚上 16:30–19:30；週六晚上到 19:00，週日休息。時間和竹科、馬偕店都不完全一樣。",
+    order: "巨城店電話 03-535-6025，外送可走 Uber Eats。要找巨城店菜單，從這頁進菜單頁。",
+    menuLine: "巨城店的餐盒清單在菜單頁。",
+  },
+  成功店: {
+    title: "健人餐廚成功店菜單｜竹北成功一街",
+    description: "健人餐廚成功店在竹北市成功一街 26 號，鄰近遠東百貨竹北店。原為嘉豐店。週一至週六營業，週日休息。電話 03-668-5770，也可 Uber Eats。",
+    primary: "竹北健康餐盒",
+    h1Area: "竹北成功一街・近遠東百貨",
+    intro: "竹北健康餐盒可以到健人餐廚成功店。地址在新竹縣竹北市成功一街 26 號。成功店是從嘉豐店搬過來的，現在營業的是成功店。",
+    nearby: "鄰近遠東百貨竹北店。店在成功一街，門牌 26 號。",
+    about: "成功店週一到週六營業，中午 11:00–13:30、晚上 17:00–19:30，週日休息。竹北要找健康餐，先看這間地址和電話。",
+    order: "成功店電話 03-668-5770，外送可走 Uber Eats。Google 地圖店名仍寫原嘉豐店，找店時認成功一街 26 號即可。",
+    menuLine: "成功店要看餐盒名稱，先打開菜單頁。",
   },
 };
 
@@ -1267,7 +1406,7 @@ const STORE_EYEBROW = {
 };
 
 // 「LINE 線上點餐」：各店 LINE 線上點餐連結（data/stores.json 的 line_order_url）；沒有的店用該店 LINE 官方帳號 line_url；兩個都沒有的店不放這顆按鈕。
-function storeHeroSection(store, path) {
+function storeHeroSection(store, path, seo = null) {
   const slug = cityKey(store) === "新竹" ? "hc" : "kh";
   const word = STORE_HERO_WORD[store.short];
   const eyebrow = STORE_EYEBROW[store.short];
@@ -1276,13 +1415,14 @@ function storeHeroSection(store, path) {
   const poster = rel(path, `/assets/video/store-hero-${slug}-poster.webp`);
   // 影片開始前顯示進場第一格（沒有紙袋），不會先閃出最後的樣子；靜態海報（減少動態用）是進場完成後的畫面
   const first = rel(path, `/assets/video/store-hero-${slug}-first.webp`);
-  const lineUrl = store.line_order_url || store.line_url;
+  const lineUrl = storeLineHref(store);
+  const lineLabel = storeLineLabel(store);
   const address = store.address.replace(/^\d+\s*/, "");
   const label = `健人餐廚（${store.short}）`;
   const alt = `${label}門市主視覺：橘紅色牆面前的大字 ${word}，一隻手提著印有笑臉的橘色紙袋`;
   const pin = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
   const lineBtn = lineUrl
-    ? `<a class="shb shb-line" href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer">LINE 線上點餐</a>`
+    ? `<a class="shb shb-line" href="${escapeHtml(lineUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lineLabel)}</a>`
     : "";
   return `<section class="store-hero" aria-label="${escapeHtml(label)}">
   <div class="store-hero-inner">
@@ -1294,7 +1434,9 @@ function storeHeroSection(store, path) {
     </div>
     <div class="store-hero-info">
       <p class="store-eyebrow"><span class="store-eyebrow-rule" aria-hidden="true"></span><span>${escapeHtml(eyebrow)}</span></p>
-      <h1 class="store-title"><span class="store-brand">健人餐廚</span><span class="store-name">${escapeHtml(store.short)}</span></h1>
+      <h1 class="store-title"><span class="store-brand">健人餐廚</span><span class="store-name">${escapeHtml(store.short)}</span>${
+        seo?.h1Area ? `<span class="store-area">${escapeHtml(seo.h1Area)}</span>` : ""
+      }</h1>
       <div class="store-addr">
         <p class="store-addr-text">${escapeHtml(address)}</p>
         <a class="store-pin" href="${escapeHtml(store.google_maps_place_url)}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖開啟${escapeHtml(label)}">${pin}</a>
@@ -1350,6 +1492,45 @@ function sbPill(href, label, kind, external) {
   const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : "";
   return `<a class="sb-btn sb-${kind}" href="${href}"${attrs}>${label}</a>`;
 }
+const HEALTHY_MEAL_PATH = "/articles/kaohsiung-healthy-meal-recommendation/";
+const ZUOYING_MEAL_PATH = "/articles/zuoying-healthy-meal/";
+
+// 高雄門市頁底部延伸閱讀：錨點依店家所在區域變化，避免每頁同一句。
+const KH_MEAL_READMORE = {
+  巨蛋店: (href) => `在巨蛋附近比較幾家店，可以看<a href="${href}">依區域整理的高雄健康餐</a>。左營這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "zuoying-healthy-meal/")}">左營健康餐推薦</a>。`,
+  文自店: (href) => `左營還想看看別家，整理在<a href="${href}">高雄健康餐推薦</a>。同一區的店也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "zuoying-healthy-meal/")}">左營健康餐推薦</a>。`,
+  中正店: (href) => `新興區以外的選擇，可以看<a href="${href}">高雄健康餐盒清單</a>。新興這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "xinxing-healthy-meal/")}">新興健康餐推薦</a>。`,
+  四維店: (href) => `苓雅附近想換口味，可以看<a href="${href}">依區域挑的高雄健康餐盒</a>。苓雅這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "lingya-healthy-meal/")}">苓雅健康餐推薦</a>。`,
+  澄清店: (href) => `三民區還有哪些店可以考慮，看<a href="${href}">高雄健康餐推薦清單</a>。三民這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "sanmin-healthy-meal/")}">三民健康餐推薦</a>。`,
+  榮總店: (href) => `想對照其他區域的店，可以看<a href="${href}">高雄健康餐盒怎麼挑</a>。鼎中、澄清這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "sanmin-healthy-meal/")}">三民健康餐推薦</a>。`,
+  三多店: (href) => `前鎮一帶想多看幾家，整理在<a href="${href}">附近可以參考的高雄健康餐</a>。三多、亞灣這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "qianzhen-healthy-meal/")}">前鎮健康餐推薦</a>。`,
+  鳳山店: (href) => `鳳山以外的區域，可以看<a href="${href}">2026 高雄健康餐推薦</a>。五甲、文山這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "fengshan-healthy-meal/")}">鳳山健康餐推薦</a>。`,
+  竹科店: (href) => `竹科、光復路這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "hsinchu-east-healthy-meal/")}">新竹東區健康餐推薦</a>。`,
+  馬偕店: (href) => `馬偕、光復路二段這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "hsinchu-east-healthy-meal/")}">新竹東區健康餐推薦</a>。`,
+  巨城店: (href) => `巨城、民生路這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "hsinchu-east-healthy-meal/")}">新竹東區健康餐推薦</a>。`,
+  成功店: (href) => `成功一街這一帶也可以看<a href="${href.replace(/kaohsiung-healthy-meal-recommendation\/?$/, "zhubei-healthy-meal/")}">竹北健康餐推薦</a>。`,
+};
+
+const ARTICLE_MEAL_READMORE = {
+  "kaohsiung-8-stores": (href) => `想順便比較其他店，可以看<a href="${href}">依區域整理的高雄健康餐</a>。`,
+  "kaohsiung-high-protein-bento": (href) => `除了主菜怎麼挑，也可以看<a href="${href}">高雄健康餐盒清單</a>。`,
+  "kaohsiung-arena-lunch": (href) => `巨蛋附近若想多看幾家，整理在<a href="${href}">高雄健康餐推薦</a>。`,
+};
+
+const GUIDE_MEAL_READMORE = {
+  "kaohsiung-healthy-bento-guide": (href) => `想看高雄還有哪些店，可以看<a href="${href}">依區域整理的高雄健康餐盒</a>。`,
+  "how-to-order-healthy-bento": (href) => `訂之前若還在挑店，可以看<a href="${href}">高雄健康餐推薦</a>。`,
+  "office-worker-lunch-bento-guide": (href) => `若想比較不同區的店，可以看<a href="${href}">高雄健康餐盒怎麼挑</a>。`,
+};
+
+function mealReadMoreBlock(path, sentence) {
+  if (!sentence) return "";
+  return `<aside class="faq-more">
+    <h2>延伸閱讀</h2>
+    <p>${sentence(rel(path, HEALTHY_MEAL_PATH))}</p>
+  </aside>`;
+}
+
 function storeBottomSection(store, path, seo, desc) {
   const label = `健人餐廚（${store.short}）`;
   const address = store.address.replace(/^\d+\s*/, "");
@@ -1368,6 +1549,12 @@ function storeBottomSection(store, path, seo, desc) {
   if (store.facebook) more.push(sbPill(store.facebook, "Facebook 粉專", "line", true));
   if (store.google_review_url) more.push(sbPill(store.google_review_url, "留下評論", "line", true));
   const menuLabel = seo ? `看${escapeHtml(seo.primary)}的菜單` : "看菜單";
+  const mealMore = KH_MEAL_READMORE[store.short];
+  const mealHtml = mealMore ? `<p class="sb-read">${mealMore(rel(path, HEALTHY_MEAL_PATH))}</p>` : "";
+  const qaHtml =
+    cityKey(store) === "高雄"
+      ? `<p class="sb-read">外帶時段看<a href="${rel(path, "/articles/kaohsiung-takeout-bento/")}">高雄外帶餐盒怎麼選</a>。公司或活動要一次訂多份，看<a href="${rel(path, "/articles/kaohsiung-group-order-bento/")}">高雄企業團體訂餐、會議便當怎麼訂</a>。</p>`
+      : "";
   return `<section class="store-bottom" aria-label="${escapeHtml(store.short)}地圖與訂餐">
   <div class="store-bottom-inner">
     ${map}
@@ -1376,6 +1563,8 @@ function storeBottomSection(store, path, seo, desc) {
     ${more.length ? `<div class="sb-grid sb-more">${more.join("")}</div>` : ""}
     ${desc ? `<div class="sb-desc"><h2>Google 商家簡介</h2><p>${escapeHtml(desc)}</p></div>` : ""}
     <div class="sb-grid sb-menu">${sbPill(rel(path, "/menu/"), menuLabel, "line", false)}</div>
+    ${mealHtml}
+    ${qaHtml}
   </div>
 </section>`;
 }
@@ -1384,19 +1573,15 @@ function storePage(store) {
   const path = storePath(store);
   const note = hoursNote(store);
   const desc = publicDesc(store);
+  const seo = KH_SEARCH[store.short] || HC_SEARCH[store.short] || null;
+  if (!seo) throw new Error(`缺少搜尋文案：${store.short}`);
   const near = landmarks(store);
   const channels = orderChannels(store);
-  const seo = cityKey(store) === "高雄" ? KH_SEARCH[store.short] : null;
-  if (cityKey(store) === "高雄" && !seo) throw new Error(`缺少高雄搜尋文案：${store.short}`);
-  const description = seo && seo.description
+  const description = seo.description
     ? seo.description
-    : seo
-    ? `${seo.primary}：${displayName(store)}，${store.address}，電話 ${store.phone}。${store.hours_summary}。${
+    : `${seo.primary}：${displayName(store)}，${store.address}，電話 ${store.phone}。${store.hours_summary}。${
         channels.length ? `可看菜單，或用 ${channels.join("、")} 訂。` : ""
-      }營業時間以門市公告為準。`
-    : `${displayName(store)}在${localityPhrase(store)}，地址 ${store.address}，電話 ${store.phone}。健身餐盒、舒肥雞胸可外帶。${
-        channels.length ? `外送可用 ${channels.join("、")}。` : ""
-      }${store.hours_summary ? `${store.hours_summary}。` : ""}`;
+      }營業時間以門市公告為準。`;
   const rows = store.hours
     ? DAYS.map(
         (day) => `<tr><th scope="row">${day}</th><td>${escapeHtml(hourLabel(store.hours[day]))}</td></tr>`,
@@ -1409,7 +1594,10 @@ function storePage(store) {
   ${
     seo
       ? `<h2 class="place">${escapeHtml(seo.primary)}</h2>
-  <p>${escapeHtml(seo.intro)}</p>`
+  <div class="store-copy">
+  <p>${escapeHtml(seo.intro)}</p>
+  ${seo.about ? `<p>${escapeHtml(seo.about)}</p>` : ""}
+  </div>`
       : ""
   }
   ${
@@ -1427,7 +1615,16 @@ function storePage(store) {
     <div><dt>地址</dt><dd>${escapeHtml(store.address)}</dd></div>
     <div><dt>電話</dt><dd><a href="${telHref(store.phone)}">${escapeHtml(store.phone)}</a></dd></div>
   </dl>
-  ${near ? `<h2>附近</h2><p>${escapeHtml(near)}。寫在 Google 商家簡介裡。</p>` : ""}
+  ${near ? `<h2>附近</h2><p>${escapeHtml(near)}</p>` : ""}
+  ${
+    seo?.order
+      ? `<h2>訂餐方式</h2>
+  <div class="store-copy">
+  <p>${nowrapPhones(seo.order)}</p>
+  <p>${escapeHtml(seo.menuLine || "餐盒和單點名稱在菜單頁。")}<a class="nowrap-link" href="${rel(path, "/menu/")}">看菜單</a></p>
+  </div>`
+      : ""
+  }
   <h2>營業時間</h2>
   <p>${escapeHtml(hoursLead)}</p>
   ${rows ? `<table class="hours"><tbody>${rows}</tbody></table>` : ""}
@@ -1436,13 +1633,13 @@ function storePage(store) {
   <h2>地圖</h2>
   <iframe class="map" title="${escapeHtml(displayName(store))}地圖" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${mapSrc(store)}"></iframe>
 </div>`;
-  const body = `${storeHeroSection(store, path)}
+  const body = `${storeHeroSection(store, path, seo)}
 <div class="wrap page">${rest}
   ${storeBottomSection(store, path, seo, desc)}`;
   writePage(
     path,
     layout({
-      title: seo ? seo.title : `${displayName(store)}｜${localityPhrase(store)}健身餐盒、外送`,
+      title: seo.title,
       description,
       path,
       body,
@@ -1454,7 +1651,7 @@ function storePage(store) {
         crumbs([{ name: "首頁", path: "/" }, { name: store.short, path }]),
       ],
     }),
-    "2026-12-14",
+    "2026-12-29",
   );
 }
 
@@ -1494,6 +1691,68 @@ function menuOffers(item) {
 
 const onlineMenu = JSON.parse(readFileSync(join(root, "data/menu_online.json"), "utf8"));
 
+// 價格只收錄店內菜單圖 brand/menu/menu-board.jpg 上清楚可讀、且品名能對上的項目。
+// 餐盒列一般價與會員價；單點欄只標會員價；飲品為圖上標價。對不上或寫時價的品項不標價。
+const MENU_BOARD_PRICES = {
+  炙烤蜜香雞腿: { general: 139, member: 129 },
+  舒肥嫩雞胸: { general: 135, member: 125 },
+  泰式炒打拋: { general: 129, member: 119 },
+  香煎豬里肌: { general: 145, member: 135 },
+  慢烤蒲燒鯛: { general: 145, member: 135 },
+  清炒薑汁燒肉: { general: 139, member: 129 },
+  BBQ醬烤雞腿: { general: 145, member: 135 },
+  五香滷雞腿: { general: 135, member: 125 },
+  舒肥嫩牛排: { general: 229, member: 219 },
+  炙燒鮭魚菲力: { general: 219, member: 209 },
+  健人輕蔬食: { general: 115, member: 105 },
+  "【單】炙烤蜜香雞腿": { member: 65 },
+  "【單】BBQ醬烤雞腿": { member: 70 },
+  "【單】舒肥嫩雞胸": { member: 50 },
+  "【單】泰式炒打拋": { member: 35 },
+  "【單】慢烤蒲燒鯛": { member: 30 },
+  "【單】炙燒鮭魚菲力": { member: 145 },
+  冰心地瓜: { member: 40 },
+  "『瓶裝』東爵醇厚奶": { price: 39 },
+  "『瓶裝』季節果醋飲": { price: 39 },
+  "『瓶裝』無糖高纖豆漿": { price: 45 },
+};
+
+function menuBoardPrice(title) {
+  return MENU_BOARD_PRICES[title] || null;
+}
+
+function menuPriceHtml(title) {
+  const price = menuBoardPrice(title);
+  if (!price) return "";
+  if (price.general != null) {
+    return `<p class="mi-price">NT$ ${price.general}<span>一般</span> · 會員 NT$ ${price.member}</p>`;
+  }
+  if (price.member != null) {
+    return `<p class="mi-price">會員 NT$ ${price.member}</p>`;
+  }
+  return `<p class="mi-price">NT$ ${price.price}</p>`;
+}
+
+function menuPriceOffer(title) {
+  const price = menuBoardPrice(title);
+  if (!price) return undefined;
+  if (price.general != null) {
+    return {
+      "@type": "Offer",
+      priceCurrency: "TWD",
+      price: price.general,
+      description: `店內菜單一般價，會員 NT$ ${price.member}`,
+    };
+  }
+  const amount = price.member != null ? price.member : price.price;
+  return {
+    "@type": "Offer",
+    priceCurrency: "TWD",
+    price: amount,
+    description: price.member != null ? "店內菜單會員價" : "店內菜單標價",
+  };
+}
+
 // 品名換行：括號內容、數字＋單位各自不拆開，只在標點或空白處換行
 function menuItemTitle(title) {
   const parts = title.split(/(【[^】]*】|『[^』]*』|（[^）]*）|\([^)]*\))/).filter(Boolean);
@@ -1519,6 +1778,7 @@ function onlineMenuSections(path) {
           ${src ? sizedImg(path, src, item.title, ` class="mi-photo" loading="lazy" decoding="async"`) : ""}
           <div class="mi-body">
             <h3>${menuItemTitle(item.title)}</h3>
+            ${menuPriceHtml(item.title)}
             ${item.description.length ? `<p>${desc(item.description)}</p>` : ""}
           </div>
         </li>`;
@@ -1536,13 +1796,14 @@ function menuPage() {
   const menuBoard = toWebp("brand/menu/menu-board.jpg", "images/menu-board.webp", 1791);
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 菜單</p>
-  <h1>菜單</h1>
+  <h1>健康餐盒菜單</h1>
+  <p>這份健康餐菜單列出健人餐廚的健康餐盒與單點。招牌是炙烤蜜香雞腿餐盒；想吃清爽一點，可以看舒肥嫩雞胸。高雄舒肥雞胸餐盒是有飯的舒肥嫩雞胸餐盒；舒肥嫩雞胸餐盒（無飯）沒有飯，對應高雄無飯便當。配菜每天更換。卡片上的價格來自店內菜單圖：餐盒標一般價與會員價，單點標會員價；圖上沒有的品項不標價。實際金額以門市為準。</p>
   <figure class="menu-board">
     <a href="${rel(path, menuBoard)}" target="_blank" rel="noopener">${sizedImg(path, menuBoard, "健·人餐廚菜單：首選餐盒、餐盒、蔬食餐盒、單點品項與飲品")}</a>
     <figcaption>點圖片可以看大圖。</figcaption>
   </figure>
   ${onlineMenuSections(path)}
-  <p class="info-more">挑餐盒、訂餐的說明：<a href="${rel(path, "/guide/how-to-order-healthy-bento/")}">健康餐盒怎麼訂</a>、<a href="${rel(path, "/guide/office-worker-lunch-bento-guide/")}">上班族健康便當怎麼訂</a>。</p>`;
+  <p class="info-more">挑餐盒、訂餐的說明：<a href="${rel(path, "/guide/how-to-order-healthy-bento/")}">健康餐盒怎麼訂</a>、<a href="${rel(path, "/guide/office-worker-lunch-bento-guide/")}">上班族健康便當怎麼訂</a>。想對照其他店家，可以看<a href="${rel(path, HEALTHY_MEAL_PATH)}">高雄健康餐盒依區域怎麼挑</a>。</p>`;
   const menuLd = {
     "@type": "Menu",
     "@id": `${canonical(path)}#menu`,
@@ -1559,6 +1820,8 @@ function menuPage() {
           const entry = { "@type": "MenuItem", name: item.title };
           if (item.description.length) entry.description = item.description.join(" ");
           if (item.image) entry.image = canonical(`/${item.image}`);
+          const offer = menuPriceOffer(item.title);
+          if (offer) entry.offers = offer;
           return entry;
         }),
       })),
@@ -1566,8 +1829,8 @@ function menuPage() {
   writePage(
     path,
     layout({
-      title: "高雄健身餐盒｜健人餐廚菜單・舒肥雞胸與無飯",
-      description: "健人餐廚的高雄健身餐盒菜單。舒肥嫩雞胸餐盒是有飯的高雄舒肥雞胸餐盒；舒肥嫩雞胸餐盒（無飯）沒有飯，對應高雄無飯便當。名稱整理自高雄各店 Foodpanda（2026-12-10）。",
+      title: "健康餐盒菜單｜健人餐廚・健康餐與舒肥雞胸",
+      description: "健人餐廚健康餐菜單：炙烤蜜香雞腿、舒肥嫩雞胸、無飯舒肥雞胸等健康餐盒。配菜每天更換，可從高雄、新竹與竹北門市挑選後訂餐。",
       path,
       body,
       graph: [orgNode(), menuLd, crumbs([{ name: "首頁", path: "/" }, { name: "菜單", path }])],
@@ -1651,6 +1914,7 @@ function faqPage() {
       <li><a href="${rel(path, "/guide/kaohsiung-healthy-bento-guide/")}">高雄的健康餐盒怎麼選</a></li>
       <li><a href="${rel(path, "/guide/office-worker-lunch-bento-guide/")}">上班族健康便當怎麼訂</a></li>
       <li><a href="${rel(path, "/guide/how-to-order-healthy-bento/")}">健康餐盒怎麼訂：LINE、外送平台、電話</a></li>
+      <li><a href="${rel(path, HEALTHY_MEAL_PATH)}">依區域整理的高雄健康餐</a></li>
       <li><a href="${rel(path, "/guide/")}">全部訂餐指南</a></li>
     </ul>
   </div>`;
@@ -1686,56 +1950,391 @@ function parseFrontMatter(raw, file) {
   return { meta, body: match[2].trim() };
 }
 
-function inline(text, fromPath) {
+function inline(text, fromPath, externalRel = "noopener noreferrer") {
   let html = escapeHtml(text);
   html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
     const external = href.startsWith("http://") || href.startsWith("https://");
     const url = href.startsWith("/") ? rel(fromPath, href) : href;
-    const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : "";
+    const attrs = external ? ` target="_blank" rel="${externalRel}"` : "";
     return `<a href="${url}"${attrs}>${label}</a>`;
   });
   html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   return html;
 }
 
-function renderMarkdown(markdown, fromPath) {
+const ARTICLE_IMAGES = {
+  "/images/camarche-kv.webp": { src: "brand/articles/camarche-kv.jpg", dest: "images/camarche-kv.webp", maxWidth: 1200 },
+  "/images/camarche-amberjack.webp": { src: "brand/ig/07_p_DeytJPyse8-.jpg", dest: "images/camarche-amberjack.webp", maxWidth: 1200 },
+  "/images/camarche-pork.webp": { src: "brand/ig/09_p_DeyusnzsYkY.jpg", dest: "images/camarche-pork.webp", maxWidth: 1200 },
+  "/images/feast-chicken-bento.webp": { src: "brand/ig/30_p_DaUvQYwxt_h.jpg", dest: "images/feast-chicken-bento.webp", maxWidth: 1200 },
+  "/images/feast-chicken-breast.webp": { src: "brand/menu/items/06-01.jpg", dest: "images/feast-chicken-breast.webp", maxWidth: 1200 },
+  "/images/feast-salmon.webp": { src: "brand/menu/items/07-01.jpg", dest: "images/feast-salmon.webp", maxWidth: 1200 },
+  "/images/after-feast-cover.webp": { src: "brand/articles/after-feast-cover.jpg", dest: "images/after-feast-cover.webp", maxWidth: 1200 },
+  "/images/after-feast-walk.webp": { src: "brand/articles/after-feast-walk.jpg", dest: "images/after-feast-walk.webp", maxWidth: 1200 },
+  "/images/story-food.webp": { src: "brand/story/food.jpg", dest: "images/story-food.webp", maxWidth: 800 },
+  "/images/jianren-bento.webp": { src: "brand/articles/jianren-bento.jpg", dest: "images/jianren-bento.webp", maxWidth: 900 },
+  "/images/zuoying-yixie.webp": { src: "brand/articles/zuoying-yixie.jpg", dest: "images/zuoying-yixie.webp", maxWidth: 900 },
+  "/images/zuoying-shuizhu.webp": { src: "brand/articles/zuoying-shuizhu.jpg", dest: "images/zuoying-shuizhu.webp", maxWidth: 900 },
+  "/images/zuoying-colorbowl.webp": { src: "brand/articles/zuoying-colorbowl.jpg", dest: "images/zuoying-colorbowl.webp", maxWidth: 900 },
+  "/images/zuoying-fago.webp": { src: "brand/articles/zuoying-fago.jpg", dest: "images/zuoying-fago.webp", maxWidth: 900 },
+  "/images/zuoying-mybao.webp": { src: "brand/articles/zuoying-mybao.jpg", dest: "images/zuoying-mybao.webp", maxWidth: 900 },
+  "/images/zuoying-sendu.webp": { src: "brand/articles/zuoying-sendu.jpg", dest: "images/zuoying-sendu.webp", maxWidth: 900 },
+  "/images/zuoying-doujiyan.webp": { src: "brand/articles/zuoying-doujiyan.jpg", dest: "images/zuoying-doujiyan.webp", maxWidth: 900 },
+  "/images/zuoying-caicai.webp": { src: "brand/articles/zuoying-caicai.jpg", dest: "images/zuoying-caicai.webp", maxWidth: 900 },
+  "/images/zuoying-salady.webp": { src: "brand/articles/zuoying-salady.webp", dest: "images/zuoying-salady.webp", maxWidth: 900 },
+  "/images/xinxing-haoqiu.webp": { src: "brand/articles/xinxing-haoqiu.jpg", dest: "images/xinxing-haoqiu.webp", maxWidth: 900 },
+  "/images/xinxing-yinshao.webp": { src: "brand/articles/xinxing-yinshao.jpg", dest: "images/xinxing-yinshao.webp", maxWidth: 900 },
+  "/images/xinxing-aibo.webp": { src: "brand/articles/xinxing-aibo.jpg", dest: "images/xinxing-aibo.webp", maxWidth: 900 },
+  "/images/xinxing-xs.webp": { src: "brand/articles/xinxing-xs.jpg", dest: "images/xinxing-xs.webp", maxWidth: 900 },
+  "/images/xinxing-shuying.webp": { src: "brand/articles/xinxing-shuying.jpg", dest: "images/xinxing-shuying.webp", maxWidth: 900 },
+  "/images/xinxing-dongchi.webp": { src: "brand/articles/xinxing-dongchi.jpg", dest: "images/xinxing-dongchi.webp", maxWidth: 900 },
+  "/images/xinxing-smoko.webp": { src: "brand/articles/xinxing-smoko.jpg", dest: "images/xinxing-smoko.webp", maxWidth: 900 },
+  "/images/xinxing-jinqing.webp": { src: "brand/articles/xinxing-jinqing.jpg", dest: "images/xinxing-jinqing.webp", maxWidth: 900 },
+  "/images/xinxing-lexiang.webp": { src: "brand/articles/xinxing-lexiang.jpg", dest: "images/xinxing-lexiang.webp", maxWidth: 900 },
+  "/images/xinxing-xiabaobao.webp": { src: "brand/articles/xinxing-xiabaobao.jpg", dest: "images/xinxing-xiabaobao.webp", maxWidth: 900 },
+  "/images/lingya-fago.webp": { src: "brand/articles/lingya-fago.jpg", dest: "images/lingya-fago.webp", maxWidth: 900 },
+  "/images/lingya-mumu.webp": { src: "brand/articles/lingya-mumu.jpg", dest: "images/lingya-mumu.webp", maxWidth: 900 },
+  "/images/lingya-pokepoke.webp": { src: "brand/articles/lingya-pokepoke.jpg", dest: "images/lingya-pokepoke.webp", maxWidth: 900 },
+  "/images/lingya-yixie.webp": { src: "brand/articles/lingya-yixie.jpg", dest: "images/lingya-yixie.webp", maxWidth: 900 },
+  "/images/lingya-sendo.webp": { src: "brand/articles/lingya-sendo.jpg", dest: "images/lingya-sendo.webp", maxWidth: 900 },
+  "/images/lingya-suizhucan.webp": { src: "brand/articles/lingya-suizhucan.jpg", dest: "images/lingya-suizhucan.webp", maxWidth: 900 },
+  "/images/lingya-meizizi.webp": { src: "brand/articles/lingya-meizizi.jpg", dest: "images/lingya-meizizi.webp", maxWidth: 900 },
+  "/images/lingya-shiershicui.webp": { src: "brand/articles/lingya-shiershicui.jpg", dest: "images/lingya-shiershicui.webp", maxWidth: 900 },
+  "/images/lingya-kiwi.webp": { src: "brand/articles/lingya-kiwi.jpg", dest: "images/lingya-kiwi.webp", maxWidth: 900 },
+  "/images/lingya-jinqing.webp": { src: "brand/articles/lingya-jinqing.jpg", dest: "images/lingya-jinqing.webp", maxWidth: 900 },
+  "/images/sanmin-honeyblend.webp": { src: "brand/articles/sanmin-honeyblend.jpg", dest: "images/sanmin-honeyblend.webp", maxWidth: 900 },
+  "/images/sanmin-picnic.webp": { src: "brand/articles/sanmin-picnic.jpg", dest: "images/sanmin-picnic.webp", maxWidth: 900 },
+  "/images/sanmin-pokepoke.webp": { src: "brand/articles/sanmin-pokepoke.jpg", dest: "images/sanmin-pokepoke.webp", maxWidth: 900 },
+  "/images/sanmin-mybao.webp": { src: "brand/articles/sanmin-mybao.jpg", dest: "images/sanmin-mybao.webp", maxWidth: 900 },
+  "/images/sanmin-jinqing.webp": { src: "brand/articles/sanmin-jinqing.jpg", dest: "images/sanmin-jinqing.webp", maxWidth: 900 },
+  "/images/sanmin-yuanlai.webp": { src: "brand/articles/sanmin-yuanlai.jpg", dest: "images/sanmin-yuanlai.webp", maxWidth: 900 },
+  "/images/sanmin-leka-dashun.webp": { src: "brand/articles/sanmin-leka-dashun.jpg", dest: "images/sanmin-leka-dashun.webp", maxWidth: 900 },
+  "/images/sanmin-leka-zhonghua.webp": { src: "brand/articles/sanmin-leka-zhonghua.jpg", dest: "images/sanmin-leka-zhonghua.webp", maxWidth: 900 },
+  "/images/sanmin-hehe.webp": { src: "brand/articles/sanmin-hehe.jpg", dest: "images/sanmin-hehe.webp", maxWidth: 900 },
+  "/images/qianzhen-salady.webp": { src: "brand/articles/qianzhen-salady.jpg", dest: "images/qianzhen-salady.webp", maxWidth: 900 },
+  "/images/qianzhen-colorbowl.webp": { src: "brand/articles/qianzhen-colorbowl.jpg", dest: "images/qianzhen-colorbowl.webp", maxWidth: 900 },
+  "/images/qianzhen-picnic.webp": { src: "brand/articles/qianzhen-picnic.jpg", dest: "images/qianzhen-picnic.webp", maxWidth: 900 },
+  "/images/qianzhen-mumu.webp": { src: "brand/articles/qianzhen-mumu.jpg", dest: "images/qianzhen-mumu.webp", maxWidth: 900 },
+  "/images/qianzhen-yongcui.webp": { src: "brand/articles/qianzhen-yongcui.jpg", dest: "images/qianzhen-yongcui.webp", maxWidth: 900 },
+  "/images/qianzhen-shuizhu.webp": { src: "brand/articles/qianzhen-shuizhu.jpg", dest: "images/qianzhen-shuizhu.webp", maxWidth: 900 },
+  "/images/qianzhen-riyang.webp": { src: "brand/articles/qianzhen-riyang.jpg", dest: "images/qianzhen-riyang.webp", maxWidth: 900 },
+  "/images/qianzhen-jinqing.webp": { src: "brand/articles/qianzhen-jinqing.jpg", dest: "images/qianzhen-jinqing.webp", maxWidth: 900 },
+  "/images/qianzhen-huajian.webp": { src: "brand/articles/qianzhen-huajian.jpg", dest: "images/qianzhen-huajian.webp", maxWidth: 900 },
+  "/images/fengshan-jinqing.webp": { src: "brand/articles/fengshan-jinqing.jpg", dest: "images/fengshan-jinqing.webp", maxWidth: 900 },
+  "/images/fengshan-mumu.webp": { src: "brand/articles/fengshan-mumu.jpg", dest: "images/fengshan-mumu.webp", maxWidth: 900 },
+  "/images/fengshan-gagaduck.webp": { src: "brand/articles/fengshan-gagaduck.jpg", dest: "images/fengshan-gagaduck.webp", maxWidth: 900 },
+  "/images/fengshan-proteinbox.webp": { src: "brand/articles/fengshan-proteinbox.jpg", dest: "images/fengshan-proteinbox.webp", maxWidth: 900 },
+  "/images/fengshan-picnic.webp": { src: "brand/articles/fengshan-picnic.jpg", dest: "images/fengshan-picnic.webp", maxWidth: 900 },
+  "/images/fengshan-yinshao.webp": { src: "brand/articles/fengshan-yinshao.jpg", dest: "images/fengshan-yinshao.webp", maxWidth: 900 },
+  "/images/fengshan-pokepoke.webp": { src: "brand/articles/fengshan-pokepoke.jpg", dest: "images/fengshan-pokepoke.webp", maxWidth: 900 },
+  "/images/fengshan-riri.webp": { src: "brand/articles/fengshan-riri.jpg", dest: "images/fengshan-riri.webp", maxWidth: 900 },
+  "/images/fengshan-dongchi.webp": { src: "brand/articles/fengshan-dongchi.jpg", dest: "images/fengshan-dongchi.webp", maxWidth: 900 },
+  "/images/fengshan-shuizhu.webp": { src: "brand/articles/fengshan-shuizhu.jpg", dest: "images/fengshan-shuizhu.webp", maxWidth: 900 },
+  "/images/hsinchu-housekitchen.webp": { src: "brand/articles/hsinchu-housekitchen.jpg", dest: "images/hsinchu-housekitchen.webp", maxWidth: 900 },
+  "/images/hsinchu-colorbowl.webp": { src: "brand/articles/hsinchu-colorbowl.jpg", dest: "images/hsinchu-colorbowl.webp", maxWidth: 900 },
+  "/images/hsinchu-yiyuechu.webp": { src: "brand/articles/hsinchu-yiyuechu.jpg", dest: "images/hsinchu-yiyuechu.webp", maxWidth: 900 },
+  "/images/hsinchu-haloa.webp": { src: "brand/articles/hsinchu-haloa.jpg", dest: "images/hsinchu-haloa.webp", maxWidth: 900 },
+  "/images/hsinchu-wuyou.webp": { src: "brand/articles/hsinchu-wuyou.jpg", dest: "images/hsinchu-wuyou.webp", maxWidth: 900 },
+  "/images/hsinchu-pokepoke-xida.webp": { src: "brand/articles/hsinchu-pokepoke-xida.jpg", dest: "images/hsinchu-pokepoke-xida.webp", maxWidth: 900 },
+  "/images/hsinchu-pokepoke-jinshan.webp": { src: "brand/articles/hsinchu-pokepoke-jinshan.jpg", dest: "images/hsinchu-pokepoke-jinshan.webp", maxWidth: 900 },
+  "/images/hsinchu-feijin-guangfu.webp": { src: "brand/articles/hsinchu-feijin-guangfu.jpg", dest: "images/hsinchu-feijin-guangfu.webp", maxWidth: 900 },
+  "/images/hsinchu-feijin-minsheng.webp": { src: "brand/articles/hsinchu-feijin-minsheng.jpg", dest: "images/hsinchu-feijin-minsheng.webp", maxWidth: 900 },
+  "/images/hsinchu-cfine.webp": { src: "brand/articles/hsinchu-cfine.jpg", dest: "images/hsinchu-cfine.webp", maxWidth: 900 },
+  "/images/zhubei-picnic.webp": { src: "brand/articles/zhubei-picnic.jpg", dest: "images/zhubei-picnic.webp", maxWidth: 900 },
+  "/images/zhubei-cfine.webp": { src: "brand/articles/zhubei-cfine.jpg", dest: "images/zhubei-cfine.webp", maxWidth: 900 },
+  "/images/zhubei-isla.webp": { src: "brand/articles/zhubei-isla.jpg", dest: "images/zhubei-isla.webp", maxWidth: 900 },
+  "/images/zhubei-valofresh.webp": { src: "brand/articles/zhubei-valofresh.jpg", dest: "images/zhubei-valofresh.webp", maxWidth: 900 },
+  "/images/zhubei-pokepoke.webp": { src: "brand/articles/zhubei-pokepoke.jpg", dest: "images/zhubei-pokepoke.webp", maxWidth: 900 },
+  "/images/zhubei-colorbowl.webp": { src: "brand/articles/zhubei-colorbowl.jpg", dest: "images/zhubei-colorbowl.webp", maxWidth: 900 },
+  "/images/zhubei-youfan.webp": { src: "brand/articles/zhubei-youfan.jpg", dest: "images/zhubei-youfan.webp", maxWidth: 900 },
+  "/images/zhubei-feijin.webp": { src: "brand/articles/zhubei-feijin.jpg", dest: "images/zhubei-feijin.webp", maxWidth: 900 },
+  "/images/zhubei-lexin.webp": { src: "brand/articles/zhubei-lexin.jpg", dest: "images/zhubei-lexin.webp", maxWidth: 900 },
+  "/images/zhubei-youfuji.webp": { src: "brand/articles/zhubei-youfuji.jpg", dest: "images/zhubei-youfuji.webp", maxWidth: 900 },
+};
+
+function articleImageKey(src) {
+  if (!src) return "";
+  return src.startsWith("/") ? src : `/${src}`;
+}
+
+function resolveArticleImage(src) {
+  const key = articleImageKey(src);
+  const mapped = ARTICLE_IMAGES[key];
+  if (!mapped) throw new Error(`未知文章圖片：${src}`);
+  return toWebp(mapped.src, mapped.dest, mapped.maxWidth);
+}
+
+function articleCoverPublicPath(article) {
+  if (!article.cover) return "";
+  return resolveArticleImage(article.cover);
+}
+
+function parseMarkdownImage(line) {
+  const match = line.trim().match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+  if (!match) return null;
+  return { alt: match[1], src: match[2], caption: match[3] || "" };
+}
+
+function isMarkdownCaption(line) {
+  const text = line.trim();
+  if (!text) return false;
+  if (parseMarkdownImage(text)) return false;
+  if (text.startsWith("#") || text.startsWith("- ") || /^\d+\.\s+/.test(text) || text.startsWith(":::")) return false;
+  return !/[。！？]$/.test(text);
+}
+
+function articleFigureHtml(fromPath, image, caption, district = false) {
+  const publicPath = resolveArticleImage(image.src);
+  const img = sizedImg(fromPath, publicPath, image.alt, ` loading="lazy" decoding="async"`);
+  const sourceCaption = caption.includes("圖片來源");
+  const cap = caption ? `<figcaption>${inline(caption, fromPath, sourceCaption ? "nofollow noopener" : "noopener noreferrer")}</figcaption>` : "";
+  const figureClass = district ? "article-figure district-photo" : "article-figure";
+  return `<figure class="${figureClass}">${img}${cap}</figure>`;
+}
+
+function shopCardHtml(item, fromPath, district = false) {
+  const dash = item.indexOf(" — ");
+  if (dash === -1) return `<li>${inline(item, fromPath)}</li>`;
+  const left = item.slice(0, dash);
+  const note = item.slice(dash + 3);
+  const pipe = left.lastIndexOf("｜");
+  if (pipe === -1) return `<li>${inline(item, fromPath)}</li>`;
+  const name = left.slice(0, pipe);
+  const area = left.slice(pipe + 1);
+  const fitAt = note.indexOf("｜");
+  const feature = fitAt === -1 ? note : note.slice(0, fitAt);
+  const fit = fitAt === -1 ? "" : note.slice(fitAt + 1);
+  if (!district) {
+    const fitHtml = fit ? `<p class="shop-fit"><span>適合</span>${inline(fit, fromPath)}</p>` : "";
+    const featureLabel = fit ? "<span>特色</span>" : "";
+    return `<li class="shop-card"><p class="shop-name">${inline(name, fromPath)}</p><p class="shop-area">${inline(area, fromPath)}</p><p class="shop-note">${featureLabel}${inline(feature, fromPath)}</p>${fitHtml}</li>`;
+  }
+  const fitHtml = fit ? `<p class="shop-fit"><span>適合</span>${inline(fit, fromPath)}</p>` : "";
+  return `<li class="shop-card"><p class="shop-name">${inline(name, fromPath)}</p><p class="shop-area"><span>地址</span>${inline(area, fromPath)}</p><p class="shop-note"><span>特色</span>${inline(feature, fromPath)}</p>${fitHtml}</li>`;
+}
+
+function articleHeadingId(text) {
+  const shop = text.match(/^(\d+)\.\s/);
+  if (shop) return `shop-${shop[1]}`;
+  if (text === "快速看") return "quick";
+  if (text === "怎麼挑") return "how-to-pick";
+  if (text === "常見問題") return "faq";
+  return "";
+}
+
+function isMarkdownTableRow(line) {
+  const text = line.trim();
+  return text.startsWith("|") && text.endsWith("|") && text.length > 2;
+}
+
+function isMarkdownTableSep(line) {
+  return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line.trim());
+}
+
+function splitMarkdownTableRow(line) {
+  return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+}
+
+function markdownTableHtml(rows, fromPath) {
+  if (rows.length < 2) return "";
+  const head = splitMarkdownTableRow(rows[0]);
+  const bodyRows = rows.slice(1).filter((row) => !isMarkdownTableSep(row)).map(splitMarkdownTableRow);
+  const thead = `<thead><tr>${head.map((cell) => `<th>${inline(cell, fromPath)}</th>`).join("")}</tr></thead>`;
+  const tbody = `<tbody>${bodyRows
+    .map((cells) => `<tr>${cells.map((cell) => `<td>${inline(cell, fromPath)}</td>`).join("")}</tr>`)
+    .join("")}</tbody>`;
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="對照表"><table>${thead}${tbody}</table></div>`;
+}
+
+function renderMarkdown(markdown, fromPath, district = false) {
   const lines = markdown.replaceAll("\r\n", "\n").split("\n");
   let html = "";
   let paragraph = [];
   let list = [];
+  let listKind = "ul";
+  let inFaq = false;
+  let faqOpen = false;
   const flushParagraph = () => {
     if (!paragraph.length) return;
-    html += `<p>${inline(paragraph.join(" "), fromPath)}</p>\n`;
+    const text = inline(paragraph.join(" "), fromPath);
+    if (district && faqOpen) html += `<p>${text}</p>\n</section>\n`;
+    else html += `<p>${text}</p>\n`;
+    if (district && faqOpen) faqOpen = false;
     paragraph = [];
   };
   const flushList = () => {
     if (!list.length) return;
-    html += `<ul>\n${list.map((item) => `<li>${inline(item, fromPath)}</li>`).join("\n")}\n</ul>\n`;
+    const shopCards = listKind === "ul" && list.every((item) => item.includes("｜") && item.includes(" — "));
+    const quickLook = listKind === "ol" && list.every((item) => item.includes("](#shop-"));
+    if (shopCards) {
+      html += `<ul class="shop-cards">\n${list.map((item) => shopCardHtml(item, fromPath, district)).join("\n")}\n</ul>\n`;
+    } else if (quickLook) {
+      html += `<ol class="quick-look">\n${list.map((item) => `<li>${inline(item, fromPath)}</li>`).join("\n")}\n</ol>\n`;
+    } else {
+      const tag = listKind === "ol" ? "ol" : "ul";
+      html += `<${tag}>\n${list.map((item) => `<li>${inline(item, fromPath)}</li>`).join("\n")}\n</${tag}>\n`;
+    }
     list = [];
+    listKind = "ul";
   };
-  for (const line of lines) {
+  const takeCaption = (index, preset) => {
+    if (preset) return { caption: preset, next: index };
+    let cursor = index;
+    while (cursor < lines.length && lines[cursor].trim() === "") cursor += 1;
+    if (cursor < lines.length && isMarkdownCaption(lines[cursor])) {
+      return { caption: lines[cursor].trim(), next: cursor + 1 };
+    }
+    return { caption: "", next: index };
+  };
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const trimmed = line.trim();
+    if (trimmed === ":::pair") {
+      flushParagraph();
+      flushList();
+      const figures = [];
+      i += 1;
+      while (i < lines.length && lines[i].trim() !== ":::") {
+        const image = parseMarkdownImage(lines[i]);
+        if (image) {
+          const taken = takeCaption(i + 1, image.caption);
+          figures.push(articleFigureHtml(fromPath, image, taken.caption, district));
+          i = taken.next - 1;
+        }
+        i += 1;
+      }
+      html += `<div class="article-pair">\n${figures.join("\n")}\n</div>\n`;
+      continue;
+    }
+    const image = parseMarkdownImage(line);
+    if (image) {
+      flushParagraph();
+      flushList();
+      const taken = takeCaption(i + 1, image.caption);
+      html += `${articleFigureHtml(fromPath, image, taken.caption, district)}\n`;
+      i = taken.next - 1;
+      continue;
+    }
+    if (isMarkdownTableRow(line) || isMarkdownTableSep(line)) {
+      flushParagraph();
+      flushList();
+      const rows = [];
+      while (i < lines.length && (isMarkdownTableRow(lines[i]) || isMarkdownTableSep(lines[i]))) {
+        rows.push(lines[i]);
+        i += 1;
+      }
+      html += `${markdownTableHtml(rows, fromPath)}\n`;
+      i -= 1;
+      continue;
+    }
     if (line.startsWith("### ")) {
       flushParagraph();
       flushList();
-      html += `<h3>${inline(line.slice(4), fromPath)}</h3>\n`;
+      if (district && inFaq) {
+        if (faqOpen) html += `</section>\n`;
+        html += `<section class="district-faq"><h3>${inline(line.slice(4), fromPath)}</h3>\n`;
+        faqOpen = true;
+      } else {
+        html += `<h3>${inline(line.slice(4), fromPath)}</h3>\n`;
+      }
     } else if (line.startsWith("## ")) {
       flushParagraph();
       flushList();
-      html += `<h2>${inline(line.slice(3), fromPath)}</h2>\n`;
+      if (faqOpen) {
+        html += `</section>\n`;
+        faqOpen = false;
+      }
+      const heading = line.slice(3);
+      inFaq = heading === "常見問題";
+      const id = articleHeadingId(heading);
+      const shop = heading.match(/^(\d+)\.\s/);
+      const headingClass = district && shop ? ` class="shop-heading"` : "";
+      html += `<h2${id ? ` id="${id}"` : ""}${headingClass}>${inline(heading, fromPath)}</h2>\n`;
     } else if (line.startsWith("- ")) {
       flushParagraph();
+      if (list.length && listKind !== "ul") flushList();
+      listKind = "ul";
       list.push(line.slice(2));
-    } else if (line.trim() === "") {
+    } else if (/^\d+\.\s+/.test(line)) {
+      flushParagraph();
+      if (list.length && listKind !== "ol") flushList();
+      listKind = "ol";
+      list.push(line.replace(/^\d+\.\s+/, ""));
+    } else if (trimmed === "") {
       flushParagraph();
       flushList();
     } else {
       flushList();
-      paragraph.push(line.trim());
+      paragraph.push(trimmed);
     }
   }
   flushParagraph();
   flushList();
+  if (faqOpen) html += `</section>\n`;
   return html;
+}
+
+function articleFaqs(markdown) {
+  const start = markdown.search(/^## 常見問題\s*$/m);
+  if (start === -1) return [];
+  const rest = markdown.slice(start).replace(/^## 常見問題\s*/, "");
+  const section = rest.split(/^## /m)[0];
+  const faqs = [];
+  const blocks = section.split(/^### /m).slice(1);
+  for (const block of blocks) {
+    const lines = block.split("\n");
+    const q = lines[0].trim();
+    const answerLines = [];
+    for (const line of lines.slice(1)) {
+      if (!line.trim()) {
+        if (answerLines.length) break;
+        continue;
+      }
+      answerLines.push(line.trim());
+    }
+    const a = answerLines.join("");
+    if (q && a) faqs.push({ q, a });
+  }
+  return faqs;
+}
+
+// 各區健康餐推薦：總覽清單寫成「店名｜區域 — 一句特色」，會變成卡片，並輸出 ItemList。
+function articleShopList(markdown) {
+  const lines = markdown.replaceAll("\r\n", "\n").split("\n");
+  const names = [];
+  let list = [];
+  const flush = () => {
+    if (list.length && list.every((item) => item.includes("｜") && item.includes(" — "))) {
+      for (const item of list) {
+        const dash = item.indexOf(" — ");
+        const left = item.slice(0, dash);
+        const pipe = left.lastIndexOf("｜");
+        names.push((pipe === -1 ? left : left.slice(0, pipe)).trim());
+      }
+    }
+    list = [];
+  };
+  for (const line of lines) {
+    if (line.startsWith("- ")) list.push(line.slice(2));
+    else flush();
+  }
+  flush();
+  return names;
+}
+
+function itemListLd(path, names) {
+  return {
+    "@type": "ItemList",
+    "@id": `${canonical(path)}#list`,
+    name: "店家列表",
+    numberOfItems: names.length,
+    itemListOrder: "https://schema.org/ItemListUnordered",
+    itemListElement: names.map((name, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name,
+    })),
+  };
 }
 
 function loadArticles() {
@@ -1850,7 +2449,7 @@ function newsPage() {
       <div><h3>南區</h3><ul>${names(south)}</ul></div>
       <div><h3>北區</h3><ul>${names(north)}</ul></div>
     </div>
-    <p><a href="${rel(path, "/#order")}">線上訂餐</a></p>
+    <p><a href="${rel(path, "/menu/")}">線上訂餐</a></p>
   </article>
   ${michelin}`;
   writePage(
@@ -1945,7 +2544,7 @@ function articlesPages(articles) {
   const indexPath = "/articles/";
   const cardOf = (article) => {
     const path = `/articles/${article.slug}/`;
-    const cover = toWebp("brand/articles/camarche-kv.jpg", article.cover, 1200);
+    const cover = articleCoverPublicPath(article);
     return `<li class="cite-card own-card">
           <figure class="cite-photo"><a href="${rel(indexPath, path)}">${sizedImg(indexPath, cover, article.cover_alt || article.title, ` decoding="async"`)}</a></figure>
           <p class="cite-meta"><span class="cite-source">健人餐廚</span> · <time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time></p>
@@ -1975,7 +2574,7 @@ function articlesPages(articles) {
     indexPath,
     layout({
       title: "健人餐廚文章｜門市介紹、聯名企劃、部落客報導",
-      description: "健人餐廚的短文。新的一篇只要加一個 Markdown 或 HTML 檔。",
+      description: "健人餐廚的文章：門市介紹、聯名企劃、健康餐盒與訂餐相關短文，以及部落客報導摘要。",
       path: indexPath,
       body: `<p class="crumb"><a href="${rel(indexPath, "/")}">首頁</a> / 文章</p>
         <h1>文章</h1>
@@ -1992,38 +2591,65 @@ function articlesPages(articles) {
         crumbs([{ name: "首頁", path: "/" }, { name: "文章", path: indexPath }]),
       ],
     }),
-    articles[0]?.date || "2026-12-10",
+    articles.reduce((max, article) => {
+      const stamp = article.dateModified || article.date;
+      return stamp > max ? stamp : max;
+    }, articles[0]?.date || "2026-12-10"),
   );
 
   for (const article of articles) {
     const path = `/articles/${article.slug}/`;
-    const bodyHtml = article.isHtml ? article.body : renderMarkdown(article.body, path);
+    const district = article.layout === "district";
+    const bodyHtml = article.isHtml ? article.body : renderMarkdown(article.body, path, district);
+    const faqs = article.isHtml ? [] : articleFaqs(article.body);
+    const shops = article.isHtml ? [] : articleShopList(article.body);
+    const coverPublic = article.cover ? articleCoverPublicPath(article) : "";
+    const coverFile = coverPublic ? join(dist, coverPublic.replace(/^\//, "")) : "";
+    const coverSize = coverFile && existsSync(coverFile) ? imageSize(coverFile) : null;
+    const modified = article.dateModified || article.date;
+    const updatedLine =
+      article.dateModified && article.dateModified !== article.date
+        ? ` · 更新 <time datetime="${escapeHtml(article.dateModified)}">${escapeHtml(article.dateModified)}</time>`
+        : "";
     writePage(
       path,
       layout({
         title: `${article.title}｜健人餐廚`,
         description: article.description,
         path,
-        body: `<article class="prose">
+        ogType: "article",
+        ...(coverPublic
+          ? {
+              ogImage: coverPublic,
+              ogImageAlt: article.cover_alt || article.title,
+              ogImageWidth: coverSize?.w || 1200,
+              ogImageHeight: coverSize?.h || 630,
+            }
+          : {}),
+        body: `<article class="prose${district ? " district-article" : ""}">
           <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / <a href="${rel(path, "/articles/")}">文章</a></p>
-          <p class="kicker"><time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time></p>
-          <h1>${escapeHtml(article.title)}</h1>
-          ${article.cover ? `<figure class="article-hero">${sizedImg(path, toWebp("brand/articles/camarche-kv.jpg", article.cover, 1200), article.cover_alt || article.title, ` decoding="async"`)}</figure>` : ""}
+          <p class="kicker"><time datetime="${escapeHtml(article.date)}">${escapeHtml(article.date)}</time>${updatedLine}</p>
+          <h1>${escapeHtml(article.h1 || article.title)}</h1>
+          ${coverPublic ? `<figure class="article-hero${district ? " district-photo" : ""}">${sizedImg(path, coverPublic, article.cover_alt || article.title, ` decoding="async"`)}</figure>` : ""}
           ${bodyHtml}
-        </article>`,
+        </article>
+        ${mealReadMoreBlock(path, ARTICLE_MEAL_READMORE[article.slug])}`,
         graph: [
           {
             "@type": "Article",
-            headline: article.title,
+            headline: article.h1 || article.title,
             description: article.description,
             datePublished: article.date,
+            dateModified: modified,
             inLanguage: "zh-Hant",
             mainEntityOfPage: canonical(path),
-            ...(article.cover ? { image: canonical(`/${article.cover}`) } : {}),
+            ...(coverPublic ? { image: canonical(coverPublic) } : {}),
             ...(article.keywords ? { keywords: article.keywords } : {}),
             author: { "@type": "Organization", name: "健人餐廚", url: canonical("/") },
             publisher: { "@id": `${canonical("/")}#organization` },
           },
+          ...(faqs.length ? [faqLd(path, faqs)] : []),
+          ...(shops.length ? [itemListLd(path, shops)] : []),
           orgNode(),
           crumbs([
             { name: "首頁", path: "/" },
@@ -2032,7 +2658,7 @@ function articlesPages(articles) {
           ]),
         ],
       }),
-      article.date,
+      modified,
     );
   }
 }
@@ -2051,6 +2677,14 @@ function articleRedirects() {
 <title>文章已移至新網址｜健人餐廚</title>
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="${target}">
+<link rel="icon" href="${rel(from, "/favicon.ico")}" sizes="any">
+<link rel="icon" href="${rel(from, "/favicon.svg")}" type="image/svg+xml">
+<link rel="icon" href="${rel(from, "/images/favicon-32.png")}" type="image/png" sizes="32x32">
+<link rel="icon" href="${rel(from, "/images/favicon-48.png")}" type="image/png" sizes="48x48">
+<link rel="icon" href="${rel(from, "/images/favicon-96.png")}" type="image/png" sizes="96x96">
+<link rel="icon" href="${rel(from, "/images/favicon-192.png")}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="${rel(from, "/images/apple-touch-icon.png")}" sizes="180x180">
+<link rel="manifest" href="${rel(from, "/site.webmanifest")}">
 <meta http-equiv="refresh" content="0; url=${target}">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","url":"${target}","name":"健人餐廚 × 米其林指南推薦餐廳 Ça marche 薩瑪聯名"}</script>
 <link rel="stylesheet" href="${rel(from, "/assets/site.css")}?v=${cssVer}">
@@ -2131,7 +2765,8 @@ function guidePages(guides) {
           <p class="kicker"><time datetime="${escapeHtml(guide.date)}">${escapeHtml(guide.date)}</time></p>
           <h1>${escapeHtml(guide.title)}</h1>
           ${renderMarkdown(guide.body, path)}
-        </article>`,
+        </article>
+        ${mealReadMoreBlock(path, GUIDE_MEAL_READMORE[guide.slug])}`,
         graph: [
           {
             "@type": "Article",
@@ -2256,7 +2891,7 @@ ${ordering}
 ## 頁面
 
 - [首頁](${canonical("/")})：高雄健康餐、健康餐盒菜單、高雄 8 間門市
-- [菜單](${canonical("/menu/")})：高雄健身餐盒、舒肥雞胸與無飯
+- [菜單](${canonical("/menu/")})：健康餐盒菜單、舒肥雞胸與無飯
 - [品牌故事](${canonical("/story/")})：2019 年在高雄創立，以及目前的店
 - [最新消息](${canonical("/news/")})：2019–2026 歡慶 7 週年
 - [問答](${canonical("/faq/")})：健身餐盒在哪裡買、減脂便當、外送、分店數
@@ -2325,24 +2960,24 @@ ${guideLines || "（尚無）"}
   }
   writeFileSync(join(dist, `${config.indexNowKey}.txt`), `${config.indexNowKey}\n`);
 
-  const notFound = `<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>找不到頁面｜健人餐廚</title>
-<meta name="robots" content="noindex">
-<style>
-  body { margin: 0; background: #2A221C; color: #E6DBCB; font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; }
-  main { width: min(100% - 2rem, 40rem); margin: 4rem auto; }
-  a { color: #E6DBCB; }
-</style>
-</head>
-<body>
-<main><h1>找不到這個頁面</h1><p><a href="index.html">回首頁</a></p></main>
-</body>
-</html>
-`;
+  const notFound = layout({
+    title: "找不到頁面｜健人餐廚",
+    description: "這個網址沒有對應的頁面。",
+    path: "/",
+    home: false,
+    robots: "noindex",
+    canonicalPath: "/",
+    body: `<h1>找不到這個頁面</h1><p><a href="${rel("/", "/")}">回首頁</a></p>`,
+    graph: [
+      orgNode(),
+      {
+        "@type": "WebPage",
+        name: "找不到頁面",
+        description: "這個網址沒有對應的頁面。",
+        url: canonical("/"),
+      },
+    ],
+  });
   writeFileSync(join(dist, "404.html"), notFound);
 }
 
@@ -2369,7 +3004,7 @@ const FRANCHISE_FORM = {
   },
 };
 
-// 加盟篩選題（2026-12-11 依 Willy 指示加入，單選、必填）。順序同試算表欄位。
+// 加盟篩選題（單選、選填）。順序同試算表欄位。
 const FRANCHISE_QUESTIONS = [
   { key: "funds", label: "預計可投入資金", options: ["50 萬以下", "50–100 萬", "100–200 萬", "200 萬以上"] },
   { key: "timing", label: "預計多久開店", options: ["3 個月內", "半年內", "一年內", "還在了解"] },
@@ -2383,23 +3018,52 @@ function franchisePage() {
   const f = FRANCHISE_FORM.fields;
   const questions = FRANCHISE_QUESTIONS.map(
     (q) => `    <fieldset class="fr-row fr-q" id="fr-${q.key}" aria-describedby="fr-${q.key}-err">
-      <legend>${q.label} <span class="fr-req">必填</span></legend>
+      <legend>${q.label} <span class="fr-opt">選填</span></legend>
       <div class="fr-opts">
 ${q.options
   .map(
-    (opt, i) => `        <label class="fr-opt-item"><input type="radio" name="${f[q.key]}" value="${escapeHtml(opt)}" required${i === 0 ? ` id="fr-${q.key}-0"` : ""}> <span>${opt}</span></label>`,
+    (opt, i) => `        <label class="fr-opt-item"><input type="radio" name="${f[q.key]}" value="${escapeHtml(opt)}"${i === 0 ? ` id="fr-${q.key}-0"` : ""}> <span>${opt}</span></label>`,
   )
   .join("\n")}
       </div>
       <p class="fr-err" id="fr-${q.key}-err" data-for="fr-${q.key}" role="alert"></p>
     </fieldset>`,
   ).join("\n");
+  const faqs = franchiseFaqEntries();
+  const faqHtml = faqs
+    .map(
+      (item) => `<section class="faq-item">
+      <h2>${escapeHtml(item.q)}</h2>
+      ${faqAnswerHtml(item, path)}
+    </section>`,
+    )
+    .join("\n");
   const body = `
-  <div class="wrap page">
+  <div class="wrap page fr-intro">
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 加盟</p>
+  <h1>健人餐廚加盟</h1>
+  <p>想了解健人餐廚加盟、健康餐盒加盟，或把餐飲加盟創業當成下一步，可以先在這頁留下資料。目前開放的是高雄地區的加盟洽詢。我們會主動與您聯繫。</p>
+  <p class="fr-jump-wrap"><a class="sb-btn sb-fill fr-jump" href="#franchise-form">填寫加盟資料</a></p>
+  <div class="reading">
+    <h2>品牌簡介</h2>
+    <p>健人餐廚是一個為了爸爸的品牌，2019 年在高雄創立。店名給三種人：健康的人、健身的人、健忘的人。標語是「${escapeHtml(data.brand.slogan)}」</p>
+    <p>品牌做的是健康餐盒，主打少油、少鹽，招牌是炙烤蜜香雞腿，也有舒肥雞胸。餐盒以舒肥和炙烤為主。高雄現在有 8 間店：巨蛋、中正、四維、澄清、文自、榮總、三多、鳳山。新竹市有竹科店、馬偕店、巨城店。竹北的成功店，是從原來的嘉豐店搬過去的。</p>
+    <p>各店也接企業、團體、會議便當。更多品牌由來，可以看<a href="${rel(path, "/story/")}">品牌故事</a>；餐點名稱在<a href="${rel(path, "/menu/")}">健康餐盒菜單</a>。</p>
+    <h2>加盟洽詢流程</h2>
+    <ol class="fr-steps">
+      <li>留資料：在下方表單填寫姓名、手機。預計可投入資金、開店時程、店面、餐飲經驗和經營方式可以選填。</li>
+      <li>專人聯繫：我們收到資料後，會主動與您聯繫。</li>
+      <li>條件與商圈評估：依您留下的區域、資金準備和開店條件，一起看是否適合再往下談。</li>
+      <li>深入了解：若雙方都想繼續，再安排更完整的說明。</li>
+    </ol>
+    <h2>總部這邊可以先說明的事</h2>
+    <p>這一頁能先公開的，是品牌目前的樣子：健康餐盒菜單、高雄與新竹、竹北的門市，以及各店既有的外帶、外送和團體訂餐方式。合作條件、開店準備和後續怎麼配合，本頁不寫成固定方案，會在專人聯繫時依您的狀況說明。</p>
+    <h2>適合先來了解的人</h2>
+    <p>如果您認同健康飲食，也想把日常健康餐盒做好，可以先留下資料。預計可投入資金可選 50 萬以下、50–100 萬、100–200 萬、200 萬以上，用來了解目前的準備程度，這一題可以選填。有沒有自己開過店、能不能全職親自顧店，都可以照實際狀況填。細節仍以聯繫時的說明為準。</p>
+  </div>
   </div>
   <section class="store-bottom fr-block" aria-label="加盟留資料"><div class="store-bottom-inner">
-  <h1>高雄地區開放加盟</h1>
+  <h2>留下加盟資料</h2>
   <p class="fr-lead" id="fr-lead">留下聯絡方式，我們會主動與您聯繫。</p>
   <form class="fr-form" id="franchise-form" method="post" action="${escapeHtml(FRANCHISE_FORM.action)}" data-fields='${escapeHtml(JSON.stringify(f))}' novalidate>
     <div class="fr-row">
@@ -2460,10 +3124,8 @@ ${questions}
   questions.forEach(function (q) {
     var group = document.getElementById("fr-" + q);
     group.addEventListener("change", function () {
-      if (picked(q)) {
-        group.removeAttribute("aria-invalid");
-        show("fr-" + q, "");
-      }
+      group.removeAttribute("aria-invalid");
+      show("fr-" + q, "");
     });
   });
   function done() {
@@ -2485,11 +3147,8 @@ ${questions}
     if (!phoneOk) ok = false;
     questions.forEach(function (q) {
       var group = document.getElementById("fr-" + q);
-      var answered = !!picked(q);
-      show("fr-" + q, answered ? "" : "請選一個");
-      if (answered) group.removeAttribute("aria-invalid");
-      else group.setAttribute("aria-invalid", "true");
-      if (!answered) ok = false;
+      group.removeAttribute("aria-invalid");
+      show("fr-" + q, "");
     });
     var consent = document.getElementById("fr-consent").checked;
     show("fr-consent", consent ? "" : "請勾選同意才能送出");
@@ -2517,6 +3176,7 @@ ${questions}
     params.append(fields.consent, "已同意");
     var btn = form.querySelector("button[type=submit]");
     btn.disabled = true;
+    if (typeof window.__trackFranchiseSubmit === "function") window.__trackFranchiseSubmit();
     fetch(action, { method: "POST", mode: "no-cors", body: params })
       .then(done)
       .catch(function () {
@@ -2526,12 +3186,18 @@ ${questions}
   });
 })();
   </script>
-  </div></section>`;
+  </div></section>
+  <div class="wrap page fr-faq">
+    <h2>加盟常見問題</h2>
+    <div class="reading faq-list">
+    ${faqHtml}
+    </div>
+  </div>`;
   writePage(
     path,
     layout({
-      title: "高雄地區開放加盟｜健人餐廚",
-      description: "高雄地區開放加盟。留下聯絡方式，我們會主動與您聯繫。",
+      title: "健人餐廚加盟｜健康餐盒加盟、餐飲加盟創業",
+      description: "想了解健人餐廚加盟、健康餐盒加盟或餐飲加盟創業，可先留下聯絡方式。目前開放高雄地區洽詢，我們會主動聯繫。",
       path,
       bleed: true,
       body,
@@ -2539,16 +3205,46 @@ ${questions}
         orgNode(),
         {
           "@type": "WebPage",
-          name: "高雄地區開放加盟",
-          description: "高雄地區開放加盟。留下聯絡方式，我們會主動與您聯繫。",
+          name: "健人餐廚加盟",
+          description: "想了解健人餐廚加盟、健康餐盒加盟或餐飲加盟創業，可先留下聯絡方式。目前開放高雄地區洽詢，我們會主動聯繫。",
           url: canonical(path),
           isPartOf: { "@id": `${canonical("/")}#website` },
         },
+        faqLd(path, faqs),
         crumbs([{ name: "首頁", path: "/" }, { name: "加盟", path }]),
       ],
     }),
-    "2026-12-14",
+    "2026-12-24",
   );
+}
+
+function franchiseFaqEntries() {
+  return [
+    {
+      q: "健人餐廚加盟怎麼開始？",
+      a: "先在本頁留下姓名和手機。預計可投入資金、開店時程、店面、餐飲經驗和經營方式可以選填。我們收到後會主動聯繫，再一起看條件與商圈，決定要不要深入了解。",
+    },
+    {
+      q: "健康餐盒加盟要準備哪些資料？",
+      a: "表單必填姓名、手機，並勾選同意提供資料。預計可投入資金、預計多久開店、店面、餐飲經驗、經營方式、LINE ID、想開店的區域和備註都可以選填。留下的資料只用於加盟聯繫。",
+    },
+    {
+      q: "餐飲加盟創業一定要有餐飲經驗嗎？",
+      a: "表單裡的餐飲經驗有三個選項：自己開過店、在餐飲業工作過、沒有。沒有餐飲經驗也可以先留下資料，後續由專人依您的狀況說明。",
+    },
+    {
+      q: "預計可投入資金怎麼填？",
+      a: "可以依目前準備程度，從表單上的四個區間選一個：50 萬以下、50–100 萬、100–200 萬、200 萬以上。這題選填，用來了解準備程度，實際合作條件以專人聯繫時的說明為準。",
+    },
+    {
+      q: "加盟費用會在網站上列出嗎？",
+      a: "本頁不列出費用數字。請先留下資料，由專人聯繫後再說明。",
+    },
+    {
+      q: "現在可以洽詢哪些地區？",
+      a: "目前開放的是高雄地區的加盟洽詢。想開店的區域可以寫在表單裡，方便我們聯繫時一起看。",
+    },
+  ];
 }
 
 function groupOrderPage() {
@@ -2558,40 +3254,83 @@ function groupOrderPage() {
       .filter((store) => cityKey(store) === city)
       .map((store) => `<li><a href="${rel(path, storePath(store))}">${escapeHtml(displayName(store))}</a></li>`)
       .join("");
+  const faqs = groupOrderFaqEntries();
+  const faqHtml = faqs
+    .map(
+      (item) => `<section class="faq-item">
+      <h2>${escapeHtml(item.q)}</h2>
+      ${faqAnswerHtml(item, path)}
+    </section>`,
+    )
+    .join("\n");
   const body = `
   <p class="crumb"><a href="${rel(path, "/")}">首頁</a> / 團體訂餐</p>
-  <h1>企業餐盒、會議便當、團體訂餐</h1>
-  <p>想訂高雄會議便當、高雄團體便當或高雄公司午餐外送，或是其他公司午餐、會議便當、團體訂餐，健人餐廚每一間門市都可以接。請用 LINE 或電話聯絡離你最近的門市，門市會依人數和需求安排。</p>
+  <h1>高雄會議便當、企業餐盒、團體訂餐</h1>
+  <p>想訂高雄會議便當、找會議便當推薦，或安排企業餐盒、團體訂餐，健人餐廚每一間門市都可以接。高雄團體便當、高雄公司午餐外送也請洽最近的門市。人數、品項和送達方式依人數與地區客製評估，歡迎私訊各門市 LINE 或來電洽詢。</p>
+  <h2>怎麼訂高雄會議便當</h2>
+  <p>先看<a href="${rel(path, "/menu/")}">健康餐盒菜單</a>，再從下面選離公司或會場最近的門市。各店的 LINE 和電話都在門市頁。門市會依人數和需求安排。</p>
+  <h2>企業餐盒與團體訂餐</h2>
+  <p>公司午餐、教育訓練、部門聚餐這類企業餐盒，也可以由最近的門市承接。本頁沒有固定的最少份數、提前天數或套餐價格；實際安排依人數與地區客製評估。</p>
   <h2>高雄門市</h2>
   <ul>${storeLinks("高雄")}</ul>
   <h2>新竹、竹北門市</h2>
   <ul>${storeLinks("新竹")}</ul>
   <p>各店的 LINE 和電話都在門市頁。</p>
-  <p><a href="${rel(path, "/menu/")}">看菜單</a></p>`;
+  <p><a href="${rel(path, "/menu/")}">看菜單</a></p>
+  <h2>團體訂餐常見問題</h2>
+  <div class="reading faq-list">
+  ${faqHtml}
+  </div>`;
   writePage(
     path,
     layout({
-      title: "企業餐盒、會議便當、團體訂餐｜健人餐廚",
-      description: "公司午餐、會議便當、團體訂餐，健人餐廚每一間門市都可以接。請用 LINE 或電話聯絡離你最近的門市。",
+      title: "高雄會議便當、會議便當推薦｜企業餐盒｜健人餐廚",
+      description: "高雄會議便當、企業餐盒、團體訂餐，健人餐廚每一間門市都可以接。依人數與地區客製評估，請用 LINE 或電話聯絡最近的門市。",
       path,
       body,
       graph: [
         orgNode(),
         {
           "@type": "WebPage",
-          name: "企業餐盒、會議便當、團體訂餐",
+          name: "高雄會議便當、企業餐盒、團體訂餐",
           description: "健人餐廚每一間門市都可以接企業、團體訂餐。請用 LINE 或電話聯絡離你最近的門市。",
           url: canonical(path),
           isPartOf: { "@id": `${canonical("/")}#website` },
         },
+        faqLd(path, faqs),
         crumbs([
           { name: "首頁", path: "/" },
           { name: "團體訂餐", path },
         ]),
       ],
     }),
-    "2026-12-14",
+    "2026-12-24",
   );
+}
+
+function groupOrderFaqEntries() {
+  return [
+    {
+      q: "高雄會議便當怎麼訂？",
+      a: "健人餐廚每一間門市都可以接會議便當。請用 LINE 或電話聯絡離你最近的門市，說明人數、日期和送達地點。門市會依人數和需求安排。",
+    },
+    {
+      q: "會議便當推薦要看什麼？",
+      a: "可以先看健康餐盒菜單，挑大家都能接受的主菜，例如炙烤蜜香雞腿或舒肥雞胸。配菜每天更換，不能指定。實際品項以門市當天能供應的為準。",
+    },
+    {
+      q: "企業餐盒最少要訂幾份？",
+      a: "本頁沒有寫固定的最少份數。依人數與地區客製評估，歡迎私訊各門市 LINE 或來電洽詢。",
+    },
+    {
+      q: "會議便當要提前多久訂？",
+      a: "本頁沒有寫固定的提前天數。請先聯絡最近的門市，依人數與地區安排。",
+    },
+    {
+      q: "新竹、竹北可以訂企業餐盒或會議便當嗎？",
+      a: "可以。新竹市的竹科店、馬偕店、巨城店，以及竹北成功店，也都可以接團體訂餐。請從門市頁找到電話或外送連結後洽詢。",
+    },
+  ];
 }
 
 function main() {
@@ -2601,6 +3340,8 @@ function main() {
   copyFileSync(join(root, "assets/site.css"), join(dist, "assets/site.css"));
   cpSync(join(root, "assets/video"), join(dist, "assets/video"), { recursive: true });
   copyFileSync(join(root, "assets/favicon.svg"), join(dist, "favicon.svg"));
+  copyFileSync(join(root, "brand/favicon.ico"), join(dist, "favicon.ico"));
+  copyFileSync(join(root, "assets/site.webmanifest"), join(dist, "site.webmanifest"));
   // 全站背景音樂
   cpSync(join(root, "assets/audio"), join(dist, "assets/audio"), { recursive: true });
   copyFileSync(join(root, "assets/bgm.js"), join(dist, "assets/bgm.js"));
@@ -2609,7 +3350,7 @@ function main() {
 
   cpSync(join(root, "brand/fonts"), join(dist, "fonts"), { recursive: true });
   mkdirSync(join(dist, "images"), { recursive: true });
-  for (const file of ["logo-hero-white.png", "logo-smile-white.png", "logo-mark-white.png", "logo-smile-terra.png", "logo-smile-mark-terra.png", "favicon-32.png", "apple-touch-icon.png"]) {
+  for (const file of ["logo-hero-white.png", "logo-smile-white.png", "logo-mark-white.png", "logo-smile-terra.png", "logo-smile-mark-terra.png", "favicon-32.png", "favicon-48.png", "favicon-96.png", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png"]) {
     copyFileSync(join(root, "brand", file), join(dist, "images", file));
   }
   copyFileSync(join(root, "webp-cache/images/og.webp"), join(dist, "images/og.webp"));

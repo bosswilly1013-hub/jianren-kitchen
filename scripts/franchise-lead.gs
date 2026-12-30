@@ -6,9 +6,7 @@ function doPost(e) {
   var p = e.parameter || {};
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   var phone = String(p.phone || "").replace(/[^0-9]/g, "");
-  var required = ["funds", "timing", "premises", "experience", "operation"];
-  var answered = required.every(function (key) { return !!p[key]; });
-  if (!p.name || !/^09\d{8}$/.test(phone) || !p.consent || !answered) {
+  if (!p.name || !/^09\d{8}$/.test(phone) || !p.consent) {
     return ContentService.createTextOutput("bad");
   }
   sheet.appendRow([
@@ -17,11 +15,11 @@ function doPost(e) {
     "'" + phone,
     p.line || "",
     p.area || "",
-    p.funds,
-    p.timing,
-    p.premises,
-    p.experience,
-    p.operation,
+    p.funds || "",
+    p.timing || "",
+    p.premises || "",
+    p.experience || "",
+    p.operation || "",
     p.note || "",
     p.consent,
   ]);
