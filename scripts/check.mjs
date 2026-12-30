@@ -687,18 +687,25 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
 {
   const feast = readFileSync(join(dist, "articles/after-feast-reset-guide/index.html"), "utf8");
   for (const bit of [
-    "<title>大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動｜健人餐廚</title>",
-    "<h1>大餐後怎麼吃：聖誕、跨年、尾牙隔天的吃喝動</h1>",
+    "<title>大餐後補救｜尾牙、過年隔天吃什麼、喝什麼｜健人餐廚</title>",
+    "<h1>大餐後補救：尾牙、過年隔天吃什麼、喝什麼</h1>",
+    '<meta property="og:title" content="大餐後補救｜尾牙、過年隔天吃什麼、喝什麼｜健人餐廚">',
+    '"dateModified":"2026-12-30"',
+    "更新 <time datetime=\"2026-12-30\">2026-12-30</time>",
     "FAQPage",
     "after-feast-cover.webp",
     "after-feast-walk.webp",
     "feast-chicken-breast.webp",
     "og:image",
     "images/after-feast-cover.webp",
-    "大餐後怎麼吃",
-    "聖誕大餐",
-    "跨年聚餐",
+    "大餐後補救",
+    "大餐後隔天吃什麼",
+    "大餐後吃什麼",
+    "大餐後隔天飲食",
+    "大餐後運動",
+    "吃太撐怎麼辦",
     "尾牙",
+    "過年",
     "手搖飲無糖茶",
     "超商輕食",
     "50嵐",
@@ -714,11 +721,29 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
     "全家",
     "夯番薯",
     "健人餐廚",
+    "要就醫",
+    "大餐後隔天吃什麼比較好？",
     "大餐隔天量體重變重，是真的變胖嗎？",
     "大餐後喝手搖飲無糖茶可以嗎？",
-    "晚上還要繼續尾牙或聚餐怎麼辦？",
+    "吃太撐怎麼辦？",
+    "晚上還要繼續尾牙或過年聚餐怎麼辦？",
+    "大餐後運動一定要狂跑，才能把大餐消耗掉嗎？",
   ]) {
     if (!feast.includes(bit)) fail(`大餐後文章缺少 ${bit}`);
+  }
+  for (const bit of ["聖誕", "跨年", "斷食", "催吐", "瀉藥", "大餐後怎麼吃｜聖誕"]) {
+    if (feast.includes(bit)) fail(`大餐後文章不該再出現 ${bit}`);
+  }
+  const articlesIndex = readFileSync(join(dist, "articles/index.html"), "utf8");
+  if (!articlesIndex.includes("大餐後補救｜尾牙、過年隔天吃什麼、喝什麼")) fail("文章列表沒有新的大餐後標題");
+  if (articlesIndex.includes("大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動")) fail("文章列表仍是舊的大餐後標題");
+  const llms = readFileSync(join(dist, "llms.txt"), "utf8");
+  const llmsFull = readFileSync(join(dist, "llms-full.txt"), "utf8");
+  if (!llms.includes("大餐後補救｜尾牙、過年隔天吃什麼、喝什麼") || !llmsFull.includes("大餐後補救｜尾牙、過年隔天吃什麼、喝什麼")) {
+    fail("llms.txt 沒有新的大餐後標題");
+  }
+  if (llms.includes("大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動") || llmsFull.includes("大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動")) {
+    fail("llms.txt 仍是舊的大餐後標題");
   }
   if (feast.includes("feast-salmon.webp") || feast.includes("feast-chicken-bento.webp") || feast.includes('class="article-pair"')) {
     fail("大餐後文章不該再放鮭魚照、舊餐盒封面或雙圖並排");
