@@ -1251,11 +1251,11 @@ function homePage(articles, options = {}) {
 
 const KH_SEARCH = {
   巨蛋店: {
-    title: "健人餐廚巨蛋店菜單｜左營富民路健康餐",
-    description: "健人餐廚巨蛋店在左營區富民路 420 號，鄰近捷運巨蛋站與高雄巨蛋。可看菜單，也能用 LINE、電話、Foodpanda、Uber Eats 訂健康餐。午餐、晚餐營業，週六公休。",
+    title: "巨蛋附近吃什麼｜巨蛋附近便當、餐盒｜健人餐廚巨蛋店",
+    description: "巨蛋附近吃什麼、巨蛋附近便當或餐盒，可到健人餐廚巨蛋店：左營區富民路 420 號。鄰近捷運巨蛋站與高雄巨蛋。可看菜單，也能用 LINE 線上點餐、電話、Foodpanda、Uber Eats 訂。午餐、晚餐營業，週六公休。",
     primary: "高雄巨蛋健康餐盒",
     h1Area: "左營富民路・近捷運巨蛋站",
-    intro: "高雄巨蛋健康餐盒可以到健人餐廚巨蛋店。店在左營區富民路 420 號，左營巨蛋健康便當也是向這間店訂。附近要找健康餐，可以先看這間的地址和營業時間。",
+    intro: "巨蛋附近吃什麼、要找巨蛋附近便當或餐盒，可以到健人餐廚巨蛋店。店在左營區富民路 420 號，鄰近捷運巨蛋站與高雄巨蛋。高雄巨蛋健康餐盒、左營巨蛋健康便當也是向這間店訂。",
     nearby: "鄰近高雄捷運巨蛋站與高雄巨蛋。從富民路過來，用地圖找門牌 420 號即可。",
     about: "這間是左營巨蛋一帶的門市。招牌是炙烤蜜香雞腿，完整品項在菜單頁。中午 11:00–13:00、晚上 17:00–19:00，週六公休。",
     order: "要訂巨蛋店，可以用 LINE 線上點餐，或打 07-5560627。外送走 Foodpanda、Uber Eats。先訂再去拿，比較不會碰到午晚餐只開兩小時的空檔。",
@@ -2117,6 +2117,30 @@ function articleHeadingId(text) {
   return "";
 }
 
+function isMarkdownTableRow(line) {
+  const text = line.trim();
+  return text.startsWith("|") && text.endsWith("|") && text.length > 2;
+}
+
+function isMarkdownTableSep(line) {
+  return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line.trim());
+}
+
+function splitMarkdownTableRow(line) {
+  return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+}
+
+function markdownTableHtml(rows, fromPath) {
+  if (rows.length < 2) return "";
+  const head = splitMarkdownTableRow(rows[0]);
+  const bodyRows = rows.slice(1).filter((row) => !isMarkdownTableSep(row)).map(splitMarkdownTableRow);
+  const thead = `<thead><tr>${head.map((cell) => `<th>${inline(cell, fromPath)}</th>`).join("")}</tr></thead>`;
+  const tbody = `<tbody>${bodyRows
+    .map((cells) => `<tr>${cells.map((cell) => `<td>${inline(cell, fromPath)}</td>`).join("")}</tr>`)
+    .join("")}</tbody>`;
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="對照表"><table>${thead}${tbody}</table></div>`;
+}
+
 function renderMarkdown(markdown, fromPath, district = false) {
   const lines = markdown.replaceAll("\r\n", "\n").split("\n");
   let html = "";
@@ -2184,6 +2208,18 @@ function renderMarkdown(markdown, fromPath, district = false) {
       const taken = takeCaption(i + 1, image.caption);
       html += `${articleFigureHtml(fromPath, image, taken.caption, district)}\n`;
       i = taken.next - 1;
+      continue;
+    }
+    if (isMarkdownTableRow(line) || isMarkdownTableSep(line)) {
+      flushParagraph();
+      flushList();
+      const rows = [];
+      while (i < lines.length && (isMarkdownTableRow(lines[i]) || isMarkdownTableSep(lines[i]))) {
+        rows.push(lines[i]);
+        i += 1;
+      }
+      html += `${markdownTableHtml(rows, fromPath)}\n`;
+      i -= 1;
       continue;
     }
     if (line.startsWith("### ")) {
