@@ -687,11 +687,11 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
 {
   const feast = readFileSync(join(dist, "articles/after-feast-reset-guide/index.html"), "utf8");
   for (const bit of [
-    "<title>大餐後補救｜尾牙、過年隔天吃什麼、喝什麼｜健人餐廚</title>",
-    "<h1>大餐後補救：尾牙、過年隔天吃什麼、喝什麼</h1>",
-    '<meta property="og:title" content="大餐後補救｜尾牙、過年隔天吃什麼、喝什麼｜健人餐廚">',
-    '"dateModified":"2026-12-30"',
-    "更新 <time datetime=\"2026-12-30\">2026-12-30</time>",
+    "<title>大餐後吃什麼｜尾牙、過年隔天的外食與飲料｜健人餐廚</title>",
+    "<h1>大餐後吃什麼：尾牙、過年隔天的外食與飲料</h1>",
+    '<meta property="og:title" content="大餐後吃什麼｜尾牙、過年隔天的外食與飲料｜健人餐廚">',
+    '"dateModified":"2026-12-31"',
+    "更新 <time datetime=\"2026-12-31\">2026-12-31</time>",
     "FAQPage",
     "after-feast-cover.webp",
     "after-feast-walk.webp",
@@ -722,6 +722,7 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
     "夯番薯",
     "健人餐廚",
     "要就醫",
+    "大餐後吃什麼比較好？",
     "大餐後隔天吃什麼比較好？",
     "大餐隔天量體重變重，是真的變胖嗎？",
     "大餐後喝手搖飲無糖茶可以嗎？",
@@ -731,18 +732,28 @@ if (!sitemap.includes("/group-order/")) fail("團體訂餐頁要進 sitemap");
   ]) {
     if (!feast.includes(bit)) fail(`大餐後文章缺少 ${bit}`);
   }
-  for (const bit of ["聖誕", "跨年", "斷食", "催吐", "瀉藥", "大餐後怎麼吃｜聖誕"]) {
+  for (const bit of ["聖誕", "跨年", "斷食", "催吐", "瀉藥", "大餐後怎麼吃｜聖誕", "大餐後補救｜尾牙、過年隔天吃什麼、喝什麼"]) {
     if (feast.includes(bit)) fail(`大餐後文章不該再出現 ${bit}`);
   }
+  const eatAt = feast.indexOf("<h2>大餐後吃什麼：");
+  const tooFullAt = feast.indexOf("<h2>吃太撐怎麼辦</h2>");
+  if (eatAt === -1 || tooFullAt === -1 || eatAt > tooFullAt) fail("大餐後文章應先講吃什麼，再講吃太撐怎麼辦");
   const articlesIndex = readFileSync(join(dist, "articles/index.html"), "utf8");
-  if (!articlesIndex.includes("大餐後補救｜尾牙、過年隔天吃什麼、喝什麼")) fail("文章列表沒有新的大餐後標題");
-  if (articlesIndex.includes("大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動")) fail("文章列表仍是舊的大餐後標題");
+  if (!articlesIndex.includes("大餐後吃什麼｜尾牙、過年隔天的外食與飲料")) fail("文章列表沒有新的大餐後標題");
+  if (articlesIndex.includes("大餐後補救｜尾牙、過年隔天吃什麼、喝什麼") || articlesIndex.includes("大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動")) {
+    fail("文章列表仍是舊的大餐後標題");
+  }
   const llms = readFileSync(join(dist, "llms.txt"), "utf8");
   const llmsFull = readFileSync(join(dist, "llms-full.txt"), "utf8");
-  if (!llms.includes("大餐後補救｜尾牙、過年隔天吃什麼、喝什麼") || !llmsFull.includes("大餐後補救｜尾牙、過年隔天吃什麼、喝什麼")) {
+  if (!llms.includes("大餐後吃什麼｜尾牙、過年隔天的外食與飲料") || !llmsFull.includes("大餐後吃什麼｜尾牙、過年隔天的外食與飲料")) {
     fail("llms.txt 沒有新的大餐後標題");
   }
-  if (llms.includes("大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動") || llmsFull.includes("大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動")) {
+  if (
+    llms.includes("大餐後補救｜尾牙、過年隔天吃什麼、喝什麼") ||
+    llmsFull.includes("大餐後補救｜尾牙、過年隔天吃什麼、喝什麼") ||
+    llms.includes("大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動") ||
+    llmsFull.includes("大餐後怎麼吃｜聖誕、跨年、尾牙隔天的吃喝動")
+  ) {
     fail("llms.txt 仍是舊的大餐後標題");
   }
   if (feast.includes("feast-salmon.webp") || feast.includes("feast-chicken-bento.webp") || feast.includes('class="article-pair"')) {
