@@ -42,3 +42,5 @@ slug: kaohsiung-8-stores
 各店的 LINE、Foodpanda、Uber Eats 放在[各店頁](/)，從頁首「分店」進去，這裡不重複連結。餐盒和單點的名稱在[菜單](/menu/)。
 
 想知道怎麼挑餐盒、怎麼訂，看[訂餐指南](/guide/)。
+
+外帶時段整理在[高雄外帶餐盒怎麼選](/articles/kaohsiung-takeout-bento/)。公司或活動要一次訂多份，看[高雄企業團體訂餐、會議便當怎麼訂](/articles/kaohsiung-group-order-bento/)。
